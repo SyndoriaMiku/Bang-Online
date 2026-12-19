@@ -1,0 +1,154 @@
+import { MODE_CONFIGS, type ModeId } from '../modes';
+import { BASE_CHARACTERS } from './characters';
+import { createBaseDeck } from './cards';
+import { addEvent } from './events';
+import { shuffleInPlace } from './rng';
+import {
+  GameError,
+  type CharacterDefinition,
+  type GameEvent,
+  type GameOptions,
+  type GameState,
+  type PlayerState,
+  type RoleId,
+} from './types';
+
+const ROLE_DISTRIBUTION: Record<number, RoleId[]> = {
+  4: ['sheriff', 'renegade', 'outlaw', 'outlaw'],
+  5: ['sheriff', 'deputy', 'renegade', 'outlaw', 'outlaw'],
+  6: ['sheriff', 'deputy', 'renegade', 'outlaw', 'outlaw', 'outlaw'],
+  7: ['sheriff', 'deputy', 'deputy', 'renegade', 'outlaw', 'outlaw', 'outlaw'],
+};
+
+export function createGame(options: GameOptions): GameState {
+  const config = MODE_CONFIGS[options.mode];
+  if (!config) throw new GameError('INVALID_MODE');
+  const count = options.players.length;
+  if (count < config.minPlayers || count > config.maxPlayers) {
+    throw new GameError('INVALID_PLAYER_COUNT');
+  }
+  const playerIds = new Set(options.players.map((p) => p.userId));
+  if (playerIds.size !== count) throw new GameError('INVALID_PLAYER_COUNT');
+
+  const pool = (options.characterPool ?? BASE_CHARACTERS).map((c) => ({ ...c }));
+  if (pool.length < count * config.draftOptions) {
+    throw new GameError('INSUFFICIENT_CHARACTERS');
+  }
+  const characters: Record<string, CharacterDefinition> = {};
+  for (const character of pool) characters[character.id] = { ...character };
+
+  const rng = { rngState: (options.seed ?? Date.now()) >>> 0 };
+
+  const seated = options.players.map((p) => ({ ...p }));
+  shuffleInPlace(rng, seated);
+
+  let roles: RoleId[] | null = null;
+  if (config.hasRoles) {
+    roles = shuffleInPlace(rng, [...ROLE_DISTRIBUTION[count]!]);
+  }
+
+  const characterDeck = pool.map((c) => c.id);
+  if (!options.preserveCharacterOrder) shuffleInPlace(rng, characterDeck);
+
+  const deck = (options.deck ?? createBaseDeck()).map((card) => ({ ...card }));
+  if (!options.preserveDeckOrder) shuffleInPlace(rng, deck);
+
+  const players: PlayerState[] = seated.map((player, seat) => ({
+    userId: player.userId,
+    username: player.username,
+    seat,
+    role: roles ? roles[seat]! : null,
+    characterIds: [],
+    maxHp: 0,
+    hp: 0,
+    hand: [],
+    inPlay: [],
+    alive: true,
+    bangUsedThisTurn: 0,
+    draftOptions: characterDeck
+      .slice(seat * config.draftOptions, (seat + 1) * config.draftOptions)
+      .map((id) => id),
+    draftChosen: null,
+  }));
+
+  return {
+    mode: options.mode,
+    phase: 'draft',
+    players,
+    characters,
+    deck,
+    discard: [],
+    currentSeat: 0,
+    turnStep: 'start',
+    turnId: 0,
+    rngState: rng.rngState,
+    version: 0,
+    pending: null,
+    stack: [],
+    skipTurn: false,
+    winner: null,
+  };
+}
+
+function computeMaxHp(state: GameState, player: PlayerState, characterIds: string[]): number {
+  const config = MODE_CONFIGS[state.mode as ModeId];
+  const hps = characterIds.map((id) => {
+    const character = state.characters[id];
+    if (!character) throw new GameError('INVALID_DRAFT_PICK');
+    return character.hp;
+  });
+  if (config.hpRule === 'classic') {
+    return hps[0]! + (player.role === 'sheriff' ? 1 : 0);
+  }
+  if (config.hpRule === 'ffa-single') {
+    return hps[0]! + 1;
+  }
+  return Math.min(...hps) + 1;
+}
+
+export function finishDraft(state: GameState, events: GameEvent[]): void {
+  const config = MODE_CONFIGS[state.mode];
+  for (const player of state.players) {
+    if (!player.draftChosen || player.draftChosen.length !== config.draftPick) {
+      throw new GameError('INVALID_DRAFT_PICK');
+    }
+    player.characterIds = [...player.draftChosen];
+    player.maxHp = computeMaxHp(state, player, player.characterIds);
+    player.hp = player.maxHp;
+    player.draftOptions = [];
+  }
+
+  addEvent(events, 'characters_chosen', {
+    picks: state.players.map((p) => ({ playerId: p.userId, characterIds: p.characterIds })),
+  });
+  if (config.hasRoles) {
+    const sheriff = state.players.find((p) => p.role === 'sheriff');
+    if (sheriff) {
+      addEvent(events, 'sheriff_revealed', { playerId: sheriff.userId, seat: sheriff.seat });
+    }
+  }
+
+  for (const player of state.players) {
+    const dealt = state.deck.splice(0, player.maxHp);
+    if (dealt.length < player.maxHp) {
+      throw new GameError('INVALID_PLAYER_COUNT');
+    }
+    player.hand.push(...dealt);
+    addEvent(events, 'cards_drawn', {
+      playerId: player.userId,
+      count: dealt.length,
+      reason: 'initial_hand',
+    });
+  }
+
+  state.phase = 'playing';
+  const startingSeat = config.hasRoles
+    ? state.players.find((p) => p.role === 'sheriff')!.seat
+    : 0;
+  state.currentSeat = startingSeat;
+  state.turnStep = 'start';
+  state.turnId = 0;
+  state.skipTurn = false;
+  state.pending = null;
+  state.stack = [{ kind: 'start_turn', seat: startingSeat }];
+}

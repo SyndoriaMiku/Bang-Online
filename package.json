@@ -1,0 +1,16 @@
+{
+  "name": "bang-online",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "scripts": {
+    "dev": "corepack pnpm -r --parallel --filter @bang/server --filter @bang/web dev",
+    "build": "corepack pnpm -r --if-present build",
+    "test": "corepack pnpm -r --if-present test",
+    "typecheck": "corepack pnpm -r --if-present typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2"
+  }
+}
