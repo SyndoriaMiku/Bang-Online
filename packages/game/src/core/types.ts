@@ -1,0 +1,312 @@
+import type { ModeId } from '../modes';
+
+export type Suit = 'spades' | 'hearts' | 'diamonds' | 'clubs';
+export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A';
+export type CardColor = 'brown' | 'blue';
+
+export interface CardDefinition {
+  key: string;
+  name: string;
+  color: CardColor;
+  equippable?: boolean;
+  weaponRange?: number;
+}
+
+export interface CardInstance {
+  id: string;
+  key: string;
+  suit: Suit;
+  rank: Rank;
+}
+
+export interface CharacterDefinition {
+  id: string;
+  name: string;
+  hp: number;
+}
+
+export interface GamePlayerInput {
+  userId: string;
+  username: string;
+}
+
+export interface GameOptions {
+  mode: ModeId;
+  players: GamePlayerInput[];
+  seed?: number;
+  characterPool?: CharacterDefinition[];
+  deck?: CardInstance[];
+  preserveDeckOrder?: boolean;
+  preserveCharacterOrder?: boolean;
+}
+
+export type RoleId = 'sheriff' | 'deputy' | 'outlaw' | 'renegade';
+
+export type DrawModifier = 'black-jack' | 'jesse-jones' | 'kit-carlson' | 'pedro-ramirez';
+
+export type GamePhase = 'draft' | 'playing' | 'finished';
+export type TurnStep = 'start' | 'draw' | 'play' | 'discard' | 'finished';
+
+export interface GameWinner {
+  winnerUserIds: string[];
+  winningSide: 'sheriff' | 'outlaws' | 'renegade' | 'ffa' | null;
+}
+
+export interface PlayerState {
+  userId: string;
+  username: string;
+  seat: number;
+  role: RoleId | null;
+  characterIds: string[];
+  maxHp: number;
+  hp: number;
+  hand: CardInstance[];
+  inPlay: CardInstance[];
+  alive: boolean;
+  bangUsedThisTurn: number;
+  draftOptions: string[];
+  draftChosen: string[] | null;
+}
+
+export interface BangRespondPending {
+  kind: 'bang_respond';
+  playerId: string;
+  sourcePlayerId: string;
+  sourceCardId: string;
+  requiresMisses: number;
+  missesSoFar: number;
+  barrelsUsed: string[];
+  lucky?: { cards: CardInstance[]; outcomes: boolean[] };
+}
+
+export interface DuelPending {
+  kind: 'duel';
+  playerId: string;
+  otherPlayerId: string;
+  sourceCardId: string;
+}
+
+export interface IndiansResponsePending {
+  kind: 'indians_response';
+  playerId: string;
+  sourcePlayerId: string;
+}
+
+export interface LethalSavePending {
+  kind: 'lethal_save';
+  playerId: string;
+  sourcePlayerId: string | null;
+  reason: string;
+}
+
+export interface DiscardExcessPending {
+  kind: 'discard_excess';
+  playerId: string;
+  count: number;
+}
+
+export interface DrawModifierChoicePending {
+  kind: 'draw_modifier_choice';
+  playerId: string;
+  modifiers: DrawModifier[];
+}
+
+export interface KitChoosePending {
+  kind: 'kit_choose';
+  playerId: string;
+  cards: CardInstance[];
+  chooseCount: number;
+}
+
+export interface JesseSourcePending {
+  kind: 'jesse_source';
+  playerId: string;
+  targets: string[];
+}
+
+export interface PedroSourcePending {
+  kind: 'pedro_source';
+  playerId: string;
+  canDiscard: boolean;
+}
+
+export interface GeneralStorePickPending {
+  kind: 'general_store_pick';
+  playerId: string;
+  cards: CardInstance[];
+  queue: string[];
+}
+
+export interface DrawCheckChoicePending {
+  kind: 'draw_check_choice';
+  playerId: string;
+  check: 'dynamite' | 'jail';
+  cards: CardInstance[];
+  outcomes: boolean[];
+}
+
+export type PendingState =
+  | BangRespondPending
+  | DuelPending
+  | IndiansResponsePending
+  | LethalSavePending
+  | DiscardExcessPending
+  | DrawModifierChoicePending
+  | KitChoosePending
+  | JesseSourcePending
+  | PedroSourcePending
+  | GeneralStorePickPending
+  | DrawCheckChoicePending;
+
+export type Frame =
+  | { kind: 'start_turn'; seat?: number; fromSeat?: number }
+  | { kind: 'dynamite_check'; playerId: string; turnId: number }
+  | { kind: 'jail_check'; playerId: string; turnId: number }
+  | { kind: 'draw_phase'; playerId: string; turnId: number }
+  | { kind: 'draw_phase_resolve'; playerId: string; turnId: number; modifier: DrawModifier }
+  | {
+      kind: 'damage';
+      targetId: string;
+      amount: number;
+      sourcePlayerId: string | null;
+      sourceCardId?: string;
+      reason: string;
+    }
+  | { kind: 'eliminate'; victimId: string; killerId: string | null; reason: string }
+  | { kind: 'indians'; sourcePlayerId: string; sourceCardId: string; queue: string[]; index: number }
+  | { kind: 'gatling'; sourcePlayerId: string; sourceCardId: string; queue: string[]; index: number };
+
+export interface GameState {
+  mode: ModeId;
+  phase: GamePhase;
+  players: PlayerState[];
+  characters: Record<string, CharacterDefinition>;
+  deck: CardInstance[];
+  discard: CardInstance[];
+  currentSeat: number;
+  turnStep: TurnStep;
+  turnId: number;
+  rngState: number;
+  version: number;
+  pending: PendingState | null;
+  stack: Frame[];
+  skipTurn: boolean;
+  winner: GameWinner | null;
+}
+
+export type GameAction =
+  | { type: 'draft_choose'; characterIds: string[] }
+  | {
+      type: 'play_card';
+      cardId: string;
+      targetId?: string;
+      targetCardId?: string;
+      targetMode?: 'hand' | 'inPlay';
+    }
+  | { type: 'end_turn' }
+  | { type: 'bang_respond'; choice: 'play_missed' | 'use_barrel' | 'pass'; cardId?: string }
+  | { type: 'lucky_duke_choice'; cardId: string }
+  | { type: 'duel_choice'; choice: 'discard_bang' | 'take_damage'; cardId?: string }
+  | { type: 'indians_choice'; choice: 'discard_bang' | 'take_damage'; cardId?: string }
+  | {
+      type: 'lethal_respond';
+      choice: 'play_beer' | 'sid_heal' | 'pass';
+      cardId?: string;
+      cardIds?: string[];
+    }
+  | { type: 'discard_cards'; cardIds: string[] }
+  | { type: 'general_store_pick'; cardId: string }
+  | { type: 'choose_draw_modifier'; modifier: DrawModifier }
+  | { type: 'kit_choose'; cardIds: string[] }
+  | { type: 'jesse_source'; source: string }
+  | { type: 'pedro_source'; source: 'deck' | 'discard' }
+  | { type: 'sid_heal'; cardIds: string[] };
+
+export type GameErrorCode =
+  | 'INVALID_ACTION'
+  | 'NOT_YOUR_TURN'
+  | 'NOT_YOUR_PENDING'
+  | 'INVALID_TARGET'
+  | 'OUT_OF_RANGE'
+  | 'CARD_NOT_IN_HAND'
+  | 'INVALID_DRAFT_PICK'
+  | 'DRAFT_ALREADY_CHOSEN'
+  | 'GAME_NOT_IN_DRAFT'
+  | 'INSUFFICIENT_CHARACTERS'
+  | 'INVALID_MODE'
+  | 'INVALID_PLAYER_COUNT'
+  | 'DUPLICATE_CARD_IN_PLAY'
+  | 'BANG_LIMIT'
+  | 'CARD_UNPLAYABLE'
+  | 'GAME_OVER'
+  | 'INVALID_CARD_ID'
+  | 'NO_BARREL'
+  | 'ALREADY_USED_BARREL'
+  | 'CANNOT_SID_HEAL'
+  | 'INVALID_CARDS'
+  | 'PENDING_MISMATCH';
+
+export class GameError extends Error {
+  constructor(public readonly code: GameErrorCode) {
+    super(code);
+    this.name = 'GameError';
+  }
+}
+
+export type EventVisibility = 'public' | { to: string };
+
+export interface GameEvent {
+  type: string;
+  visibility: EventVisibility;
+  [key: string]: unknown;
+}
+
+export interface PublicPlayerView {
+  userId: string;
+  username: string;
+  seat: number;
+  alive: boolean;
+  hp: number;
+  maxHp: number;
+  characterIds: string[];
+  role: RoleId | null;
+  handCount: number;
+  inPlay: CardInstance[];
+  bangUsedThisTurn: number;
+  hasDrafted: boolean;
+}
+
+export interface SelfPlayerView extends PublicPlayerView {
+  hand: CardInstance[];
+  draftOptions: string[];
+  draftChosen: string[] | null;
+}
+
+export interface RedactedPendingView {
+  kind: PendingState['kind'];
+  playerId: string;
+}
+
+export type PendingView = PendingState | RedactedPendingView;
+
+export interface GameView {
+  mode: ModeId;
+  phase: GamePhase;
+  version: number;
+  you: SelfPlayerView;
+  players: PublicPlayerView[];
+  deckCount: number;
+  discard: CardInstance[];
+  currentSeat: number;
+  turnStep: TurnStep;
+  pending: PendingView | null;
+  winner: GameWinner | null;
+}
+
+export function isPublicVisibility(visibility: EventVisibility): visibility is 'public' {
+  return visibility === 'public';
+}
+
+export function isEventVisibleTo(event: GameEvent, userId: string): boolean {
+  return event.visibility === 'public' || event.visibility.to === userId;
+}
