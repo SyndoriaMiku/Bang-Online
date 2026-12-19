@@ -120,6 +120,46 @@ describe('realtime socket', () => {
     await server.close();
   });
 
+  it('sends room null when reconnecting after being removed from a waiting room', async () => {
+    const server = await startServer();
+    const anUser = await server.seedUser('an1');
+    const an = await connect(server.url, anUser.cookie);
+    const created = await emitAck<{ ok: boolean; room: { code: string } }>(an, 'room:create', {
+      mode: 'ffa',
+    });
+    expect(created.ok).toBe(true);
+    an.close();
+    for (let i = 0; i < 100 && server.rooms.listOpenRooms().length > 0; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(server.rooms.listOpenRooms()).toHaveLength(0);
+
+    const reconnect = clientIo(server.url, {
+      transports: ['websocket'],
+      reconnection: false,
+      extraHeaders: { Cookie: anUser.cookie },
+    });
+    try {
+      const roomUpdate = new Promise<{ room: unknown }>((resolve) =>
+        reconnect.on('room:update', resolve),
+      );
+      await new Promise<void>((resolve, reject) => {
+        reconnect.on('connect', () => resolve());
+        reconnect.on('connect_error', reject);
+      });
+      const payload = await Promise.race([
+        roomUpdate,
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error('no room:update on reconnect')), 500),
+        ),
+      ]);
+      expect(payload.room).toBeNull();
+    } finally {
+      reconnect.close();
+      await server.close();
+    }
+  });
+
   it('notifies a kicked player with room null', async () => {
     const server = await startServer();
     const anUser = await server.seedUser('an1');

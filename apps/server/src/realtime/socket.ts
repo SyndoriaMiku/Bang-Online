@@ -87,6 +87,8 @@ export function attachRealtime(
     if (existing) {
       const after = rooms.setConnected(user.id, true);
       refreshRooms(existing, after);
+    } else {
+      socket.emit('room:update', { room: null });
     }
 
     socket.on('room:create', (payload: unknown, ack?: unknown) => {
