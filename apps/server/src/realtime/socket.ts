@@ -1,6 +1,15 @@
 import type { Server as SocketIOServer, Socket } from 'socket.io';
 import { parseCookie } from 'cookie';
-import type { ModeId, RoomView } from '@bang/game';
+import {
+  GameError,
+  filterEventsForUser,
+  getGameView,
+  type GameAction,
+  type GameEvent,
+  type GameState,
+  type ModeId,
+  type RoomView,
+} from '@bang/game';
 import type { PublicUser, Store } from '../db/store';
 import { getSessionUser, SESSION_COOKIE } from '../auth/session';
 import { RoomError, type RoomManager } from '../rooms/manager';
@@ -16,7 +25,7 @@ async function handleAck(ack: unknown, fn: () => unknown): Promise<void> {
     const result = await fn();
     respond(ack, { ok: true, ...(result as Record<string, unknown>) });
   } catch (error) {
-    if (error instanceof RoomError) {
+    if (error instanceof RoomError || error instanceof GameError) {
       respond(ack, { ok: false, error: error.code });
     } else {
       console.error(error);
@@ -56,6 +65,21 @@ export function attachRealtime(
     io.emit('lobby:update', { rooms: rooms.listOpenRooms() });
   };
 
+  const emitGameToUser = (userId: string, game: GameState, events: GameEvent[]): void => {
+    for (const socket of userSockets.get(userId) ?? []) {
+      socket.emit('game:update', {
+        view: getGameView(game, userId),
+        events: filterEventsForUser(events, userId),
+      });
+    }
+  };
+
+  const broadcastGame = (room: RoomView, game: GameState, events: GameEvent[]): void => {
+    for (const player of room.players) {
+      emitGameToUser(player.userId, game, events);
+    }
+  };
+
   io.use((socket, next) => {
     void (async () => {
       try {
@@ -87,6 +111,13 @@ export function attachRealtime(
     if (existing) {
       const after = rooms.setConnected(user.id, true);
       refreshRooms(existing, after);
+      const game = rooms.getGameState(existing.id);
+      if (game) {
+        socket.emit('game:update', {
+          view: getGameView(game, user.id),
+          events: [],
+        });
+      }
     } else {
       socket.emit('room:update', { room: null });
     }
@@ -150,6 +181,30 @@ export function attachRealtime(
         const room = rooms.startMatch(user.id);
         refreshRooms(before, room);
         broadcastLobby();
+        const game = rooms.getGameState(room.id);
+        if (game) broadcastGame(room, game, []);
+        return { room };
+      });
+    });
+
+    socket.on('game:action', (payload: unknown, ack?: unknown) => {
+      void handleAck(ack, () => {
+        const before = rooms.getRoomForUser(user.id);
+        const result = rooms.applyGameAction(user.id, payload as GameAction);
+        refreshRooms(before, result.room);
+        broadcastGame(result.room, result.game, result.events);
+        return {};
+      });
+    });
+
+    socket.on('room:rematch', (_payload: unknown, ack?: unknown) => {
+      void handleAck(ack, () => {
+        const before = rooms.getRoomForUser(user.id);
+        const room = rooms.rematch(user.id);
+        refreshRooms(before, room);
+        broadcastLobby();
+        const game = rooms.getGameState(room.id);
+        if (game) broadcastGame(room, game, []);
         return { room };
       });
     });

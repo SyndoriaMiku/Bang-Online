@@ -4,9 +4,11 @@ Board game Bang! chơi online cho nhóm bạn, desktop web, UI tiếng Việt. T
 
 ## Cấu trúc
 
-- `apps/web` — React + Vite + Framer Motion (UI tiếng Việt)
-- `apps/server` — Node + Fastify + Socket.IO + Neon Postgres
-- `packages/game` — mode config + rule engine dùng chung (TypeScript thuần)
+- `apps/web` — React + Vite + Framer Motion (scaffold UI; frontend do AI Agent khác phụ trách)
+- `apps/server` — Node + Fastify + Socket.IO + Neon Postgres (auth, admin, phòng, realtime gameplay)
+- `packages/game` — core rule engine Bang! (classic, FFA, FFA Turbo) + shared types/protocol
+
+Tài liệu protocol backend/game cho frontend: [`docs/api/protocol.md`](docs/api/protocol.md).
 
 ## Chạy local
 

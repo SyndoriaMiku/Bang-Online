@@ -1,7 +1,12 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import {
   MODE_CONFIGS,
-  createInitialMatch,
+  applyAction,
+  createGame,
+  type GameAction,
+  type GameEvent,
+  type GameState,
+  type MatchSummary,
   type ModeId,
   type RoomSummaryView,
   type RoomView,
@@ -20,7 +25,9 @@ export type RoomErrorCode =
   | 'INVALID_PLAYER_COUNT'
   | 'PLAYER_NOT_FOUND'
   | 'CANNOT_KICK_SELF'
-  | 'INVALID_MODE';
+  | 'INVALID_MODE'
+  | 'GAME_NOT_ACTIVE'
+  | 'ROOM_NOT_FINISHED';
 
 export class RoomError extends Error {
   constructor(public readonly code: RoomErrorCode) {
@@ -33,8 +40,18 @@ function cloneRoom(room: RoomView): RoomView {
   return structuredClone(room);
 }
 
+function matchSummary(game: GameState): MatchSummary {
+  return {
+    mode: game.mode,
+    phase: game.phase,
+    version: game.version,
+    winner: game.winner ? structuredClone(game.winner) : null,
+  };
+}
+
 export class RoomManager {
   private readonly rooms = new Map<string, RoomView>();
+  private readonly games = new Map<string, GameState>();
 
   constructor(private readonly nextCode: (length: number) => string = generateCode) {}
 
@@ -76,6 +93,10 @@ export class RoomManager {
   getRoomForUser(userId: string): RoomView | null {
     const room = this.findRoomByUserId(userId);
     return room ? cloneRoom(room) : null;
+  }
+
+  getGameState(roomId: string): GameState | null {
+    return this.games.get(roomId) ?? null;
   }
 
   createRoom(user: PublicUser, mode: ModeId): RoomView {
@@ -124,7 +145,17 @@ export class RoomManager {
 
   leaveRoom(userId: string): RoomView | null {
     const room = this.requireRoomByUser(userId);
-    if (room.status !== 'waiting') throw new RoomError('ROOM_PLAYING');
+    const game = this.games.get(room.id);
+    const wasFinished = room.status === 'playing' && game?.phase === 'finished';
+    if (room.status === 'playing' && !wasFinished) {
+      throw new RoomError('ROOM_PLAYING');
+    }
+    if (wasFinished) {
+      this.games.delete(room.id);
+      room.status = 'waiting';
+      room.match = null;
+    }
+
     const index = room.players.findIndex((player) => player.userId === userId);
     room.players.splice(index, 1);
     if (room.players.length === 0) {
@@ -133,6 +164,11 @@ export class RoomManager {
     }
     if (room.hostId === userId) {
       room.hostId = room.players[0]!.userId;
+    }
+    if (wasFinished) {
+      for (const player of room.players) {
+        player.ready = player.userId === room.hostId;
+      }
     }
     return cloneRoom(room);
   }
@@ -165,16 +201,50 @@ export class RoomManager {
       throw new RoomError('NOT_READY');
     }
 
-    let match;
-    try {
-      match = createInitialMatch(
-        room.mode,
-        room.players.map((player) => ({ userId: player.userId, username: player.username })),
-      );
-    } catch {
-      throw new RoomError('INVALID_PLAYER_COUNT');
+    const game = createGame({
+      mode: room.mode,
+      players: room.players.map((player) => ({
+        userId: player.userId,
+        username: player.username,
+      })),
+      seed: randomInt(1, 2_147_483_647),
+    });
+    this.games.set(room.id, game);
+    room.match = matchSummary(game);
+    room.status = 'playing';
+    return cloneRoom(room);
+  }
+
+  applyGameAction(
+    userId: string,
+    action: GameAction,
+  ): { room: RoomView; game: GameState; events: GameEvent[] } {
+    const room = this.requireRoomByUser(userId);
+    const game = this.games.get(room.id);
+    if (room.status !== 'playing' || !game) throw new RoomError('GAME_NOT_ACTIVE');
+    const result = applyAction(game, userId, action);
+    this.games.set(room.id, result.state);
+    room.match = matchSummary(result.state);
+    return { room: cloneRoom(room), game: result.state, events: result.events };
+  }
+
+  rematch(hostId: string): RoomView {
+    const room = this.requireRoomByUser(hostId);
+    if (room.hostId !== hostId) throw new RoomError('NOT_HOST');
+    const game = this.games.get(room.id);
+    if (room.status !== 'playing' || !game || game.phase !== 'finished') {
+      throw new RoomError('ROOM_NOT_FINISHED');
     }
-    room.match = match;
+    const nextGame = createGame({
+      mode: room.mode,
+      players: room.players.map((player) => ({
+        userId: player.userId,
+        username: player.username,
+      })),
+      seed: randomInt(1, 2_147_483_647),
+    });
+    this.games.set(room.id, nextGame);
+    room.match = matchSummary(nextGame);
     room.status = 'playing';
     return cloneRoom(room);
   }
@@ -198,6 +268,7 @@ export class RoomManager {
     const index = room.players.findIndex((p) => p.userId === userId);
     room.players.splice(index, 1);
     if (room.players.length === 0) {
+      this.games.delete(room.id);
       this.rooms.delete(room.id);
       return null;
     }

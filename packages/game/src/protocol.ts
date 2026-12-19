@@ -1,5 +1,5 @@
-import type { MatchState } from './match';
 import type { ModeId } from './modes';
+import type { GameEvent, GamePhase, GameView, GameWinner } from './core/types';
 
 export interface AuthUser {
   id: string;
@@ -16,6 +16,13 @@ export interface RoomPlayerView {
   connected: boolean;
 }
 
+export interface MatchSummary {
+  mode: ModeId;
+  phase: GamePhase;
+  version: number;
+  winner: GameWinner | null;
+}
+
 export interface RoomView {
   id: string;
   code: string;
@@ -24,7 +31,7 @@ export interface RoomView {
   status: RoomStatus;
   createdAt: string;
   players: RoomPlayerView[];
-  match: MatchState | null;
+  match: MatchSummary | null;
 }
 
 export interface RoomSummaryView {
@@ -37,3 +44,8 @@ export interface RoomSummaryView {
 }
 
 export type Ack<T> = ({ ok: true } & T) | { ok: false; error: string };
+
+export interface GameUpdatePayload {
+  view: GameView;
+  events: GameEvent[];
+}
