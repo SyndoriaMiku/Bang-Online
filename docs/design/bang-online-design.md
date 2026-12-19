@@ -55,8 +55,31 @@ Ngày chốt: 2026-12-19
 - Bản khung chưa có âm thanh/SFX, chat trong game, avatar/hồ sơ, quên/đổi mật khẩu.
 - Không custom domain; dùng URL `onrender.com` (HTTPS sẵn).
 
-## 8. Mở (làm ở kế hoạch sau)
+## 8. Core game — luật đã chốt (2026-12-19)
 
-- Luật sửa đổi cụ thể của mode FFA.
+- **3 mode**: `bang-classic`, `ffa`, `ffa-turbo`.
+- **Bộ nhân vật**: dùng cả bộ mở rộng (chờ scan để biết chính xác expansion/thẻ); engine data-driven.
+- **Draft nhân vật đồng thời**:
+  - Bang! gốc: mỗi người nhận 3 lựa chọn, chọn 1; vai trò chia trước (Sheriff lật công khai).
+  - FFA: mỗi người nhận 5 lựa chọn, chọn 1.
+  - FFA Turbo: mỗi người nhận 5 lựa chọn, chọn 2; dùng đồng thời năng lực cả 2 nhân vật.
+  - Mỗi người chỉ thấy lựa chọn riêng đến khi tất cả chốt; lá không chọn bị bỏ; không timer/auto-pick; rớt mạng giữ chỗ chờ.
+  - Nếu pool không đủ `players * draftOptions` → từ chối bắt đầu (`INSUFFICIENT_CHARACTERS`).
+- **Máu**:
+  - Bang! gốc: theo luật official (máu nhân vật +1 nếu là Sheriff).
+  - FFA (1 nhân vật): máu nhân vật +1.
+  - FFA Turbo (2 nhân vật): máu của nhân vật thấp hơn +1.
+- **Thứ tự chơi**: xáo lại thứ tự player khi bắt đầu; Bang! gốc Sheriff đi trước; FFA/FFA Turbo random (ghế 0 sau khi xáo) đi trước.
+- **Hạ người**:
+  - FFA/FFA Turbo: người gây sát thương cuối cùng hạ đối thủ được rút 3 lá cho mỗi người bị hạ; nếu ván kết thúc ngay thì dừng luôn không rút. Dynamite/tự gây damage không có người hạ → không ai rút.
+  - Bang! gốc: luật official (hạ Outlaw rút 3; Sheriff hạ Deputy mất hết bài trên tay + trên bàn; hết trận khi Sheriff chết hoặc hết Outlaw + Renegade).
+- **Turbo xung đột năng lực**: cả 2 năng lực active; nếu cùng một bước chỉ áp dụng được 1 hiệu ứng thay thế thì người chơi chọn 1 trong 2; năng lực không xung đột áp dụng cả hai.
+- **Draft/phase**: draft trước, sau đó phát bài khởi đầu = máu hiện tại; lượt có 3 phase official (rút 2, chơi bài, bỏ bài quá giới hạn = máu hiện tại).
+- **Bang! gốc**: theo official Fourth Edition rulebook (roles, reward/penalty, Beer cứu mạng chỉ khi vừa nhận damage chí mạng, Beer vô hiệu khi chỉ còn 2 người, draw! checks, character abilities).
+- **Backend ưu tiên**: core engine + server gameplay/protocol trước; frontend để AI Agent khác làm, dùng shared types/protocol docs trong `packages/game`.
+
+## 9. Mở (làm ở kế hoạch sau)
+
+- Danh sách expansion/card/character tiếng Việt chính xác sau khi có scan.
 - Spec crop asset sau khi có ảnh mẫu.
-- Rule engine Bang! gốc đầy đủ + UI bàn chơi/animation + FFA.
+- UI bàn chơi/animation (AI Agent khác).
