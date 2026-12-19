@@ -162,7 +162,8 @@ describe('RoomManager', () => {
     const after2 = getGameView(choose2.game, 'u2');
     expect(after1.you.hand.length).toBeGreaterThan(0);
     expect(JSON.stringify(after2)).not.toContain(after1.you.hand[0]!.id);
-    expect(() => mgr.applyGameAction('u1', { type: 'end_turn' })).not.toThrow();
+    const active = choose2.game.players.find((p) => p.seat === choose2.game.currentSeat)!;
+    expect(() => mgr.applyGameAction(active.userId, { type: 'end_turn' })).not.toThrow();
   });
 
   it('rematch requires finished game and host, resets to fresh draft; finished players can leave', () => {
