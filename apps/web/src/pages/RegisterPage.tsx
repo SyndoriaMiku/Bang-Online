@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { authErrorMessage } from '../lib/errors';
+import { CARD_BACK } from '../lib/assets';
 
 export function RegisterPage() {
   const { user, register } = useAuth();
@@ -39,10 +40,11 @@ export function RegisterPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
-        <div className="brand">
-          Bang! <span>Online</span>
+        <div className="auth-brand-row">
+          <img src={CARD_BACK} alt="" className="auth-card-back" />
+          <div><span className="eyebrow">Lời mời riêng</span><div className="brand">Bang! <span>Online</span></div></div>
         </div>
-        <p className="subtitle">Cần mã mời hợp lệ để tạo tài khoản.</p>
+        <p className="subtitle">Nhập mã mời của chủ bàn để lập tài khoản.</p>
         <form className="form" onSubmit={handleSubmit}>
           <label className="field">
             Mã mời
@@ -78,7 +80,7 @@ export function RegisterPage() {
           </label>
           {error && <p className="error">{error}</p>}
           <button className="btn btn-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Đang tạo tài khoản…' : 'Tạo tài khoản'}
+            {submitting ? 'Đang tạo…' : 'Nhận lời mời'}
           </button>
         </form>
         <p className="hint">

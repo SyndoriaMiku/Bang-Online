@@ -26,6 +26,7 @@ const ACK_TIMEOUT_MS = 5000;
 
 interface SocketContextValue {
   connected: boolean;
+  lobbyLoaded: boolean;
   rooms: RoomSummaryView[];
   room: RoomView | null;
   game: GameUpdatePayload | null;
@@ -48,6 +49,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   const mountedRef = useRef(true);
   const roomIdRef = useRef<string | null>(null);
   const [connected, setConnected] = useState(false);
+  const [lobbyLoaded, setLobbyLoaded] = useState(false);
   const [rooms, setRooms] = useState<RoomSummaryView[]>([]);
   const [room, setRoom] = useState<RoomView | null>(null);
   const [game, setGame] = useState<GameUpdatePayload | null>(null);
@@ -77,6 +79,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     socket.on('lobby:update', (payload: { rooms: RoomSummaryView[] }) => {
       if (!mountedRef.current) return;
       setRooms(payload.rooms);
+      setLobbyLoaded(true);
     });
     socket.on('room:update', (payload: { room: RoomView | null }) => {
       if (!mountedRef.current) return;
@@ -163,6 +166,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       connected,
+      lobbyLoaded,
       rooms,
       room,
       game,
@@ -177,6 +181,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
     }),
     [
       connected,
+      lobbyLoaded,
       rooms,
       room,
       game,
