@@ -48,6 +48,9 @@ h3 { margin-bottom: .35rem; }
 .topbar-nav a { padding: .52rem .7rem; color: var(--muted); text-decoration: none; font: 600 .8rem var(--sans); }
 .topbar-nav a:hover,.topbar-nav a.active { color: var(--ink); background: rgba(212,172,97,.1); }
 .topbar-user { display: flex; align-items: center; gap: .72rem; color: var(--muted); font: .76rem var(--sans); }
+.language-select { width: auto; min-width: 100px; min-height: 32px; padding: .32rem 1.6rem .32rem .48rem; color: var(--ink-soft); font: 650 .68rem var(--sans); }
+.auth-card { position: relative; }
+.auth-toolbar { position: absolute; top: .7rem; right: .7rem; }
 .user-name { color: var(--ink); font-weight: 700; }
 .connection-pill { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .55rem; border: 1px solid var(--line); border-radius: 2px; font: 600 .68rem var(--sans); white-space: nowrap; }
 .connection-pill.is-online { color: #b5d2aa; border-color: rgba(125,167,124,.42); }
@@ -339,8 +342,9 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
 @media (max-width: 620px) {
   .topbar { flex-wrap: wrap; }
   .topbar-nav { order: 3; flex-basis: 100%; }
-  .topbar-user { margin-left: auto; }
+  .topbar-user { margin-left: auto; gap: .35rem; }
   .topbar-user .user-name { display: none; }
+  .topbar-user .language-select { min-width: 82px; }
   .page { padding-inline: .75rem; }
   .lobby-columns,.waiting-grid { grid-template-columns: 1fr; }
   .lobby-heading { align-items: flex-start; flex-direction: column; }

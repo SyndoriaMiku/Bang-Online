@@ -3,30 +3,33 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { authErrorMessage } from '../lib/errors';
+import { localizedErrorMessage } from '../lib/errors';
+import { useLanguage } from '../lib/i18n';
 import { CARD_BACK } from '../lib/assets';
+import { LanguageSelector } from '../components/LanguageSelector';
 
 export function RegisterPage() {
   const { user, register } = useAuth();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [inviteCode, setInviteCode] = useState('');
-  const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (user) return <Navigate to="/lobby" replace />;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setError('');
+    setErrorCode('');
     setSubmitting(true);
     try {
       await register(username.trim(), password, inviteCode.trim().toUpperCase());
       navigate('/lobby');
     } catch (err) {
       const code = err instanceof ApiError ? err.code : 'INTERNAL';
-      setError(authErrorMessage(code));
+      setErrorCode(code);
     } finally {
       setSubmitting(false);
     }
@@ -40,24 +43,27 @@ export function RegisterPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
+        <div className="auth-toolbar">
+          <LanguageSelector />
+        </div>
         <div className="auth-brand-row">
           <img src={CARD_BACK} alt="" className="auth-card-back" />
-          <div><span className="eyebrow">Lời mời riêng</span><div className="brand">Bang! <span>Online</span></div></div>
+          <div><span className="eyebrow">{t('auth.registerEyebrow')}</span><div className="brand">Bang! <span>Online</span></div></div>
         </div>
-        <p className="subtitle">Nhập mã mời của chủ bàn để lập tài khoản.</p>
+        <p className="subtitle">{t('auth.registerTitle')}</p>
         <form className="form" onSubmit={handleSubmit}>
           <label className="field">
-            Mã mời
+            {t('auth.inviteCode')}
             <input
               className="mono-input"
               value={inviteCode}
               onChange={(event) => setInviteCode(event.target.value.toUpperCase())}
-              placeholder="VD: ABCD2345"
+              placeholder={t('auth.invitePlaceholder')}
               required
             />
           </label>
           <label className="field">
-            Tên đăng nhập
+            {t('auth.username')}
             <input
               value={username}
               onChange={(event) => setUsername(event.target.value)}
@@ -68,7 +74,7 @@ export function RegisterPage() {
             />
           </label>
           <label className="field">
-            Mật khẩu
+            {t('auth.password')}
             <input
               type="password"
               value={password}
@@ -78,13 +84,13 @@ export function RegisterPage() {
               required
             />
           </label>
-          {error && <p className="error">{error}</p>}
+          {errorCode && <p className="error" role="alert">{localizedErrorMessage('auth', errorCode, language)}</p>}
           <button className="btn btn-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Đang tạo…' : 'Nhận lời mời'}
+            {submitting ? t('auth.registering') : t('auth.register')}
           </button>
         </form>
         <p className="hint">
-          Đã có tài khoản? <Link to="/login">Đăng nhập</Link>
+          {t('auth.hasAccount')} <Link to="/login">{t('auth.loginLink')}</Link>
         </p>
       </motion.div>
     </div>

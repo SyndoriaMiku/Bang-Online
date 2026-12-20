@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import type { AuthUser } from '@bang/game';
 import { ApiError, api } from '../lib/api';
-import { roomErrorMessage } from '../lib/errors';
+import { localizedErrorMessage } from '../lib/errors';
+import { useLanguage } from '../lib/i18n';
 
 interface InviteView {
   id: string;
@@ -16,13 +17,12 @@ interface InviteView {
   createdAt: string;
 }
 
-const dateFormatter = new Intl.DateTimeFormat('vi-VN', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-});
-
-function formatDate(value: string | null): string {
-  return value ? dateFormatter.format(new Date(value)) : 'Không hết hạn';
+function formatDate(value: string | null, language: 'vi' | 'en'): string {
+  if (!value) return '';
+  return new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'vi-VN', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(value));
 }
 
 function toLocalDateInput(value: string | null): string {
@@ -40,12 +40,13 @@ interface EditState {
 }
 
 export function AdminPage() {
+  const { language, t } = useLanguage();
   const [invites, setInvites] = useState<InviteView[]>([]);
   const [users, setUsers] = useState<AuthUser[]>([]);
   const [maxUses, setMaxUses] = useState('1');
   const [expiresInDays, setExpiresInDays] = useState('7');
   const [note, setNote] = useState('');
-  const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<{ id: string; state: EditState } | null>(null);
@@ -63,14 +64,14 @@ export function AdminPage() {
     void load()
       .catch((err) => {
         const code = err instanceof ApiError ? err.code : 'INTERNAL';
-        setError(roomErrorMessage(code));
+        setErrorCode(code);
       })
       .finally(() => setLoading(false));
   }, []);
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
-    setError('');
+    setErrorCode('');
     setBusy(true);
     try {
       const payload = {
@@ -86,18 +87,14 @@ export function AdminPage() {
       await load();
     } catch (err) {
       const code = err instanceof ApiError ? err.code : 'INTERNAL';
-      setError(
-        code === 'INVALID_INPUT'
-          ? 'Giá trị không hợp lệ: số lượt 1–100, số ngày ≥ 1 hoặc để trống.'
-          : roomErrorMessage(code),
-      );
+      setErrorCode(code === 'INVALID_INPUT' ? 'INVALID_INVITE' : code);
     } finally {
       setBusy(false);
     }
   }
 
   async function patchInvite(id: string, payload: Record<string, unknown>) {
-    setError('');
+    setErrorCode('');
     setBusy(true);
     try {
       const data = await api<{ invite: InviteView }>(`/api/admin/invites/${id}`, {
@@ -108,7 +105,7 @@ export function AdminPage() {
       return true;
     } catch (err) {
       const code = err instanceof ApiError ? err.code : 'INTERNAL';
-      setError(roomErrorMessage(code));
+      setErrorCode(code);
       return false;
     } finally {
       setBusy(false);
@@ -141,65 +138,41 @@ export function AdminPage() {
   }
 
   return (
-    <motion.div
-      className="stack"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.2 }}
-    >
+    <motion.div className="stack" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
       <header className="page-head">
         <div>
-          <h1>Quản trị</h1>
-          <p className="hint">Quản lý mã mời và danh sách tài khoản.</p>
+          <h1>{t('admin.title')}</h1>
+          <p className="hint">{t('admin.description')}</p>
         </div>
       </header>
 
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
+      {errorCode && <p className="error" role="alert">{localizedErrorMessage('adminInvite', errorCode, language)}</p>}
 
       <section className="panel">
-        <h2>Tạo mã mời</h2>
+        <h2>{t('admin.createInvite')}</h2>
         <form className="inline-form" onSubmit={handleCreate}>
           <label className="field">
-            Số lượt dùng
-            <input
-              type="number"
-              min={1}
-              max={100}
-              value={maxUses}
-              onChange={(event) => setMaxUses(event.target.value)}
-              required
-            />
+            {t('admin.maxUses')}
+            <input type="number" min={1} max={100} value={maxUses} onChange={(event) => setMaxUses(event.target.value)} required />
           </label>
           <label className="field">
-            Hết hạn sau (ngày)
-            <input
-              type="number"
-              min={1}
-              value={expiresInDays}
-              onChange={(event) => setExpiresInDays(event.target.value)}
-              placeholder="Trống = không hết hạn"
-            />
+            {t('admin.expiresIn')}
+            <input type="number" min={1} value={expiresInDays} onChange={(event) => setExpiresInDays(event.target.value)} placeholder={t('admin.neverExpiresPlaceholder')} />
           </label>
           <label className="field field-grow">
-            Ghi chú
+            {t('admin.note')}
             <input value={note} onChange={(event) => setNote(event.target.value)} maxLength={200} />
           </label>
-          <button className="btn btn-primary" type="submit" disabled={busy}>
-            Tạo mã
-          </button>
+          <button className="btn btn-primary" type="submit" disabled={busy}>{t('admin.create')}</button>
         </form>
       </section>
 
       <section className="panel">
-        <h2>Mã mời ({invites.length})</h2>
+        <h2>{t('admin.invites', { count: invites.length })}</h2>
         {loading ? (
-          <p className="hint">Đang tải mã mời…</p>
+          <p className="hint">{t('admin.loadingInvites')}</p>
         ) : invites.length === 0 ? (
-          <p className="hint">Chưa có mã mời nào.</p>
+          <p className="hint">{t('admin.noInvites')}</p>
         ) : (
           <div className="invite-list">
             {invites.map((invite) => {
@@ -208,99 +181,39 @@ export function AdminPage() {
                 <div className="invite-row" key={invite.id}>
                   <div className="invite-main">
                     <span className="mono invite-code">{invite.code}</span>
-                    <span className="badge">
-                      {invite.usedCount}/{invite.maxUses} lượt
-                    </span>
-                    <span
-                      className={invite.disabled ? 'badge badge-waiting' : 'badge badge-ready'}
-                    >
-                      {invite.disabled ? 'Đã tắt' : 'Đang bật'}
+                    <span className="badge">{t('admin.uses', { used: invite.usedCount, max: invite.maxUses })}</span>
+                    <span className={invite.disabled ? 'badge badge-waiting' : 'badge badge-ready'}>
+                      {invite.disabled ? t('admin.disabled') : t('admin.enabled')}
                     </span>
                   </div>
                   <div className="invite-meta">
-                    Hết hạn: {formatDate(invite.expiresAt)}
+                    {t('admin.expiry', { date: invite.expiresAt ? formatDate(invite.expiresAt, language) : t('admin.neverExpires') })}
                     {invite.note && ` · ${invite.note}`}
                   </div>
                   {isEditing && editing ? (
-                    <form
-                      className="invite-edit"
-                      onSubmit={(event) => {
-                        event.preventDefault();
-                        void saveEditing(invite);
-                      }}
-                    >
+                    <form className="invite-edit" onSubmit={(event) => { event.preventDefault(); void saveEditing(invite); }}>
                       <label className="field">
-                        Số lượt
-                        <input
-                          type="number"
-                          min={invite.usedCount}
-                          max={100}
-                          value={editing.state.maxUses}
-                          onChange={(event) =>
-                            setEditing({
-                              ...editing,
-                              state: { ...editing.state, maxUses: event.target.value },
-                            })
-                          }
-                          required
-                        />
+                        {t('admin.maxUses')}
+                        <input type="number" min={invite.usedCount} max={100} value={editing.state.maxUses} onChange={(event) => setEditing({ ...editing, state: { ...editing.state, maxUses: event.target.value } })} required />
                       </label>
                       <label className="field">
-                        Hết hạn
-                        <input
-                          type="date"
-                          value={editing.state.expiry}
-                          onChange={(event) =>
-                            setEditing({
-                              ...editing,
-                              state: { ...editing.state, expiry: event.target.value },
-                            })
-                          }
-                        />
+                        {t('admin.expiryLabel')}
+                        <input type="date" value={editing.state.expiry} onChange={(event) => setEditing({ ...editing, state: { ...editing.state, expiry: event.target.value } })} />
                       </label>
                       <label className="field field-grow">
-                        Ghi chú
-                        <input
-                          value={editing.state.note}
-                          maxLength={200}
-                          onChange={(event) =>
-                            setEditing({
-                              ...editing,
-                              state: { ...editing.state, note: event.target.value },
-                            })
-                          }
-                        />
+                        {t('admin.note')}
+                        <input value={editing.state.note} maxLength={200} onChange={(event) => setEditing({ ...editing, state: { ...editing.state, note: event.target.value } })} />
                       </label>
                       <div className="invite-actions">
-                        <button className="btn btn-primary btn-small" type="submit" disabled={busy}>
-                          Lưu
-                        </button>
-                        <button
-                          className="btn btn-secondary btn-small"
-                          type="button"
-                          onClick={() => setEditing(null)}
-                        >
-                          Hủy
-                        </button>
+                        <button className="btn btn-primary btn-small" type="submit" disabled={busy}>{t('admin.save')}</button>
+                        <button className="btn btn-secondary btn-small" type="button" onClick={() => setEditing(null)}>{t('admin.cancel')}</button>
                       </div>
                     </form>
                   ) : (
                     <div className="invite-actions">
-                      <button
-                        className="btn btn-secondary btn-small"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => startEditing(invite)}
-                      >
-                        Sửa
-                      </button>
-                      <button
-                        className="btn btn-secondary btn-small"
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void patchInvite(invite.id, { disabled: !invite.disabled })}
-                      >
-                        {invite.disabled ? 'Bật lại' : 'Tắt'}
+                      <button className="btn btn-secondary btn-small" type="button" disabled={busy} onClick={() => startEditing(invite)}>{t('admin.edit')}</button>
+                      <button className="btn btn-secondary btn-small" type="button" disabled={busy} onClick={() => void patchInvite(invite.id, { disabled: !invite.disabled })}>
+                        {invite.disabled ? t('admin.enable') : t('admin.disable')}
                       </button>
                     </div>
                   )}
@@ -312,19 +225,15 @@ export function AdminPage() {
       </section>
 
       <section className="panel">
-        <h2>Tài khoản ({users.length})</h2>
+        <h2>{t('admin.accounts', { count: users.length })}</h2>
         {loading ? (
-          <p className="hint">Đang tải danh sách tài khoản…</p>
+          <p className="hint">{t('admin.loadingUsers')}</p>
         ) : (
           <div className="player-list">
             {users.map((account) => (
               <div className="player-row" key={account.id}>
-                <div className="player-main">
-                  <strong>{account.username}</strong>
-                </div>
-                <span className={account.role === 'admin' ? 'badge badge-host' : 'badge'}>
-                  {account.role === 'admin' ? 'Admin' : 'Người chơi'}
-                </span>
+                <div className="player-main"><strong>{account.username}</strong></div>
+                <span className={account.role === 'admin' ? 'badge badge-host' : 'badge'}>{account.role === 'admin' ? 'Admin' : t('admin.player')}</span>
               </div>
             ))}
           </div>

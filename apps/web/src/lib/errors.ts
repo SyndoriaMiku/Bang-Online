@@ -1,70 +1,84 @@
-const AUTH_MESSAGES: Record<string, string> = {
-  INVALID_INPUT: 'Thông tin không hợp lệ. Kiểm tra username và mật khẩu rồi thử lại.',
-  INVITE_INVALID: 'Mã mời không hợp lệ hoặc đã bị tắt.',
-  INVITE_EXHAUSTED: 'Mã mời đã hết lượt sử dụng.',
-  INVITE_EXPIRED: 'Mã mời đã hết hạn.',
-  USERNAME_TAKEN: 'Tên đăng nhập đã tồn tại.',
-  INVALID_CREDENTIALS: 'Sai tên đăng nhập hoặc mật khẩu.',
-  UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-  INTERNAL: 'Có lỗi xảy ra. Vui lòng thử lại.',
+import { translate, type Language, type TranslationKey } from './i18n';
+
+const AUTH_KEYS: Record<string, TranslationKey> = {
+  INVALID_INPUT: 'error.auth.INVALID_INPUT',
+  INVITE_INVALID: 'error.auth.INVITE_INVALID',
+  INVITE_EXHAUSTED: 'error.auth.INVITE_EXHAUSTED',
+  INVITE_EXPIRED: 'error.auth.INVITE_EXPIRED',
+  USERNAME_TAKEN: 'error.auth.USERNAME_TAKEN',
+  INVALID_CREDENTIALS: 'error.auth.INVALID_CREDENTIALS',
+  UNAUTHORIZED: 'error.auth.UNAUTHORIZED',
 };
 
-const ROOM_MESSAGES: Record<string, string> = {
-  ALREADY_IN_ROOM: 'Bạn đang ở trong một phòng khác.',
-  ROOM_NOT_FOUND: 'Không tìm thấy phòng với mã này.',
-  ROOM_FULL: 'Phòng đã đầy.',
-  ROOM_STARTED: 'Phòng đã bắt đầu chơi.',
-  ROOM_PLAYING: 'Không thể thực hiện khi trận đang diễn ra.',
-  NOT_HOST: 'Chỉ chủ phòng mới làm được việc này.',
-  NOT_READY: 'Có người chưa sẵn sàng.',
-  INVALID_PLAYER_COUNT: 'Số người chơi chưa phù hợp với chế độ này.',
-  PLAYER_NOT_FOUND: 'Không tìm thấy người chơi.',
-  CANNOT_KICK_SELF: 'Không thể tự kick chính mình.',
-  INVALID_MODE: 'Chế độ chơi không hợp lệ.',
-  GAME_NOT_ACTIVE: 'Trận chưa bắt đầu.',
-  ROOM_NOT_FINISHED: 'Trận chưa kết thúc.',
-  DISCONNECTED: 'Mất kết nối tới máy chủ. Đang thử kết nối lại…',
-  INTERNAL: 'Có lỗi xảy ra. Vui lòng thử lại.',
+const ROOM_KEYS: Record<string, TranslationKey> = {
+  ALREADY_IN_ROOM: 'error.room.ALREADY_IN_ROOM',
+  ROOM_NOT_FOUND: 'error.room.ROOM_NOT_FOUND',
+  ROOM_FULL: 'error.room.ROOM_FULL',
+  ROOM_STARTED: 'error.room.ROOM_STARTED',
+  ROOM_PLAYING: 'error.room.ROOM_PLAYING',
+  NOT_HOST: 'error.room.NOT_HOST',
+  NOT_READY: 'error.room.NOT_READY',
+  INVALID_PLAYER_COUNT: 'error.room.INVALID_PLAYER_COUNT',
+  PLAYER_NOT_FOUND: 'error.room.PLAYER_NOT_FOUND',
+  CANNOT_KICK_SELF: 'error.room.CANNOT_KICK_SELF',
+  INVALID_MODE: 'error.room.INVALID_MODE',
+  GAME_NOT_ACTIVE: 'error.room.GAME_NOT_ACTIVE',
+  ROOM_NOT_FINISHED: 'error.room.ROOM_NOT_FINISHED',
+  DISCONNECTED: 'error.room.DISCONNECTED',
 };
 
-const GAME_MESSAGES: Record<string, string> = {
-  INVALID_ACTION: 'Thao tác không hợp lệ.',
-  NOT_YOUR_TURN: 'Chưa đến lượt của bạn.',
-  NOT_YOUR_PENDING: 'Hành động này đang chờ người chơi khác.',
-  INVALID_TARGET: 'Mục tiêu không hợp lệ.',
-  OUT_OF_RANGE: 'Mục tiêu nằm ngoài tầm bắn.',
-  CARD_NOT_IN_HAND: 'Lá bài này không còn trên tay bạn.',
-  INVALID_DRAFT_PICK: 'Lựa chọn nhân vật không hợp lệ.',
-  DRAFT_ALREADY_CHOSEN: 'Bạn đã chọn nhân vật rồi.',
-  GAME_NOT_IN_DRAFT: 'Giai đoạn chọn nhân vật đã kết thúc.',
-  INSUFFICIENT_CHARACTERS: 'Chưa đủ nhân vật cho số người chơi; hãy giảm số người hoặc bỏ bớt chế độ/pack.',
-  INVALID_MODE: 'Chế độ chơi không hợp lệ.',
-  INVALID_PLAYER_COUNT: 'Số người chơi không phù hợp với chế độ này.',
-  DUPLICATE_CARD_IN_PLAY: 'Bạn đã có lá cùng loại đang ở trên bàn.',
-  BANG_LIMIT: 'Bạn đã dùng Bang! trong lượt này.',
-  CARD_UNPLAYABLE: 'Hiện không thể dùng lá bài này.',
-  GAME_OVER: 'Ván chơi đã kết thúc.',
-  INVALID_CARD_ID: 'Không tìm thấy lá bài được chọn.',
-  NO_BARREL: 'Không có Barrel sẵn sàng để dùng.',
-  ALREADY_USED_BARREL: 'Barrel này đã được dùng để né phát bắn này.',
-  CANNOT_SID_HEAL: 'Sid Ketchum cần đúng 2 lá và còn thiếu máu để hồi.',
-  INVALID_CARDS: 'Số lá bài được chọn không hợp lệ.',
-  PENDING_MISMATCH: 'Trạng thái phản hồi đã thay đổi. Hãy kiểm tra lại bàn chơi.',
+const GAME_KEYS: Record<string, TranslationKey> = {
+  INVALID_ACTION: 'error.game.INVALID_ACTION',
+  NOT_YOUR_TURN: 'error.game.NOT_YOUR_TURN',
+  NOT_YOUR_PENDING: 'error.game.NOT_YOUR_PENDING',
+  INVALID_TARGET: 'error.game.INVALID_TARGET',
+  OUT_OF_RANGE: 'error.game.OUT_OF_RANGE',
+  CARD_NOT_IN_HAND: 'error.game.CARD_NOT_IN_HAND',
+  INVALID_DRAFT_PICK: 'error.game.INVALID_DRAFT_PICK',
+  DRAFT_ALREADY_CHOSEN: 'error.game.DRAFT_ALREADY_CHOSEN',
+  GAME_NOT_IN_DRAFT: 'error.game.GAME_NOT_IN_DRAFT',
+  INSUFFICIENT_CHARACTERS: 'error.game.INSUFFICIENT_CHARACTERS',
+  DUPLICATE_CARD_IN_PLAY: 'error.game.DUPLICATE_CARD_IN_PLAY',
+  BANG_LIMIT: 'error.game.BANG_LIMIT',
+  CARD_UNPLAYABLE: 'error.game.CARD_UNPLAYABLE',
+  GAME_OVER: 'error.game.GAME_OVER',
+  INVALID_CARD_ID: 'error.game.INVALID_CARD_ID',
+  NO_BARREL: 'error.game.NO_BARREL',
+  ALREADY_USED_BARREL: 'error.game.ALREADY_USED_BARREL',
+  CANNOT_SID_HEAL: 'error.game.CANNOT_SID_HEAL',
+  INVALID_CARDS: 'error.game.INVALID_CARDS',
+  PENDING_MISMATCH: 'error.game.PENDING_MISMATCH',
 };
 
-const ADMIN_MESSAGES: Record<string, string> = {
-  FORBIDDEN: 'Tài khoản của bạn không có quyền quản trị.',
-  NOT_FOUND: 'Không tìm thấy mã mời.',
+const ADMIN_KEYS: Record<string, TranslationKey> = {
+  FORBIDDEN: 'error.admin.FORBIDDEN',
+  NOT_FOUND: 'error.admin.NOT_FOUND',
 };
 
-export function authErrorMessage(code: string): string {
-  return AUTH_MESSAGES[code] ?? 'Đăng nhập/đăng ký chưa thành công. Vui lòng thử lại.';
+function lookup(keys: Record<string, TranslationKey>, code: string, language: Language): string | null {
+  const key = keys[code];
+  return key ? translate(language, key) : null;
 }
 
-export function roomErrorMessage(code: string): string {
-  return ROOM_MESSAGES[code] ?? GAME_MESSAGES[code] ?? ADMIN_MESSAGES[code] ?? 'Thao tác chưa thành công. Vui lòng thử lại.';
+export function authErrorMessage(code: string, language: Language = 'vi'): string {
+  return lookup(AUTH_KEYS, code, language) ?? (code === 'INTERNAL' ? translate(language, 'error.INTERNAL') : translate(language, 'error.auth.fallback'));
 }
 
-export function gameErrorMessage(code: string): string {
-  return GAME_MESSAGES[code] ?? ROOM_MESSAGES[code] ?? 'Thao tác trong ván chưa thành công. Vui lòng thử lại.';
+export function roomErrorMessage(code: string, language: Language = 'vi'): string {
+  return lookup(ROOM_KEYS, code, language) ?? (code === 'INTERNAL' ? translate(language, 'error.INTERNAL') : lookup(GAME_KEYS, code, language) ?? lookup(ADMIN_KEYS, code, language) ?? translate(language, 'error.room.fallback'));
+}
+
+export function gameErrorMessage(code: string, language: Language = 'vi'): string {
+  return lookup(GAME_KEYS, code, language) ?? (code === 'INTERNAL' ? translate(language, 'error.INTERNAL') : lookup(ROOM_KEYS, code, language) ?? translate(language, 'error.game.fallback'));
+}
+
+export type UiErrorScope = 'auth' | 'room' | 'game' | 'login' | 'lobby' | 'adminInvite';
+
+export function localizedErrorMessage(scope: UiErrorScope, code: string, language: Language): string {
+  if (scope === 'login' && code === 'INVALID_INPUT') return translate(language, 'error.login.credentialsRequired');
+  if (scope === 'lobby' && code === 'EMPTY_CODE') return translate(language, 'error.lobby.codeRequired');
+  if (scope === 'adminInvite' && code === 'INVALID_INVITE') return translate(language, 'error.admin.invalidInvite');
+  if (scope === 'auth' || scope === 'login') return authErrorMessage(code, language);
+  if (scope === 'game') return gameErrorMessage(code, language);
+  return roomErrorMessage(code, language);
 }

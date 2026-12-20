@@ -3,46 +3,49 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BASE_CHARACTERS, MODE_CONFIGS, type GameAction, type GameUpdatePayload, type RoomView } from '@bang/game';
 import { CHARACTER_ASSETS } from '../lib/assets';
-import { basicStartRange } from '../lib/cardPresentation';
-import { gameErrorMessage, roomErrorMessage } from '../lib/errors';
+import { basicStartRange, getCharacterDescription, getCharacterName, getModeLabel } from '../lib/cardPresentation';
+import { localizedErrorMessage } from '../lib/errors';
 import { useAuth } from '../lib/auth';
+import { useLanguage } from '../lib/i18n';
 import { useSocket } from '../lib/socket';
 import { GameResult, GameTable } from '../components/game/GameTable';
 
 export function RoomPage() {
   const { user } = useAuth();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const { room, game, connected, leaveRoom, setReady, kick, startMatch, rematch, gameAction } = useSocket();
-  const [error, setError] = useState('');
+  const [errorState, setErrorState] = useState<{ scope: 'room' | 'game'; code: string } | null>(null);
+  const error = errorState ? localizedErrorMessage(errorState.scope, errorState.code, language) : '';
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    setError('');
+    setErrorState(null);
   }, [room?.id, game?.view.version]);
 
   if (!room) {
     return (
       <div className="not-in-room">
-        <span className="eyebrow">Bàn trống</span>
-        <h1>Bạn chưa ngồi ở bàn nào.</h1>
-        <p>Quay lại sảnh để tham gia bạn bè hoặc dựng một bàn mới.</p>
-        <Link className="btn btn-primary" to="/lobby">Về sảnh chơi</Link>
+        <span className="eyebrow">{t('room.emptyEyebrow')}</span>
+        <h1>{t('room.notSeated')}</h1>
+        <p>{t('room.returnHint')}</p>
+        <Link className="btn btn-primary" to="/lobby">{t('room.backLobby')}</Link>
       </div>
     );
   }
 
   async function runRoom<T>(operation: () => Promise<{ ok: boolean; error?: string } & T>): Promise<boolean> {
-    setError('');
+    setErrorState(null);
     setBusy(true);
     try {
       const result = await operation();
       if (!result.ok) {
-        setError(roomErrorMessage(result.error ?? 'INTERNAL'));
+        setErrorState({ scope: 'room', code: result.error ?? 'INTERNAL' });
         return false;
       }
       return true;
     } catch {
-      setError(roomErrorMessage('DISCONNECTED'));
+      setErrorState({ scope: 'room', code: 'DISCONNECTED' });
       return false;
     } finally {
       setBusy(false);
@@ -50,17 +53,17 @@ export function RoomPage() {
   }
 
   async function sendGameAction(action: GameAction): Promise<boolean> {
-    setError('');
+    setErrorState(null);
     setBusy(true);
     try {
       const result = await gameAction(action);
       if (!result.ok) {
-        setError(gameErrorMessage(result.error));
+        setErrorState({ scope: 'game', code: result.error });
         return false;
       }
       return true;
     } catch {
-      setError(gameErrorMessage('DISCONNECTED'));
+      setErrorState({ scope: 'game', code: 'DISCONNECTED' });
       return false;
     } finally {
       setBusy(false);
@@ -81,7 +84,7 @@ export function RoomPage() {
   }
 
   if (!game) {
-    return <div className="sync-screen"><span className="spinner"/><h1>Đang đồng bộ bàn chơi</h1><p>Đang khôi phục trạng thái mới nhất từ máy chủ…</p></div>;
+    return <div className="sync-screen"><span className="spinner"/><h1>{t('room.syncing')}</h1><p>{t('room.syncHint')}</p></div>;
   }
 
   if (game.view.phase === 'draft') {
@@ -107,22 +110,24 @@ function WaitingRoom({ room, userId, connected, busy, error, onReady, onKick, on
   onStart(): void;
   onLeave(): void;
 }) {
+  const { language, t } = useLanguage();
   const config = MODE_CONFIGS[room.mode];
   const limits = basicStartRange(room.mode);
   const self = room.players.find((p) => p.userId === userId);
   const host = room.hostId === userId;
   const allReady = room.players.every((p) => p.ready);
   const enough = room.players.length >= limits.min && room.players.length <= limits.max;
+  const readyCount = room.players.filter((p) => p.ready).length;
 
   return <motion.div className="waiting-screen stack" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-    <header className="room-banner panel"><div><span className="eyebrow">Phòng chờ · {config.label}</span><h1>Sẵn sàng lên đường?</h1><p>Mã phòng <strong className="mono room-code-large">{room.code}</strong> — gửi cho bạn bè để họ nhập cuộc.</p></div><div className="room-banner-stamp">♠</div></header>
+    <header className="room-banner panel"><div><span className="eyebrow">{t('room.waiting', { mode: getModeLabel(room.mode, language) })}</span><h1>{t('room.readyTitle')}</h1><p>{t('room.codeLabel')} <strong className="mono room-code-large">{room.code}</strong> {t('room.shareHint')}</p></div><div className="room-banner-stamp">♠</div></header>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="waiting-grid">
-      <section className="panel waiting-roster"><header className="section-heading"><div><span className="eyebrow">Danh sách tay súng</span><h2>{room.players.length} người ở bàn</h2></div><span className={`connection-pill ${connected ? 'is-online' : 'is-offline'}`}>{connected ? 'Đường dây thông suốt' : 'Đang nối lại'}</span></header>
-        <div className="player-list">{room.players.map((player, index) => <div className="player-row" key={player.userId}><div className="player-main"><span className="seat-index">{String(index + 1).padStart(2, '0')}</span><span className={`status-dot ${player.connected ? 'online' : 'offline'}`} /><strong>{player.username}</strong>{player.userId === userId && <span className="badge">Bạn</span>}{player.userId === room.hostId && <span className="badge badge-host">Chủ bàn</span>}</div><div className="player-status"><span className={player.ready ? 'badge badge-ready' : 'badge badge-waiting'}>{player.ready ? 'Sẵn sàng' : 'Đang đợi'}</span>{host && player.userId !== userId && <button className="btn btn-quiet btn-small" disabled={busy} onClick={() => onKick(player.userId)}>Mời rời bàn</button>}</div></div>)}</div>
-        <div className="room-capacity-note">Bộ Basic · {limits.min}–{limits.max} người chơi cho chế độ này</div>
+      <section className="panel waiting-roster"><header className="section-heading"><div><span className="eyebrow">{t('room.roster')}</span><h2>{t('room.playersAtTable', { count: room.players.length })}</h2></div><span className={`connection-pill ${connected ? 'is-online' : 'is-offline'}`}>{connected ? t('lobby.online') : t('nav.reconnecting')}</span></header>
+        <div className="player-list">{room.players.map((player, index) => <div className="player-row" key={player.userId}><div className="player-main"><span className="seat-index">{String(index + 1).padStart(2, '0')}</span><span className={`status-dot ${player.connected ? 'online' : 'offline'}`} /><strong>{player.username}</strong>{player.userId === userId && <span className="badge">{t('room.you')}</span>}{player.userId === room.hostId && <span className="badge badge-host">{t('room.host')}</span>}</div><div className="player-status"><span className={player.ready ? 'badge badge-ready' : 'badge badge-waiting'}>{player.ready ? t('room.readyStatus') : t('room.waitingStatus')}</span>{host && player.userId !== userId && <button className="btn btn-quiet btn-small" disabled={busy} onClick={() => onKick(player.userId)}>{t('room.kick')}</button>}</div></div>)}</div>
+        <div className="room-capacity-note">{t('room.capacity', { min: limits.min, max: limits.max })}</div>
       </section>
-      <aside className="panel start-panel"><span className="eyebrow">Trạng thái bàn</span><div className="ready-meter"><strong>{room.players.filter((p) => p.ready).length}</strong><span>/{room.players.length} sẵn sàng</span></div><div className="ready-track"><span style={{ width: `${room.players.length ? (room.players.filter((p) => p.ready).length / room.players.length) * 100 : 0}%` }} /></div>{!enough && <p className="room-warning">Bộ Basic hiện hỗ trợ {limits.min}–{limits.max} người cho mode này.</p>}{host ? <button className="btn btn-primary btn-wide" disabled={busy || !connected || !allReady || !enough} onClick={onStart}>Bắt đầu ván</button> : self && <button className={`btn ${self.ready ? 'btn-secondary' : 'btn-primary'} btn-wide`} disabled={busy || !connected} onClick={() => onReady(!self.ready)}>{self.ready ? 'Bỏ sẵn sàng' : 'Sẵn sàng'}</button>}<button className="btn btn-quiet btn-wide" disabled={busy} onClick={onLeave}>Rời bàn</button>{host && !allReady && <small className="hint">Đợi mọi người sẵn sàng.</small>}</aside>
+      <aside className="panel start-panel"><span className="eyebrow">{t('room.tableStatus')}</span><div className="ready-meter"><strong>{readyCount}</strong><span>/{room.players.length} {t('room.readyStatus').toLowerCase()}</span></div><div className="ready-track"><span style={{ width: `${room.players.length ? (readyCount / room.players.length) * 100 : 0}%` }} /></div>{!enough && <p className="room-warning">{t('room.capacityWarning', { min: limits.min, max: limits.max })}</p>}{host ? <button className="btn btn-primary btn-wide" disabled={busy || !connected || !allReady || !enough} onClick={onStart}>{t('room.start')}</button> : self && <button className={`btn ${self.ready ? 'btn-secondary' : 'btn-primary'} btn-wide`} disabled={busy || !connected} onClick={() => onReady(!self.ready)}>{self.ready ? t('room.unready') : t('room.ready')}</button>}<button className="btn btn-quiet btn-wide" disabled={busy} onClick={onLeave}>{t('room.leave')}</button>{host && !allReady && <small className="hint">{t('room.waitAll')}</small>}</aside>
     </div>
   </motion.div>;
 }
@@ -134,6 +139,7 @@ function DraftView({ room, payload, busy, error, onChoose }: {
   error: string;
   onChoose(action: GameAction): Promise<boolean>;
 }) {
+  const { language, t } = useLanguage();
   const view = payload.view;
   const pickCount = MODE_CONFIGS[view.mode].draftPick;
   const [picked, setPicked] = useState<string[]>([]);
@@ -161,9 +167,9 @@ function DraftView({ room, payload, busy, error, onChoose }: {
   };
 
   return <motion.div className="draft-screen stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-    <header className="draft-heading"><div><span className="eyebrow">{MODE_CONFIGS[view.mode].label} · Chọn bí mật</span><h1>Chọn tay súng của bạn</h1><p>Bạn chọn {pickCount} nhân vật. Các đối thủ không thấy lựa chọn cho tới khi mọi người chốt.</p></div><div className="draft-progress"><b>{drafted}</b><span>/{view.players.length}<small>đã chọn</small></span></div></header>
+    <header className="draft-heading"><div><span className="eyebrow">{getModeLabel(view.mode, language)} · {t('draft.secret')}</span><h1>{t('draft.title')}</h1><p>{t('draft.description', { count: pickCount })}</p></div><div className="draft-progress"><b>{drafted}</b><span>/{view.players.length}<small>{t('draft.chosen')}</small></span></div></header>
     {error && <p className="error" role="alert">{error}</p>}
-    <div className="draft-cards">{view.you.draftOptions.map((id, index) => { const selected = picked.includes(id); const image = CHARACTER_ASSETS[id]; const name = BASE_CHARACTERS.find((character) => character.id === id)?.name ?? id; return <motion.button type="button" className={`draft-card ${selected ? 'is-selected' : ''}`} key={id} aria-pressed={selected} disabled={busy || isLocked} whileHover={busy || locked ? undefined : { y: -7 }} onClick={() => toggle(id)}><span className="draft-seal">LỰA CHỌN {String(index + 1).padStart(2, '0')}</span>{image ? <img src={image} alt={`Thẻ nhân vật ${name}`} /> : <span className="portrait-fallback">♠</span>}<strong>{name}</strong>{selected && <span className="draft-selected-mark" aria-label="Đã chọn">✓</span>}</motion.button>; })}</div>
-    <footer className="draft-footer"><div><span className="hint">{isLocked ? 'Đã khóa lựa chọn — đang chờ mọi người.' : `Đã chọn ${picked.length}/${pickCount}`}</span>{draftHp !== null && <span className="draft-hp-preview">Máu khởi đầu dự kiến <strong>{draftHp}</strong></span>}</div><button className="btn btn-primary" disabled={busy || isLocked || picked.length !== pickCount} onClick={() => void confirm()}>{busy ? 'Đang gửi…' : isLocked ? 'Đã chốt' : 'Chốt nhân vật'}</button></footer>
+    <div className="draft-cards">{view.you.draftOptions.map((id, index) => { const selected = picked.includes(id); const image = CHARACTER_ASSETS[id]; const name = getCharacterName(id, language); const description = getCharacterDescription(id, language); return <motion.button type="button" className={`draft-card ${selected ? 'is-selected' : ''}`} key={id} aria-pressed={selected} disabled={busy || isLocked} whileHover={busy || locked ? undefined : { y: -7 }} onClick={() => toggle(id)}><span className="draft-seal">{t('draft.choice', { number: String(index + 1).padStart(2, '0') })}</span>{image ? <img src={image} alt={`${name} — ${description}`} /> : <span className="portrait-fallback">♠</span>}<strong>{name}</strong>{description && <span className="draft-card-hp">{description}</span>}{selected && <span className="draft-selected-mark" aria-label={t('draft.selected')}>✓</span>}</motion.button>; })}</div>
+    <footer className="draft-footer"><div><span className="hint">{isLocked ? t('draft.locked') : t('draft.selectedCount', { selected: picked.length, total: pickCount })}</span>{draftHp !== null && <span className="draft-hp-preview">{t('draft.hp')} <strong>{draftHp}</strong></span>}</div><button className="btn btn-primary" disabled={busy || isLocked || picked.length !== pickCount} onClick={() => void confirm()}>{busy ? t('draft.sending') : isLocked ? t('draft.lockedButton') : t('draft.confirm')}</button></footer>
   </motion.div>;
 }
