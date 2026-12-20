@@ -1,6 +1,8 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import { useLanguage } from '../lib/i18n';
 import { SocketProvider, useSocket } from '../lib/socket';
+import { LanguageSelector } from './LanguageSelector';
 
 export function AppLayout() {
   return (
@@ -13,6 +15,7 @@ export function AppLayout() {
 function LayoutContent() {
   const { user, logout } = useAuth();
   const { connected } = useSocket();
+  const { t } = useLanguage();
   const navigate = useNavigate();
 
   async function handleLogout() {
@@ -23,25 +26,33 @@ function LayoutContent() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="topbar-brand">
-          Bang! <span>Online</span>
-        </div>
-        <nav className="topbar-nav">
-          <NavLink to="/lobby">Phòng chơi</NavLink>
-          {user?.role === 'admin' && <NavLink to="/admin">Quản trị</NavLink>}
+        <NavLink className="topbar-brand" to="/lobby" aria-label={t('nav.backLobby')}>
+          <span className="brand-mark" aria-hidden="true">B!</span>
+          <span className="brand-name">Bang! <em>Online</em></span>
+        </NavLink>
+        <nav className="topbar-nav" aria-label={t('nav.main')}>
+          <NavLink to="/lobby">{t('nav.lobby')}</NavLink>
+          {user?.role === 'admin' && <NavLink to="/admin">{t('nav.admin')}</NavLink>}
         </nav>
         <div className="topbar-user">
-          <span className={connected ? 'status-dot online' : 'status-dot offline'} />
-          <span>{connected ? 'Đã kết nối' : 'Mất kết nối'}</span>
-          <strong>{user?.username}</strong>
-          <button className="btn btn-secondary btn-small" onClick={handleLogout}>
-            Đăng xuất
+          <LanguageSelector />
+          <span className={`connection-pill ${connected ? 'is-online' : 'is-offline'}`}>
+            <span className="status-dot" aria-hidden="true" />
+            {connected ? t('nav.connected') : t('nav.reconnecting')}
+          </span>
+          <span className="user-name">{user?.username}</span>
+          <button className="btn btn-quiet btn-small" onClick={handleLogout}>
+            {t('nav.logout')}
           </button>
         </div>
       </header>
       <main className="page">
         <Outlet />
       </main>
+      <footer className="app-footer">
+        <span>Bang! Online</span>
+        <span>{t('nav.footer')}</span>
+      </footer>
     </div>
   );
 }

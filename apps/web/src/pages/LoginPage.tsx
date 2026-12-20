@@ -3,30 +3,32 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { authErrorMessage } from '../lib/errors';
+import { localizedErrorMessage } from '../lib/errors';
+import { useLanguage } from '../lib/i18n';
+import { CARD_BACK } from '../lib/assets';
+import { LanguageSelector } from '../components/LanguageSelector';
 
 export function LoginPage() {
   const { user, login } = useAuth();
+  const { language, t } = useLanguage();
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [errorCode, setErrorCode] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   if (user) return <Navigate to="/lobby" replace />;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    setError('');
+    setErrorCode('');
     setSubmitting(true);
     try {
       await login(username.trim(), password);
       navigate('/lobby');
     } catch (err) {
       const code = err instanceof ApiError ? err.code : 'INTERNAL';
-      setError(
-        code === 'INVALID_INPUT' ? 'Nhập tên đăng nhập và mật khẩu.' : authErrorMessage(code),
-      );
+      setErrorCode(code);
     } finally {
       setSubmitting(false);
     }
@@ -40,13 +42,17 @@ export function LoginPage() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
       >
-        <div className="brand">
-          Bang! <span>Online</span>
+        <div className="auth-toolbar">
+          <LanguageSelector />
         </div>
-        <p className="subtitle">Đăng nhập để vào bàn chơi.</p>
+        <div className="auth-brand-row">
+          <img src={CARD_BACK} alt="" className="auth-card-back" />
+          <div><span className="eyebrow">{t('auth.brand')}</span><div className="brand">Bang! <span>Online</span></div></div>
+        </div>
+        <p className="subtitle">{t('auth.loginTitle')}</p>
         <form className="form" onSubmit={handleSubmit}>
           <label className="field">
-            Tên đăng nhập
+            {t('auth.username')}
             <input
               value={username}
               onChange={(event) => setUsername(event.target.value)}
@@ -55,7 +61,7 @@ export function LoginPage() {
             />
           </label>
           <label className="field">
-            Mật khẩu
+            {t('auth.password')}
             <input
               type="password"
               value={password}
@@ -64,13 +70,13 @@ export function LoginPage() {
               required
             />
           </label>
-          {error && <p className="error">{error}</p>}
+          {errorCode && <p className="error" role="alert">{localizedErrorMessage('login', errorCode, language)}</p>}
           <button className="btn btn-primary" type="submit" disabled={submitting}>
-            {submitting ? 'Đang vào…' : 'Đăng nhập'}
+            {submitting ? t('auth.loggingIn') : t('auth.login')}
           </button>
         </form>
         <p className="hint">
-          Chưa có tài khoản? <Link to="/register">Đăng ký bằng mã mời</Link>
+          {t('auth.noAccount')} <Link to="/register">{t('auth.registerLink')}</Link>
         </p>
       </motion.div>
     </div>
