@@ -2,15 +2,15 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MODE_CONFIGS, type ModeId } from '@bang/game';
-import { basicStartRange, canJoinWithBasicPool, canStartWithBasicPool } from '../lib/cardPresentation';
+import { basicStartRange, canJoinWithBasicPool } from '../lib/cardPresentation';
 import { roomErrorMessage } from '../lib/errors';
 import { useSocket } from '../lib/socket';
 
 const EXPANSIONS = [
-  { name: 'Dodge City', subtitle: '15 nhân vật · 40 lá bài', color: 'pack-rust' },
-  { name: 'Valley of Shadows', subtitle: '8 nhân vật · bóng tối miền Tây', color: 'pack-violet' },
-  { name: 'Wild West Show', subtitle: '8 nhân vật · sự kiện tạm gác', color: 'pack-ochre' },
-  { name: 'High Noon', subtitle: 'Bộ sự kiện riêng', color: 'pack-blue' },
+  { name: 'Dodge City', detail: '15 nhân vật · bài viền xanh' },
+  { name: 'Valley of Shadows', detail: '8 nhân vật · luật đang chuẩn bị' },
+  { name: 'Wild West Show', detail: '8 nhân vật · event để sau' },
+  { name: 'High Noon', detail: 'Bộ sự kiện riêng' },
 ];
 
 export function LobbyPage() {
@@ -52,34 +52,35 @@ export function LobbyPage() {
   }
 
   return (
-    <motion.div className="lobby stack" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
-      <header className="welcome-banner">
-        <div className="welcome-copy">
-          <span className="eyebrow">Bàn chơi của anh em</span>
-          <h1>Miền Tây đang chờ.</h1>
-          <p>Tụ họp bạn bè, chia vai, rút bài — xem ai còn trụ lại cuối cùng.</p>
+    <motion.div className="lobby stack" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>
+      <header className="lobby-heading">
+        <div>
+          <span className="eyebrow">Bang! Online</span>
+          <h1>Sảnh chơi</h1>
+          <p>Chọn luật, mở bàn hoặc nhập mã để theo chân bạn bè.</p>
         </div>
-        <div className="welcome-mark" aria-hidden="true">
-          <span>BANG</span><b>★</b>
+        <div className={`connection-pill ${connected ? 'is-online' : 'is-offline'}`}>
+          <span className={`status-dot ${connected ? 'online' : 'offline'}`} />
+          {connected ? 'Đường dây thông suốt' : 'Đang nối lại'}
         </div>
-        {room && (
-          <button className="btn btn-primary current-room-cta" onClick={() => navigate('/room')}>
-            Trở lại bàn <span className="mono">{room.code}</span>
-          </button>
-        )}
       </header>
 
       {error && <p className="error" role="alert">{error}</p>}
 
+      {room && (
+        <button className="resume-room" type="button" onClick={() => navigate('/room')}>
+          <span className="resume-mark">♠</span>
+          <span><small>BẠN ĐANG CÓ GHẾ</small><strong>Trở lại phòng <span className="mono">{room.code}</span></strong></span>
+          <span aria-hidden="true">→</span>
+        </button>
+      )}
+
       <div className="lobby-columns">
-        <section className="panel create-panel">
-          <div className="section-heading">
-            <span className="section-number">01</span>
-            <div><h2>Mở một bàn</h2><p>Chủ bàn chọn luật, anh em theo sau.</p></div>
-          </div>
+        <section className="lobby-action-block">
+          <div className="action-heading"><span className="action-index">01</span><div><h2>Mở một bàn</h2><p>Chủ bàn chọn luật chơi.</p></div></div>
           <form className="form" onSubmit={handleCreate}>
             <label className="field">
-              Chọn luật chơi
+              Luật chơi
               <select value={mode} onChange={(event) => setMode(event.target.value as ModeId)}>
                 {Object.values(MODE_CONFIGS).map((config) => {
                   const limits = basicStartRange(config.id);
@@ -87,55 +88,44 @@ export function LobbyPage() {
                 })}
               </select>
             </label>
-            <div className="mode-note">
-              <span className="mode-seal">{mode === 'bang-classic' ? '★' : '♠'}</span>
-              <span><strong>{range.min}–{range.max} tay súng</strong><small>Bộ Basic hiện có đủ nhân vật cho giới hạn này.</small></span>
-            </div>
+            <p className="mode-availability">Bộ Basic hiện đủ nhân vật cho <b>{range.min}–{range.max} người</b>.</p>
             <button className="btn btn-primary btn-wide" type="submit" disabled={busy || !connected}>
               {busy ? 'Đang dựng bàn…' : 'Dựng bàn chơi'}
             </button>
           </form>
         </section>
 
-        <section className="panel join-panel">
-          <div className="section-heading">
-            <span className="section-number">02</span>
-            <div><h2>Vào bàn bạn bè</h2><p>Có mã phòng rồi? Lên ngựa thôi.</p></div>
-          </div>
+        <section className="lobby-action-block join-action-block">
+          <div className="action-heading"><span className="action-index">02</span><div><h2>Vào bàn bạn bè</h2><p>Nhập mã phòng chủ bàn gửi bạn.</p></div></div>
           <form className="form" onSubmit={(event) => { event.preventDefault(); void join(joinCode); }}>
             <label className="field">
-              Mã phòng 6 ký tự
-              <input className="mono-input join-code-input" value={joinCode} onChange={(event) => setJoinCode(event.target.value.toUpperCase())} placeholder="ABC234" maxLength={6} />
+              Mã phòng
+              <input className="mono-input join-code-input" value={joinCode} onChange={(event) => setJoinCode(event.target.value.toUpperCase())} placeholder="ABC234" maxLength={6} autoCapitalize="characters" />
             </label>
             <button className="btn btn-secondary btn-wide" type="submit" disabled={busy || !connected}>Nhập cuộc</button>
           </form>
-          <div className="connection-note"><span className={`status-dot ${connected ? 'online' : 'offline'}`} />{connected ? 'Đường dây thông suốt' : 'Đang nối lại máy chủ…'}</div>
         </section>
       </div>
 
-      <section className="panel rooms-panel">
-        <div className="section-heading section-heading-inline">
-          <span className="section-number">03</span>
-          <div><h2>Bàn đang mở</h2><p>Những cuộc chơi đang đợi thêm tay súng.</p></div>
-          <span className="count-pill">{rooms.length} bàn</span>
-        </div>
-        {!lobbyLoaded ? <div className="empty-state"><span className="spinner"/><p>Đang nghe ngóng các bàn chơi…</p></div>
-          : !connected && rooms.length === 0 ? <div className="empty-state"><span className="empty-star">✦</span><p>Mất kết nối. Đang thử nối lại sảnh…</p></div>
-          : rooms.length === 0 ? <div className="empty-state"><span className="empty-star">✦</span><p>Chưa có bàn nào. Mở bàn đầu tiên nhé.</p></div>
+      <section className="rooms-section">
+        <header className="rooms-heading"><div><h2>Bàn đang mở</h2><p>Các cuộc chơi đang chờ thêm tay súng.</p></div><span className="room-count">{lobbyLoaded ? `${rooms.length} bàn` : 'Đang cập nhật'}</span></header>
+        {!lobbyLoaded ? <div className="rooms-empty"><span className="spinner"/><span>Đang nghe ngóng các bàn chơi…</span></div>
+          : !connected && rooms.length === 0 ? <div className="rooms-empty">Mất kết nối. Đang thử nối lại sảnh…</div>
+          : rooms.length === 0 ? <div className="rooms-empty">Chưa có bàn nào. Hãy mở bàn đầu tiên.</div>
           : <div className="room-list">{rooms.map((item) => {
             const limits = basicStartRange(item.mode);
             const joinable = canJoinWithBasicPool(item.mode, item.playerCount);
             return <motion.article className="room-card" key={item.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <div className="room-card-main"><span className="room-glyph">♠</span><div><div className="room-card-title"><strong>{MODE_CONFIGS[item.mode].label}</strong><span className="mono room-code">{item.code}</span></div><div className="room-meta">Chủ bàn <b>{item.hostUsername}</b><span className="meta-divider">·</span>{item.playerCount}/{item.maxPlayers} người<span className="meta-divider">·</span>cần {limits.min}–{limits.max}</div></div></div>
-              <button className="btn btn-primary btn-small" disabled={busy || !connected || !joinable} title={!joinable ? `Đã đủ tối đa ${limits.max} người với bộ Basic` : undefined} onClick={() => void join(item.code)}>{joinable ? <>Vào bàn <span aria-hidden="true">→</span></> : 'Đã đủ người'}</button>
+              <div className="room-card-main"><span className="room-glyph" aria-hidden="true">♠</span><div><div className="room-card-title"><strong>{MODE_CONFIGS[item.mode].label}</strong><span className="mono room-code">{item.code}</span></div><div className="room-meta">Chủ bàn <b>{item.hostUsername}</b><span className="meta-divider">·</span>{item.playerCount}/{limits.max} người</div></div></div>
+              <button className="btn btn-primary btn-small" disabled={busy || !connected || !joinable} title={!joinable ? `Đã đủ tối đa ${limits.max} người với bộ Basic` : undefined} onClick={() => void join(item.code)}>{joinable ? <>Vào bàn <span aria-hidden="true">→</span></> : 'Đủ người'}</button>
             </motion.article>;
           })}</div>}
       </section>
 
-      <section className="expansion-strip" aria-label="Các bộ bài">
-        <div className="expansion-intro"><span className="eyebrow">Sắp tới</span><strong>Thêm miền đất mới</strong><small>Đang chuẩn bị đủ bài và luật trước khi mở.</small></div>
-        {EXPANSIONS.map((pack) => <div className={`expansion-card ${pack.color}`} key={pack.name} aria-disabled="true"><span className="expansion-lock" aria-hidden="true">⌑</span><strong>{pack.name}</strong><small>{pack.subtitle}</small><span className="pack-status">Chưa sẵn sàng</span></div>)}
-      </section>
+      <details className="expansion-details">
+        <summary><span>Các bộ đang chuẩn bị</span><span className="expansion-summary-note">Basic đang mở · các bộ khác chưa sẵn sàng</span></summary>
+        <div className="expansion-list">{EXPANSIONS.map((pack) => <div className="expansion-row" key={pack.name}><div><strong>{pack.name}</strong><small>{pack.detail}</small></div><span>Chưa sẵn sàng</span></div>)}</div>
+      </details>
     </motion.div>
   );
 }

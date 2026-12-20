@@ -146,15 +146,18 @@ describe('RoomManager', () => {
     const view2 = getGameView(game, 'u2');
     expect(view1.you.draftOptions).toHaveLength(5);
     expect(JSON.stringify(view2)).not.toContain(view1.you.draftOptions[0]!);
+    const drawChoiceCharacters = new Set(['black-jack', 'jesse-jones', 'kit-carlson', 'pedro-ramirez']);
+    const pick1 = view1.you.draftOptions.find((id) => !drawChoiceCharacters.has(id))!;
+    const pick2 = view2.you.draftOptions.find((id) => !drawChoiceCharacters.has(id))!;
 
     const choose1 = mgr.applyGameAction('u1', {
       type: 'draft_choose',
-      characterIds: [view1.you.draftOptions[0]!],
+      characterIds: [pick1],
     });
     expect(choose1.game.phase).toBe('draft');
     const choose2 = mgr.applyGameAction('u2', {
       type: 'draft_choose',
-      characterIds: [view2.you.draftOptions[0]!],
+      characterIds: [pick2],
     });
     expect(choose2.game.phase).toBe('playing');
     expect(choose2.room.match?.phase).toBe('playing');
