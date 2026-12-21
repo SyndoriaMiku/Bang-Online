@@ -24,12 +24,12 @@ function isBangTargetCard(view: GameView, card: CardInstance): boolean {
   return card.key === 'bang' || (card.key === 'missed' && hasCalamity(view));
 }
 
-function weaponRange(view: GameView): number {
+export function getBangRange(view: GameView): number {
   const equipped = view.you.inPlay.find((item) => WEAPON_KEYS.includes(item.key));
   return equipped ? CARD_DEFINITIONS[equipped.key]?.weaponRange ?? 1 : 1;
 }
 
-function tableDistance(view: GameView, target: PublicPlayerView): number {
+export function getSeatDistance(view: GameView, target: PublicPlayerView): number {
   const alive = view.players.filter((player) => player.alive).sort((a, b) => a.seat - b.seat);
   const fromIndex = alive.findIndex((player) => player.userId === view.you.userId);
   const toIndex = alive.findIndex((player) => player.userId === target.userId);
@@ -54,10 +54,10 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
         view.you.inPlay.some((item) => item.key === 'volcanic');
       if (!unlimited) return [];
     }
-    const range = weaponRange(view);
+    const range = getBangRange(view);
     return targetable.filter(
       (player) =>
-        player.userId !== view.you.userId && tableDistance(view, player) <= range,
+        player.userId !== view.you.userId && getSeatDistance(view, player) <= range,
     );
   }
 
@@ -78,7 +78,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
       .filter(
         (player) =>
           player.userId !== view.you.userId &&
-          tableDistance(view, player) <= 1 &&
+          getSeatDistance(view, player) <= 1 &&
           (player.handCount > 0 || player.inPlay.length > 0),
       )
       .map((player) => ({

@@ -9,3 +9,5 @@ coverage/
 /instruction.md
 /FRONTEND.md
 /docs/
+/apps/web/preview.html
+/apps/web/src/preview.tsx
