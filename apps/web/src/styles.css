@@ -267,6 +267,8 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
 .card-compact .card-corner b { font-size: .52rem; }
 .card-compact .card-title { font-size: .37rem; }
 .card-compact .card-center-suit { font-size: .85rem; }
+.card-scanned { padding: 0; overflow: hidden; border-color: #8d7246; background: #efe4ca; }
+.card-scan-face { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; border-radius: 3px; }
 .card-back-face { border: 1px solid #d2b678; background-position: center; background-size: cover; }
 .card-back-face::after { position: absolute; inset: 3px; border: 1px solid rgba(234,207,151,.68); border-radius: 2px; content: ''; }
 .hand-dock { position: absolute; z-index: 4; left: 50%; bottom: 1rem; display: grid; width: min(760px,calc(100% - 5rem)); justify-items: center; gap: .1rem; transform: translateX(-50%); }
