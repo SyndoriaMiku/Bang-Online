@@ -4,28 +4,48 @@ import { LanguageProvider } from '../../lib/i18n';
 import { card } from '../../lib/testUtils';
 import { CardTile } from './CardTile';
 
-function renderTile(value: ReturnType<typeof card>, onClick?: () => void): string {
+function renderTile(value: ReturnType<typeof card>, onClick?: () => void, compact = false): string {
   return renderToStaticMarkup(
     <LanguageProvider>
-      <CardTile card={value} onClick={onClick} />
+      <CardTile card={value} onClick={onClick} compact={compact} />
     </LanguageProvider>,
   );
 }
 
-describe('CardTile scanned faces', () => {
+describe('CardTile scanned faces and artwork', () => {
   it('renders the scanned card image for a card present in the sample scan', () => {
     const html = renderTile(card('bang', 'hearts', 'A'));
     expect(html).toContain('card-scanned');
+    expect(html).not.toContain('card-artwork');
     expect(html).toContain('card-scan-face');
     expect(html).toContain('<img');
     expect(html).toContain('Bắn!');
   });
 
-  it('keeps the generated data face for a card not in the scan sample', () => {
-    const html = renderTile(card('bang', 'spades', 'K'));
+  it('uses reusable key artwork for another rank/suit of the same card', () => {
+    const html = renderTile(card('beer', 'spades', '6'));
     expect(html).not.toContain('card-scan-face');
+    expect(html).toContain('card-artwork');
+    expect(html).toContain('card-artwork-image');
+    expect(html).toContain('card-title');
+    expect(html).toContain('card-description');
+    expect(html).toContain('Bia');
+    expect(html).toContain('6');
+  });
+
+  it('hides long description in compact artwork cards but keeps it accessible', () => {
+    const html = renderTile(card('beer', 'spades', '6'), undefined, true);
+    expect(html).toContain('card-artwork-compact');
+    expect(html).not.toContain('<span class="card-description"');
+    expect(html).toContain('title="Hồi 1 máu');
+  });
+
+  it('keeps the generated data face for a card without scan or artwork', () => {
+    const html = renderTile(card('saloon', 'hearts', '5'));
+    expect(html).not.toContain('card-scan-face');
+    expect(html).not.toContain('card-artwork');
     expect(html).toContain('card-corner');
-    expect(html).toContain('Bắn!');
+    expect(html).toContain('Quán rượu');
   });
 
   it('keeps scanned faces selectable with accessible pressed state', () => {

@@ -269,6 +269,16 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
 .card-compact .card-center-suit { font-size: .85rem; }
 .card-scanned { padding: 0; overflow: hidden; border-color: #8d7246; background: #efe4ca; }
 .card-scan-face { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; border-radius: 3px; }
+.card-artwork { padding: 0; overflow: hidden; background: linear-gradient(145deg,#fff8e9,#e9dec5); }
+.card-artwork-image { position: absolute; top: 23%; left: 7%; width: 86%; height: 47%; object-fit: cover; pointer-events: none; }
+.card-artwork .card-title { top: 5%; left: 24%; right: 24%; overflow: hidden; font-size: .48rem; text-overflow: ellipsis; white-space: nowrap; }
+.card-artwork .card-corner { position: absolute; z-index: 1; top: 3px; left: 3px; font-size: .48rem; }
+.card-artwork .card-corner-bottom { top: auto; left: auto; right: 3px; bottom: 3px; }
+.card-description { position: absolute; top: 72%; left: 5%; right: 24%; display: -webkit-box; overflow: hidden; color: var(--paper-ink); font: .42rem/1.15 var(--sans); text-align: center; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.card-artwork-compact .card-artwork-image { top: 24%; height: 65%; }
+.card-artwork-compact .card-title { top: 6%; left: 24%; right: 24%; font-size: .32rem; }
+.card-artwork-compact .card-corner { top: 2px; left: 2px; font-size: .34rem; }
+.card-artwork-compact .card-corner-bottom { top: auto; left: auto; right: 2px; bottom: 2px; }
 .card-back-face { border: 1px solid #d2b678; background-position: center; background-size: cover; }
 .card-back-face::after { position: absolute; inset: 3px; border: 1px solid rgba(234,207,151,.68); border-radius: 2px; content: ''; }
 .hand-dock { position: absolute; z-index: 4; left: 50%; bottom: 1rem; display: grid; width: min(760px,calc(100% - 5rem)); justify-items: center; gap: .1rem; transform: translateX(-50%); }

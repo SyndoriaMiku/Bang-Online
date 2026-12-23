@@ -31,6 +31,13 @@ import indiansFace from '../../../../assets/web/cards/indians-K-diamonds.webp';
 import missedFace from '../../../../assets/web/cards/missed-Q-clubs.webp';
 import stagecoachFace from '../../../../assets/web/cards/stagecoach-9-spades.webp';
 import wellsFargoFace from '../../../../assets/web/cards/wells_fargo-3-hearts.webp';
+import bangArtwork from '../../../../assets/web/artwork/bang.webp';
+import beerArtwork from '../../../../assets/web/artwork/beer.webp';
+import duelArtwork from '../../../../assets/web/artwork/duel.webp';
+import indiansArtwork from '../../../../assets/web/artwork/indians.webp';
+import missedArtwork from '../../../../assets/web/artwork/missed.webp';
+import stagecoachArtwork from '../../../../assets/web/artwork/stagecoach.webp';
+import wellsFargoArtwork from '../../../../assets/web/artwork/wells_fargo.webp';
 
 export const CHARACTER_ASSETS: Record<string, string> = {
   'bart-cassidy': bartCassidy,
@@ -67,6 +74,20 @@ export const CARD_FACE_ASSETS: Record<string, string> = {
 
 export function getCardFaceAsset(card: Pick<CardInstance, 'key' | 'rank' | 'suit'>): string | undefined {
   return CARD_FACE_ASSETS[`${card.key}-${card.rank}-${card.suit}`];
+}
+
+export const CARD_ARTWORK_ASSETS: Record<string, string> = {
+  bang: bangArtwork,
+  beer: beerArtwork,
+  duel: duelArtwork,
+  indians: indiansArtwork,
+  missed: missedArtwork,
+  stagecoach: stagecoachArtwork,
+  wells_fargo: wellsFargoArtwork,
+};
+
+export function getCardArtworkAsset(key: string): string | undefined {
+  return CARD_ARTWORK_ASSETS[key];
 }
 export const ROLE_ASSETS: Record<RoleId, string> = {
   sheriff: sheriffRoleUrl,

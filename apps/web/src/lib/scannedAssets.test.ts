@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_FACE_ASSETS, getCardFaceAsset } from './assets';
+import { CARD_ARTWORK_ASSETS, CARD_FACE_ASSETS, getCardArtworkAsset, getCardFaceAsset } from './assets';
 import { card } from './testUtils';
 
 const SAMPLE_FACE_IDS = [
@@ -13,6 +13,7 @@ const SAMPLE_FACE_IDS = [
   'stagecoach-9-spades',
   'wells_fargo-3-hearts',
 ].sort();
+const SAMPLE_ARTWORK_KEYS = ['bang', 'beer', 'duel', 'indians', 'missed', 'stagecoach', 'wells_fargo'].sort();
 
 describe('scanned card faces', () => {
   it('exposes exactly the nine sample faces keyed by card id', () => {
@@ -27,5 +28,13 @@ describe('scanned card faces', () => {
     expect(getCardFaceAsset(card('duel', 'clubs', '8'))).toMatch(/\.webp/);
     expect(getCardFaceAsset(card('bang', 'spades', 'K'))).toBeUndefined();
     expect(getCardFaceAsset(card('saloon', 'hearts', '5'))).toBeUndefined();
+  });
+
+  it('exposes reusable artwork for the seven scanned card keys', () => {
+    expect(Object.keys(CARD_ARTWORK_ASSETS).sort()).toEqual(SAMPLE_ARTWORK_KEYS);
+    for (const key of SAMPLE_ARTWORK_KEYS) {
+      expect(getCardArtworkAsset(key)).toMatch(/\.webp/);
+    }
+    expect(getCardArtworkAsset('saloon')).toBeUndefined();
   });
 });
