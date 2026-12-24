@@ -240,18 +240,20 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
 .seat-range small { font-size: .44rem; font-weight: 500; }
 .seat-range.is-in-range { border-color: #5b8c5d; color: #315d36; }
 .seat-range.is-out-of-range { color: #8e7861; }
-.seat-gear { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem; margin-top: .3rem; padding-right: 1.1rem; }
+.seat-gear { display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: .2rem; height: 112px; margin-top: .3rem; padding-right: 1.8rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(241,202,114,.45) transparent; }
+.seat-gear::-webkit-scrollbar { width: 5px; }
+.seat-gear::-webkit-scrollbar-thumb { border-radius: 4px; background: rgba(241,202,114,.45); }
 .gear-chip { display: none; padding: .09rem .23rem; border: 1px solid rgba(72,56,33,.2); background: rgba(255,255,255,.37); color: #51412c; font: .48rem var(--sans); }
 .gear-chip-blue { border-color: rgba(91,132,195,.75); background: rgba(120,164,224,.28); }
 .gear-chip-green { border-color: rgba(81,145,95,.8); background: rgba(112,178,122,.28); }
 .gear-card { position: relative; display: inline-flex; flex: none; border-radius: 4px; }
 .gear-card-blue { box-shadow: 0 0 0 2px rgba(106,154,224,.82), 0 2px 6px rgba(0,0,0,.25); }
 .gear-card-green { box-shadow: 0 0 0 2px rgba(94,168,104,.86), 0 2px 6px rgba(0,0,0,.25); }
-.gear-card .playing-card { width: 48px; height: 72px; }
-.gear-card .card-compact .card-title { font-size: .36rem; }
-.gear-card .card-compact .card-corner { font-size: .38rem; }
-.gear-card .card-compact .card-corner b { font-size: .46rem; }
-.gear-card .card-compact .card-center-suit { font-size: .78rem; }
+.gear-card .playing-card { width: 36px; height: 54px; }
+.gear-card .card-compact .card-title { font-size: .27rem; }
+.gear-card .card-compact .card-corner { font-size: .28rem; }
+.gear-card .card-compact .card-corner b { font-size: .34rem; }
+.gear-card .card-compact .card-center-suit { font-size: .58rem; }
 .gear-empty { color: #9e8b67; font: .48rem var(--sans); }
 .seat-role-art { position: absolute; top: .32rem; right: .32rem; width: 22px; height: 32px; object-fit: cover; border: 1px solid rgba(75,52,31,.22); opacity: .8; }
 .seat-out { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(31,22,16,.4); color: white; font: 850 .8rem var(--sans); letter-spacing: .11em; transform: rotate(-6deg); }
@@ -443,6 +445,7 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
   .gear-card { display: none; }
   .gear-chip { display: inline-block; }
   .table-card-preview { display: none; }
+  .seat-gear { height: auto; min-height: 0; overflow: visible; align-items: center; padding-right: 1.1rem; }
   .seat-body { padding-right: 1.1rem; }
   .seat-portrait { width: 30px; height: 43px; }
   .seat-role-art { width: 18px; height: 26px; }
@@ -450,7 +453,7 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
   .hand-dock { position: relative; inset: auto; width: 100%; transform: none; justify-items: stretch; margin-top: auto; }
   .self-area { grid-template-columns: 1fr; gap: .25rem; }
   .self-area>.seat-card { width: 100%; min-height: 92px; }
-  .self-area>.seat-card .seat-gear { position: absolute; right: .35rem; bottom: .3rem; }
+  .self-area>.seat-card .seat-gear { position: absolute; right: .35rem; bottom: .3rem; height: auto; min-height: 0; overflow: visible; }
   .hand-area { padding-inline: .25rem; }
   .hand-row { min-height: 96px; }
   .hand-fan-item .playing-card { width: 52px; height: 76px; }
