@@ -39,12 +39,25 @@ export const DODGE_CITY_CHARACTERS: CharacterDefinition[] = [
 
 // Later expansions: only the characters with implemented balance rules for now.
 export const TVOS_CHARACTERS: CharacterDefinition[] = [
+  { id: 'black-flower', name: 'Black Flower', hp: 4 },
+  { id: 'colorado-bill', name: 'Colorado Bill', hp: 4 },
+  { id: 'der-spot-burst-ringer', name: 'Der Spot-Burst Ringer', hp: 4 },
+  { id: 'evelyn-shebang', name: 'Evelyn Shebang', hp: 4 },
+  { id: 'henry-block', name: 'Henry Block', hp: 4 },
+  { id: 'lemonade-jim', name: 'Lemonade Jim', hp: 4 },
+  { id: 'mick-defender', name: 'Mick Defender', hp: 4 },
   { id: 'tuco-franziskaner', name: 'Tuco Franziskaner', hp: 4 },
 ];
 
 export const WWS_CHARACTERS: CharacterDefinition[] = [
-  { id: 'greygory-deck', name: 'Greygory Deck', hp: 3 },
+  { id: 'big-spencer', name: 'Big Spencer', hp: 9 },
   { id: 'flint-westwood', name: 'Flint Westwood', hp: 4 },
+  { id: 'gary-looter', name: 'Gary Looter', hp: 5 },
+  { id: 'greygory-deck', name: 'Greygory Deck', hp: 3 },
+  { id: 'john-pain', name: 'John Pain', hp: 4 },
+  { id: 'lee-van-kliff', name: 'Lee Van Kliff', hp: 4 },
+  { id: 'teren-kill', name: 'Teren Kill', hp: 3 },
+  { id: 'youl-grinner', name: 'Youl Grinner', hp: 4 },
 ];
 
 export const LATER_CHARACTERS: CharacterDefinition[] = [

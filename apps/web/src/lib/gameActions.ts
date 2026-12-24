@@ -74,6 +74,9 @@ export function buildPendingAction(
       if (selection.choice === 'discard_bang' && selection.cardId) {
         return { type: 'indians_choice', choice: 'discard_bang', cardId: selection.cardId };
       }
+      if (selection.choice === 'play_missed' && selection.cardId) {
+        return { type: 'indians_choice', choice: 'play_missed', cardId: selection.cardId };
+      }
       return null;
     }
 

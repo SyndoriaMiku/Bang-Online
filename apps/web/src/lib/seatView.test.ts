@@ -12,7 +12,7 @@ const outlaw: PublicPlayerView = {
 };
 const view: GameView = {
   mode: 'bang-classic', phase: 'playing', version: 3,
-  you: { ...outlaw, role: 'outlaw', hand: [], flintWestwoodUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: ['willy-the-kid'] },
+  you: { ...outlaw, role: 'outlaw', hand: [], flintWestwoodUsedThisTurn: false, blackFlowerUsedThisTurn: false, derSpotUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: ['willy-the-kid'] },
   players: [sheriff, outlaw], deckCount: 40, discard: [], currentSeat: 0, turnStep: 'play', pending: null, winner: null,
 };
 

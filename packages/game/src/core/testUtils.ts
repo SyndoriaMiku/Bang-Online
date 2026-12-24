@@ -123,6 +123,8 @@ export function resetTurn(state: GameState, seat = 0): void {
     p.bangUsedThisTurn = 0;
     p.joseDelgadoUsedThisTurn = 0;
     p.flintWestwoodUsedThisTurn = false;
+    p.blackFlowerUsedThisTurn = false;
+    p.derSpotUsedThisTurn = false;
   }
 }
 

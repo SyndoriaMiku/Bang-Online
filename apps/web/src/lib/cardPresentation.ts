@@ -147,6 +147,19 @@ const CHARACTER_DESCRIPTION: Record<string, [string, string]> = {
   'tuco-franziskaner': ['Trong giai đoạn rút bài, nếu không có lá xanh nào trong vùng trang bị, rút thêm 2 lá.', 'During your draw phase, if you have no blue card in play, draw 2 extra cards.'],
   'greygory-deck': ['Khi bắt đầu lượt, rút ngẫu nhiên 2 lá nhân vật chưa được dùng; có tất cả kỹ năng của các nhân vật đó.', 'At the start of your turn, draw 2 random unused character cards; you gain all abilities of those characters.'],
   'flint-westwood': ['Trong lượt, một lần, có thể trao đổi 1 lá trên tay với 2 lá ngẫu nhiên từ tay người chơi khác.', 'Once during your turn, you may exchange 1 card from your hand for 2 random cards from another player’s hand.'],
+  'black-flower': ['Một lần trong lượt, có thể bỏ bất kỳ lá bài chất ♠ để dùng thêm một phát BANG! (không tính giới hạn Bang! mỗi lượt).', 'Once during your turn, you may discard any Spade card to use an extra BANG! (does not count toward the Bang! limit).'],
+  'colorado-bill': ['Mỗi lần chơi lá bài BANG!, rút 1 lá trên đầu bộ bài. Nếu lá đó là chất ♠, phát BANG! này không thể bị vô hiệu.', 'Whenever you play a Bang! card, draw the top card of the deck. If it is a Spade, this Bang! cannot be avoided.'],
+  'der-spot-burst-ringer': ['Một lần trong lượt, có thể dùng lá BANG! trên tay như GATLING (không tính giới hạn Bang! mỗi lượt).', 'Once during your turn, you may play a Bang! card from hand as Gatling (does not count toward the Bang! limit).'],
+  'evelyn-shebang': ['Trong giai đoạn rút bài, có thể chọn không rút một số lá. Mỗi lá không rút, bắn một phát BANG! lên một người chơi khác trong tầm.', 'During your draw phase, you may skip drawing some cards. For each skipped card, shoot a Bang! at a different player in range.'],
+  'henry-block': ['Mỗi khi người chơi khác rút hoặc bỏ một lá bài của bạn (trên tay hoặc trên bàn), người đó nhận một phát BANG! ngay trước khi hiệu ứng được giải quyết.', 'Whenever another player draws or discards one of your cards (hand or in play), that player is shot by a Bang! before that effect resolves.'],
+  'lemonade-jim': ['Mỗi lần người chơi khác dùng BIA, bạn có thể bỏ 1 lá trên tay để hồi 1 máu.', 'Each time another player plays a Beer, you may discard a card from hand to recover 1 health.'],
+  'mick-defender': ['Nếu bạn là mục tiêu của một lá bài khác ngoài BANG!, bạn có thể dùng MISSED! để tránh hiệu ứng của lá đó.', 'If you are targeted by a card other than Bang!, you may use Missed! to avoid its effect.'],
+  'big-spencer': ['Bắt đầu với 5 lá bài. Không thể chơi lá Missed!.', 'You start with 5 cards. You cannot play Missed! cards.'],
+  'gary-looter': ['Lấy tất cả các lá bài thừa mà người chơi khác bỏ vào cuối lượt của họ.', 'You take all excess cards other players discard at the end of their turn.'],
+  'john-pain': ['Khi bạn có ít hơn 6 lá trên tay, mỗi khi bất kỳ người chơi nào rút bài, bạn cũng rút thêm 1 lá (tối đa 6 lá trên tay).', 'While you have fewer than 6 cards in hand, whenever any player draws a card, you also draw 1 card (up to 6 cards in hand).'],
+  'lee-van-kliff': ['Trong lượt, có thể bỏ 1 lá BANG! trên tay để lặp lại tác dụng của lá bài viền nâu bạn vừa chơi (mỗi hiệu ứng 1 lần).', 'During your turn, you may discard a Bang! card from hand to repeat the effect of the brown-bordered card you just played (once per effect).'],
+  'teren-kill': ['Mỗi lần bạn sắp bị loại, lật lá trên cùng của bộ bài: nếu không phải chất ♠, bạn giữ 1 máu và được rút lá đó.', 'Each time you would be eliminated, reveal the top card of the deck: if it is not a Spade, you stay at 1 health and draw that card.'],
+  'youl-grinner': ['Trước giai đoạn rút bài, mỗi người chơi khác có nhiều bài trên tay hơn bạn phải chọn đưa cho bạn 1 lá.', 'Before your draw phase, each other player with more cards in hand than you must give you 1 card of their choice.'],
 };
 
 export const SUIT_SYMBOLS = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' } as const;

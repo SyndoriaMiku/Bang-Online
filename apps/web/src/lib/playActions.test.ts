@@ -9,7 +9,7 @@ const player: PublicPlayerView = {
 };
 const game: GameView = {
   mode: 'ffa', phase: 'playing', version: 1,
-  you: { ...player, hand: [], flintWestwoodUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: [] },
+  you: { ...player, hand: [], flintWestwoodUsedThisTurn: false, blackFlowerUsedThisTurn: false, derSpotUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: [] },
   players: [player], deckCount: 20, discard: [], currentSeat: 0, turnStep: 'play', pending: null, winner: null,
 };
 

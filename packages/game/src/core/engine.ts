@@ -14,6 +14,8 @@ import {
   type GameEvent,
   type GameState,
   type GameWinner,
+  type HenryResumeOp,
+  type MickDefenderEffect,
   type PendingState,
   type PlayerState,
   type Rank,
@@ -308,7 +310,31 @@ function drawCards(
     });
   }
   addEvent(events, 'cards_drawn', { playerId: player.userId, count: cards.length, reason });
+  triggerJohnPainDraw(state, events, player, cards.length, reason);
   return cards;
+}
+
+function triggerJohnPainDraw(
+  state: GameState,
+  events: GameEvent[],
+  sourcePlayer: PlayerState,
+  count: number,
+  sourceReason: string,
+): void {
+  if (count <= 0 || sourceReason === 'john-pain') return;
+  for (const player of state.players) {
+    if (!player.alive || !hasCharacter(player, 'john-pain') || player.hand.length >= 6) continue;
+    const drawCount = Math.min(count, 6 - player.hand.length);
+    if (drawCount <= 0) continue;
+    addEvent(events, 'ability_triggered', {
+      playerId: player.userId,
+      ability: 'john-pain',
+      reason: sourceReason,
+      count: drawCount,
+      sourcePlayerId: sourcePlayer.userId,
+    });
+    drawCards(state, events, player, drawCount, 'john-pain');
+  }
 }
 
 function discardFromHand(
@@ -377,6 +403,359 @@ function finishDrawPhase(state: GameState, events: GameEvent[], player: PlayerSt
     }
   }
   state.turnStep = 'play';
+}
+
+function proceedDrawPhase(state: GameState, events: GameEvent[], player: PlayerState): void {
+  const modifiers = DRAW_MODIFIERS.filter((m) => hasCharacter(player, m));
+  if (modifiers.length === 0) {
+    drawCards(state, events, player, 2, 'draw_phase');
+    finishDrawPhase(state, events, player);
+    return;
+  }
+  if (modifiers.length === 1) {
+    startDrawModifier(state, events, player, modifiers[0]!);
+    return;
+  }
+  state.pending = {
+    kind: 'draw_modifier_choice',
+    playerId: player.userId,
+    modifiers,
+  };
+}
+
+function beginDrawPhaseFlow(state: GameState, events: GameEvent[], player: PlayerState): void {
+  if (hasCharacter(player, 'evelyn-shebang')) {
+    state.pending = { kind: 'evelyn_draw_choice', playerId: player.userId };
+    return;
+  }
+  proceedDrawPhase(state, events, player);
+}
+
+function evelynTargetIds(state: GameState, player: PlayerState): string[] {
+  const range = weaponRange(state, player);
+  return clockwiseAliveIds(state, player.seat, true).filter((id) => {
+    const target = playerById(state, id);
+    return Boolean(target && target.alive && distanceBetween(state, player.seat, target.seat) <= range);
+  });
+}
+
+function triggerLemonadeJim(state: GameState, events: GameEvent[], beerPlayerId: string): boolean {
+  const beerPlayer = playerById(state, beerPlayerId);
+  if (!beerPlayer) return false;
+  const jimIds = clockwiseAliveIds(state, beerPlayer.seat, true).filter((id) => {
+    const player = playerById(state, id);
+    return Boolean(player && player.alive && hasCharacter(player, 'lemonade-jim') && player.hand.length > 0);
+  });
+  if (jimIds.length === 0) return false;
+  state.pending = {
+    kind: 'lemonade_jim',
+    playerId: jimIds[0]!,
+    beerPlayerId,
+    queue: jimIds.slice(1),
+  };
+  return true;
+}
+
+function mickDefenderOptions(state: GameState, mick: PlayerState): { card: CardInstance; fromInPlay: boolean }[] {
+  const options: { card: CardInstance; fromInPlay: boolean }[] = [];
+  for (const card of mick.hand) {
+    if (card.key === 'missed' && hasCharacter(mick, 'big-spencer')) continue;
+    if (!(card.key === 'missed' && hasCharacter(mick, 'big-spencer')) && isMissedLikeCard(mick, card)) {
+      options.push({ card, fromInPlay: false });
+    }
+  }
+  if (isInPlayEffectActive(state, mick)) {
+    for (const card of mick.inPlay) {
+      if (GREEN_MISSED_KEYS.has(card.key) && isGreenCardUsable(state, card)) {
+        options.push({ card, fromInPlay: true });
+      }
+    }
+  }
+  return options;
+}
+
+function mickDefenderPrompt(
+  state: GameState,
+  events: GameEvent[],
+  mick: PlayerState,
+  sourcePlayerId: string,
+  sourceCardId: string,
+  cardKey: string,
+  effect: MickDefenderEffect,
+): boolean {
+  if (mick.userId === sourcePlayerId || !mick.alive || !hasCharacter(mick, 'mick-defender')) return false;
+  if (mickDefenderOptions(state, mick).length === 0) return false;
+  addEvent(events, 'ability_triggered', {
+    playerId: mick.userId,
+    ability: 'mick-defender',
+    sourcePlayerId,
+    cardKey,
+  });
+  state.pending = {
+    kind: 'mick_defender',
+    playerId: mick.userId,
+    sourcePlayerId,
+    sourceCardId,
+    cardKey,
+    effect,
+  };
+  return true;
+}
+
+function executeMickEffect(
+  state: GameState,
+  events: GameEvent[],
+  mick: PlayerState,
+  pending: Extract<PendingState, { kind: 'mick_defender' }>,
+): void {
+  const source = playerById(state, pending.sourcePlayerId);
+  if (!source || !source.alive) return;
+  const effect = pending.effect;
+  if (effect.type === 'duel') {
+    state.pending = {
+      kind: 'duel',
+      playerId: mick.userId,
+      otherPlayerId: source.userId,
+      sourceCardId: pending.sourceCardId,
+    };
+    return;
+  }
+  if (effect.type === 'panic') {
+    if (effect.targetMode === 'hand') {
+      if (mick.hand.length > 0) transferStolenHandCard(state, events, mick, source, 'panic', false);
+    } else if (effect.targetCardId && mick.inPlay.some((card) => card.id === effect.targetCardId)) {
+      takeInPlayCardToHand(state, events, mick, source, effect.targetCardId, 'panic');
+    }
+    return;
+  }
+  if (effect.type === 'cat_balou') {
+    if (effect.targetMode === 'hand') {
+      if (mick.hand.length > 0) {
+        const index = pickRandomIndex(state, mick.hand.length);
+        const [card] = mick.hand.splice(index, 1);
+        state.discard.push(card!);
+        addEvent(events, 'card_discarded', { playerId: mick.userId, card, reason: 'cat_balou' });
+        checkSuzyLafayette(state, events, mick);
+        checkSuzyLafayette(state, events, source);
+      }
+    } else if (effect.targetCardId) {
+      const card = mick.inPlay.find((item) => item.id === effect.targetCardId);
+      if (card) discardFromInPlay(state, events, mick, card, 'cat_balou');
+    }
+    return;
+  }
+  if (effect.type === 'rag_time') {
+    if (effect.targetMode === 'hand') {
+      if (mick.hand.length > 0) transferStolenHandCard(state, events, mick, source, 'rag_time', false);
+    } else if (effect.targetCardId) {
+      takeInPlayCardToHand(state, events, mick, source, effect.targetCardId, 'rag_time');
+    }
+    return;
+  }
+  if (effect.type === 'can_can') {
+    if (effect.targetMode === 'hand') {
+      if (mick.hand.length > 0) discardRandomHandCard(state, events, mick, 'can_can');
+    } else if (effect.targetCardId) {
+      const card = mick.inPlay.find((item) => item.id === effect.targetCardId);
+      if (card) discardFromInPlay(state, events, mick, card, 'can_can');
+    }
+    return;
+  }
+  if (effect.type === 'conestoga') {
+    if (effect.targetMode === 'hand') {
+      if (mick.hand.length > 0) transferStolenHandCard(state, events, mick, source, 'conestoga', false);
+    } else if (effect.targetCardId) {
+      takeInPlayCardToHand(state, events, mick, source, effect.targetCardId, 'conestoga');
+    }
+    return;
+  }
+  if (effect.type === 'brawl') {
+    if (effect.targetMode === 'hand') {
+      if (mick.hand.length > 0) discardRandomHandCard(state, events, mick, 'brawl');
+    } else if (effect.targetCardId) {
+      const card = mick.inPlay.find((item) => item.id === effect.targetCardId);
+      if (card) discardFromInPlay(state, events, mick, card, 'brawl');
+    }
+    startBrawlQueue(state, events, source, [...effect.remaining]);
+  }
+}
+
+function handleMickDefenderChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'mick_defender_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'mick_defender') throw new GameError('INVALID_ACTION');
+  const source = playerById(state, pending.sourcePlayerId);
+  if (action.useMissed) {
+    if (!action.cardId) throw new GameError('INVALID_CARD_ID');
+    const handIndex = actor.hand.findIndex((card) => card.id === action.cardId);
+    const inPlayIndex = actor.inPlay.findIndex((card) => card.id === action.cardId);
+    let card: CardInstance;
+    let fromHand = false;
+    if (handIndex >= 0) {
+      card = actor.hand[handIndex]!;
+      const allowed =
+        !(card.key === 'missed' && hasCharacter(actor, 'big-spencer')) &&
+        isMissedLikeCard(actor, card);
+      if (!allowed) throw new GameError('CARD_UNPLAYABLE');
+      actor.hand.splice(handIndex, 1);
+      fromHand = true;
+    } else if (inPlayIndex >= 0) {
+      card = actor.inPlay[inPlayIndex]!;
+      if (
+        !GREEN_MISSED_KEYS.has(card.key) ||
+        !isGreenCardUsable(state, card) ||
+        !isInPlayEffectActive(state, actor)
+      ) {
+        throw new GameError('CARD_UNPLAYABLE');
+      }
+      actor.inPlay.splice(inPlayIndex, 1);
+      delete card.placedTurnId;
+    } else {
+      throw new GameError('CARD_NOT_IN_HAND');
+    }
+    state.discard.push(card);
+    addEvent(events, 'card_played', {
+      playerId: actor.userId,
+      card,
+      as: 'missed',
+      reason: 'mick-defender',
+      targetId: pending.sourcePlayerId,
+      ...(!fromHand ? { fromInPlay: true } : {}),
+    });
+    addEvent(events, 'ability_used', {
+      playerId: actor.userId,
+      ability: 'mick-defender',
+      sourcePlayerId: pending.sourcePlayerId,
+    });
+    if (fromHand) checkSuzyLafayette(state, events, actor);
+    triggerMollyStarkOutOfTurn(state, events, actor, 'mick-defender');
+    if (card.key === 'dodge' || card.key === 'bible') drawCards(state, events, actor, 1, card.key);
+    state.pending = null;
+    if (pending.effect.type === 'brawl' && source && source.alive) {
+      startBrawlQueue(state, events, source, [...pending.effect.remaining]);
+    }
+    return;
+  }
+  state.pending = null;
+  executeMickEffect(state, events, actor, pending);
+}
+
+function tryHenryBlock(
+  state: GameState,
+  events: GameEvent[],
+  owner: PlayerState,
+  actor: PlayerState,
+  op: HenryResumeOp,
+): boolean {
+  if (owner.userId === actor.userId || !owner.alive || !hasCharacter(owner, 'henry-block')) return false;
+  addEvent(events, 'ability_triggered', {
+    playerId: owner.userId,
+    ability: 'henry-block',
+    targetId: actor.userId,
+    reason: op.type,
+  });
+  state.stack.push({ kind: 'henry_resume', op });
+  state.pending = {
+    kind: 'bang_respond',
+    playerId: actor.userId,
+    sourcePlayerId: owner.userId,
+    sourceCardId: 'henry-block',
+    requiresMisses: hasCharacter(owner, 'slab-the-killer') ? 2 : 1,
+    missesSoFar: 0,
+    barrelsUsed: [],
+  };
+  return true;
+}
+
+function executeHenryResume(state: GameState, events: GameEvent[], op: HenryResumeOp): void {
+  const actor = playerById(state, op.actorId);
+  const target = playerById(state, op.targetId);
+  if (!actor || !actor.alive || !target) return;
+  if (op.type === 'steal_hand') {
+    if (target.hand.length > 0) transferStolenHandCard(state, events, target, actor, op.reason, false);
+    if (op.after === 'jesse_draw') {
+      drawCards(state, events, actor, 1, 'draw_phase');
+      finishDrawPhase(state, events, actor);
+    }
+    return;
+  }
+  if (op.type === 'discard_hand') {
+    if (target.hand.length > 0) discardRandomHandCard(state, events, target, op.reason);
+    checkSuzyLafayette(state, events, actor);
+    if (op.brawlRemaining) startBrawlQueue(state, events, actor, [...op.brawlRemaining]);
+    return;
+  }
+  if (op.type === 'take_inplay') {
+    if (!target.inPlay.some((card) => card.id === op.cardId)) return;
+    takeInPlayCardToHand(state, events, target, actor, op.cardId, op.reason);
+    if (op.after === 'pat_finish') finishDrawPhase(state, events, actor);
+    return;
+  }
+  if (op.type === 'discard_inplay') {
+    const card = target.inPlay.find((item) => item.id === op.cardId);
+    if (!card) return;
+    discardFromInPlay(state, events, target, card, op.reason);
+    checkSuzyLafayette(state, events, actor);
+    if (op.brawlRemaining) startBrawlQueue(state, events, actor, [...op.brawlRemaining]);
+    return;
+  }
+  if (op.type === 'flint_exchange') {
+    performFlintExchange(state, events, actor, target, op.cardId);
+  }
+}
+
+function performFlintExchange(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  target: PlayerState,
+  ownCardId: string,
+): void {
+  const ownIndex = actor.hand.findIndex((card) => card.id === ownCardId);
+  if (ownIndex < 0 || target.hand.length === 0) return;
+  const taken: CardInstance[] = [];
+  const takeCount = Math.min(2, target.hand.length);
+  for (let i = 0; i < takeCount; i += 1) {
+    const index = pickRandomIndex(state, target.hand.length);
+    const [card] = target.hand.splice(index, 1);
+    if (card) taken.push(card);
+  }
+  checkSuzyLafayette(state, events, target);
+  const [given] = actor.hand.splice(ownIndex, 1);
+  checkSuzyLafayette(state, events, actor);
+  for (const card of taken) {
+    delete card.placedTurnId;
+    actor.hand.push(card);
+    addPrivateEvent(events, actor.userId, 'card_stolen', {
+      fromPlayerId: target.userId,
+      toPlayerId: actor.userId,
+      card,
+      reason: 'flint-westwood',
+    });
+    addEvent(events, 'card_stolen', {
+      fromPlayerId: target.userId,
+      toPlayerId: actor.userId,
+      hidden: true,
+      reason: 'flint-westwood',
+    });
+  }
+  target.hand.push(given!);
+  addPrivateEvent(events, target.userId, 'card_drawn', {
+    playerId: target.userId,
+    card: given,
+    reason: 'flint-westwood',
+  });
+  actor.flintWestwoodUsedThisTurn = true;
+  addEvent(events, 'ability_used', {
+    playerId: actor.userId,
+    ability: 'flint-westwood',
+    targetId: target.userId,
+    count: taken.length,
+  });
 }
 
 function addHeal(
@@ -448,6 +827,7 @@ function drawForCheck(
     cards,
     outcomes,
   });
+  triggerJohnPainDraw(state, events, player, cards.length, 'draw_check');
   if (cards.length === 0) {
     return { needsChoice: false, success: false, cards, outcomes };
   }
@@ -913,6 +1293,9 @@ function handleBangRespond(
     if (fromHand) {
       card = actor.hand[handIndex]!;
       if (!isMissedLikeCard(actor, card)) throw new GameError('CARD_UNPLAYABLE');
+      if (card.key === 'missed' && hasCharacter(actor, 'big-spencer')) {
+        throw new GameError('CARD_UNPLAYABLE');
+      }
       actor.hand.splice(handIndex, 1);
     } else {
       card = actor.inPlay[inPlayIndex]!;
@@ -1109,6 +1492,47 @@ function handleIndiansResponse(
     return;
   }
 
+  if (action.choice === 'play_missed') {
+    if (!hasCharacter(actor, 'mick-defender')) throw new GameError('INVALID_ACTION');
+    if (!action.cardId) throw new GameError('INVALID_CARD_ID');
+    const handIndex = actor.hand.findIndex((c) => c.id === action.cardId);
+    const inPlayIndex = actor.inPlay.findIndex((c) => c.id === action.cardId);
+    let card: CardInstance;
+    let fromHand = false;
+    if (handIndex >= 0) {
+      card = actor.hand[handIndex]!;
+      const allowed =
+        !(card.key === 'missed' && hasCharacter(actor, 'big-spencer')) &&
+        isMissedLikeCard(actor, card);
+      if (!allowed) throw new GameError('CARD_UNPLAYABLE');
+      actor.hand.splice(handIndex, 1);
+      fromHand = true;
+    } else if (inPlayIndex >= 0) {
+      card = actor.inPlay[inPlayIndex]!;
+      if (!GREEN_MISSED_KEYS.has(card.key) || !isGreenCardUsable(state, card) || !isInPlayEffectActive(state, actor)) {
+        throw new GameError('CARD_UNPLAYABLE');
+      }
+      actor.inPlay.splice(inPlayIndex, 1);
+      delete card.placedTurnId;
+    } else {
+      throw new GameError('CARD_NOT_IN_HAND');
+    }
+    state.discard.push(card);
+    addEvent(events, 'card_played', {
+      playerId: actor.userId,
+      card,
+      as: 'missed',
+      reason: 'indians',
+      ...(!fromHand ? { fromInPlay: true } : {}),
+    });
+    addEvent(events, 'ability_used', { playerId: actor.userId, ability: 'mick-defender', reason: 'indians' });
+    if (fromHand) checkSuzyLafayette(state, events, actor);
+    triggerMollyStarkOutOfTurn(state, events, actor, 'indians');
+    if (card.key === 'dodge' || card.key === 'bible') drawCards(state, events, actor, 1, card.key);
+    state.pending = null;
+    return;
+  }
+
   if (action.choice === 'take_damage') {
     state.pending = null;
     state.stack.push({
@@ -1187,7 +1611,11 @@ function handleLethalRespond(
     checkSuzyLafayette(state, events, actor);
     triggerMollyStarkOutOfTurn(state, events, actor, 'lethal_beer');
     addHeal(state, events, actor, beerHealAmount(actor), 'lethal_save');
-    afterLethalSaveAttempt(state, events);
+    if (triggerLemonadeJim(state, events, actor.userId)) {
+      state.stack.push({ kind: 'after_lethal_save', lethal: pending });
+    } else {
+      afterLethalSaveAttempt(state, events);
+    }
     return;
   }
 
@@ -1240,8 +1668,36 @@ function handleDiscardExcess(
   for (const cardId of action.cardIds) {
     if (!actor.hand.some((c) => c.id === cardId)) throw new GameError('CARD_NOT_IN_HAND');
   }
+  const gary = clockwiseAliveIds(state, actor.seat, true)
+    .map((id) => playerById(state, id))
+    .find((player) => Boolean(player && player.alive && hasCharacter(player, 'gary-looter')));
+  let garyTaken = 0;
   for (const cardId of action.cardIds) {
-    discardFromHand(state, events, actor, cardId, 'hand_limit');
+    const index = actor.hand.findIndex((card) => card.id === cardId);
+    if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
+    const [card] = actor.hand.splice(index, 1);
+    if (!card) continue;
+    delete card.placedTurnId;
+    addEvent(events, 'card_discarded', { playerId: actor.userId, card, reason: 'hand_limit' });
+    if (gary) {
+      gary.hand.push(card);
+      garyTaken += 1;
+      addPrivateEvent(events, gary.userId, 'card_drawn', {
+        playerId: gary.userId,
+        card,
+        reason: 'gary-looter',
+      });
+    } else {
+      state.discard.push(card);
+    }
+  }
+  if (gary && garyTaken > 0) {
+    addEvent(events, 'ability_triggered', {
+      playerId: gary.userId,
+      ability: 'gary-looter',
+      reason: 'hand_limit',
+      count: garyTaken,
+    });
   }
   checkSuzyLafayette(state, events, actor);
   state.pending = null;
@@ -1313,14 +1769,28 @@ function handleJesseSource(
     throw new GameError('INVALID_TARGET');
   }
   if (action.source === 'deck') {
+    state.pending = null;
     drawCards(state, events, actor, 1, 'jesse-jones');
-  } else {
-    const target = playerById(state, action.source);
-    if (!target || target.hand.length === 0) throw new GameError('INVALID_TARGET');
-    transferStolenHandCard(state, events, target, actor, 'jesse-jones', false);
+    drawCards(state, events, actor, 1, 'draw_phase');
+    finishDrawPhase(state, events, actor);
+    return;
   }
-  drawCards(state, events, actor, 1, 'draw_phase');
+  const target = playerById(state, action.source);
+  if (!target || target.hand.length === 0) throw new GameError('INVALID_TARGET');
   state.pending = null;
+  if (
+    tryHenryBlock(state, events, target, actor, {
+      type: 'steal_hand',
+      actorId: actor.userId,
+      targetId: target.userId,
+      reason: 'jesse-jones',
+      after: 'jesse_draw',
+    })
+  ) {
+    return;
+  }
+  transferStolenHandCard(state, events, target, actor, 'jesse-jones', false);
+  drawCards(state, events, actor, 1, 'draw_phase');
   finishDrawPhase(state, events, actor);
 }
 
@@ -1383,20 +1853,36 @@ function handlePatBrennanChoice(
   const pending = state.pending;
   if (!pending || pending.kind !== 'pat_brennan_choice') throw new GameError('INVALID_ACTION');
   if (action.choice === 'deck') {
+    state.pending = null;
     drawCards(state, events, actor, 2, 'pat-brennan');
-  } else if (action.choice === 'inPlay') {
+    finishDrawPhase(state, events, actor);
+    return;
+  }
+  if (action.choice === 'inPlay') {
     const entry = pending.cards.find(
       (item) => item.playerId === action.playerId && item.card.id === action.cardId,
     );
     if (!entry) throw new GameError('INVALID_CARD_ID');
     const owner = playerById(state, entry.playerId);
     if (!owner || !owner.alive) throw new GameError('INVALID_TARGET');
+    state.pending = null;
+    if (
+      tryHenryBlock(state, events, owner, actor, {
+        type: 'take_inplay',
+        actorId: actor.userId,
+        targetId: owner.userId,
+        cardId: entry.card.id,
+        reason: 'pat-brennan',
+        after: 'pat_finish',
+      })
+    ) {
+      return;
+    }
     takeInPlayCardToHand(state, events, owner, actor, entry.card.id, 'pat-brennan');
-  } else {
-    throw new GameError('INVALID_ACTION');
+    finishDrawPhase(state, events, actor);
+    return;
   }
-  state.pending = null;
-  finishDrawPhase(state, events, actor);
+  throw new GameError('INVALID_ACTION');
 }
 
 function handleGeneralStorePick(
@@ -1439,21 +1925,28 @@ function handleBrawlChoice(
   const pending = state.pending;
   if (!pending || pending.kind !== 'brawl_choice') throw new GameError('INVALID_ACTION');
   const target = playerById(state, pending.targetId);
-  state.pending = null;
+  const remaining = [...pending.remaining];
   if (target && target.alive) {
     if (action.targetMode === 'hand') {
       if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+      state.pending = null;
+      if (tryHenryBlock(state, events, target, actor, { type: 'discard_hand', actorId: actor.userId, targetId: target.userId, reason: 'brawl', brawlRemaining: remaining })) return;
+      if (mickDefenderPrompt(state, events, target, actor.userId, 'brawl', 'brawl', { type: 'brawl', targetMode: 'hand', remaining })) return;
       discardRandomHandCard(state, events, target, 'brawl');
     } else if (action.targetMode === 'inPlay') {
       if (!action.targetCardId) throw new GameError('INVALID_TARGET');
       const card = target.inPlay.find((c) => c.id === action.targetCardId);
       if (!card) throw new GameError('INVALID_TARGET');
+      state.pending = null;
+      if (tryHenryBlock(state, events, target, actor, { type: 'discard_inplay', actorId: actor.userId, targetId: target.userId, cardId: card.id, reason: 'brawl', brawlRemaining: remaining })) return;
+      if (mickDefenderPrompt(state, events, target, actor.userId, 'brawl', 'brawl', { type: 'brawl', targetMode: 'inPlay', targetCardId: card.id, remaining })) return;
       discardFromInPlay(state, events, target, card, 'brawl');
     } else {
       throw new GameError('INVALID_ACTION');
     }
   }
-  startBrawlQueue(state, events, actor, [...pending.remaining]);
+  state.pending = null;
+  startBrawlQueue(state, events, actor, remaining);
 }
 
 function handlePendingAction(
@@ -1521,6 +2014,24 @@ function handlePendingAction(
     case 'pat_brennan_choice':
       if (pending.kind !== 'pat_brennan_choice') throw new GameError('INVALID_ACTION');
       handlePatBrennanChoice(state, events, actor, action);
+      return;
+    case 'evelyn_draw_choice':
+      handleEvelynDrawChoice(state, events, actor, action as Extract<GameAction, { type: 'evelyn_draw_choice' }>);
+      return;
+    case 'evelyn_target':
+      handleEvelynTarget(state, events, actor, action as Extract<GameAction, { type: 'evelyn_target' }>);
+      return;
+    case 'lemonade_jim_choice':
+      handleLemonadeJimChoice(state, events, actor, action as Extract<GameAction, { type: 'lemonade_jim_choice' }>);
+      return;
+    case 'youl_grinner_gift':
+      handleYoulGrinnerGift(state, events, actor, action as Extract<GameAction, { type: 'youl_grinner_gift' }>);
+      return;
+    case 'mick_defender_choice':
+      handleMickDefenderChoice(state, events, actor, action as Extract<GameAction, { type: 'mick_defender_choice' }>);
+      return;
+    case 'lee_van_kliff_choice':
+      handleLeeVanKliffChoice(state, events, actor, action as Extract<GameAction, { type: 'lee_van_kliff_choice' }>);
       return;
     default:
       throw new GameError('INVALID_ACTION');
@@ -1611,6 +2122,9 @@ function startBrawlQueue(
     if (!target || !target.alive) continue;
     if (target.hand.length === 0 && target.inPlay.length === 0) continue;
     if (target.inPlay.length === 0) {
+      state.pending = null;
+      if (tryHenryBlock(state, events, target, actor, { type: 'discard_hand', actorId: actor.userId, targetId: target.userId, reason: 'brawl', brawlRemaining: [...queue] })) return;
+      if (mickDefenderPrompt(state, events, target, actor.userId, 'brawl', 'brawl', { type: 'brawl', targetMode: 'hand', remaining: [...queue] })) return;
       discardRandomHandCard(state, events, target, 'brawl');
       continue;
     }
@@ -1665,6 +2179,8 @@ function handleUseGreenCard(
       const targetMode = action.targetMode ?? 'hand';
       if (targetMode === 'hand') {
         if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+        if (tryHenryBlock(state, events, target, actor, { type: 'discard_hand', actorId: actor.userId, targetId: target.userId, reason: 'can_can' })) return;
+        if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'can_can', { type: 'can_can', targetMode: 'hand' })) return;
         discardRandomHandCard(state, events, target, 'can_can');
         return;
       }
@@ -1672,6 +2188,8 @@ function handleUseGreenCard(
         if (!action.targetCardId) throw new GameError('INVALID_TARGET');
         const chosen = target.inPlay.find((c) => c.id === action.targetCardId);
         if (!chosen) throw new GameError('INVALID_TARGET');
+        if (tryHenryBlock(state, events, target, actor, { type: 'discard_inplay', actorId: actor.userId, targetId: target.userId, cardId: chosen.id, reason: 'can_can' })) return;
+        if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'can_can', { type: 'can_can', targetMode: 'inPlay', targetCardId: chosen.id })) return;
         discardFromInPlay(state, events, target, chosen, 'can_can');
         return;
       }
@@ -1683,11 +2201,16 @@ function handleUseGreenCard(
       const targetMode = action.targetMode ?? 'hand';
       if (targetMode === 'hand') {
         if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+        if (tryHenryBlock(state, events, target, actor, { type: 'steal_hand', actorId: actor.userId, targetId: target.userId, reason: 'conestoga' })) return;
+        if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'conestoga', { type: 'conestoga', targetMode: 'hand' })) return;
         transferStolenHandCard(state, events, target, actor, 'conestoga', false);
         return;
       }
       if (targetMode === 'inPlay') {
         if (!action.targetCardId) throw new GameError('INVALID_TARGET');
+        if (!target.inPlay.some((c) => c.id === action.targetCardId)) throw new GameError('INVALID_TARGET');
+        if (tryHenryBlock(state, events, target, actor, { type: 'take_inplay', actorId: actor.userId, targetId: target.userId, cardId: action.targetCardId, reason: 'conestoga' })) return;
+        if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'conestoga', { type: 'conestoga', targetMode: 'inPlay', targetCardId: action.targetCardId })) return;
         takeInPlayCardToHand(state, events, target, actor, action.targetCardId, 'conestoga');
         return;
       }
@@ -1778,6 +2301,22 @@ function handlePlayCard(
   const def = CARD_DEFINITIONS[card.key];
   if (!def) throw new GameError('CARD_UNPLAYABLE');
   const target = action.targetId ? playerById(state, action.targetId) : undefined;
+  if (
+    def.color === 'brown' &&
+    card.key !== 'missed' &&
+    card.key !== 'dodge' &&
+    hasCharacter(actor, 'lee-van-kliff')
+  ) {
+    state.stack.push({
+      kind: 'lee_van_kliff_prompt',
+      playerId: actor.userId,
+      cardId: card.id,
+      cardKey: card.key,
+      targetId: action.targetId,
+      targetMode: action.targetMode,
+      targetCardId: action.targetCardId,
+    });
+  }
 
   if (fromInPlay) {
     handleUseGreenCard(state, events, actor, card, action);
@@ -1853,6 +2392,27 @@ function handlePlayCard(
       targetId: target.userId,
     });
     checkSuzyLafayette(state, events, actor);
+    if (card.key === 'bang' && hasCharacter(actor, 'colorado-bill')) {
+      const [drawn] = drawCards(state, events, actor, 1, 'colorado-bill');
+      if (drawn?.suit === 'spades') {
+        addEvent(events, 'ability_triggered', {
+          playerId: actor.userId,
+          ability: 'colorado-bill',
+          reason: 'spade',
+        });
+        if (!isApacheKidImmuneToCard(actor, target, card)) {
+          state.stack.push({
+            kind: 'damage',
+            targetId: target.userId,
+            amount: 1,
+            sourcePlayerId: actor.userId,
+            sourceCardId: card.id,
+            reason: 'bang',
+          });
+        }
+        return;
+      }
+    }
     startBangEffect(state, actor, target, card);
     return;
   }
@@ -1869,6 +2429,7 @@ function handlePlayCard(
       addHeal(state, events, actor, beerHealAmount(actor), 'beer');
     }
     checkSuzyLafayette(state, events, actor);
+    triggerLemonadeJim(state, events, actor.userId);
     return;
   }
 
@@ -1942,6 +2503,8 @@ function handlePlayCard(
         targetMode: 'hand',
       });
       checkSuzyLafayette(state, events, actor);
+      if (tryHenryBlock(state, events, target, actor, { type: 'steal_hand', actorId: actor.userId, targetId: target.userId, reason: 'panic' })) return;
+      if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'panic', { type: 'panic', targetMode: 'hand' })) return;
       transferStolenHandCard(state, events, target, actor, 'panic', false);
       return;
     }
@@ -1949,20 +2512,22 @@ function handlePlayCard(
       if (!action.targetCardId) throw new GameError('INVALID_TARGET');
       const targetCardIndex = target.inPlay.findIndex((c) => c.id === action.targetCardId);
       if (targetCardIndex < 0) throw new GameError('INVALID_TARGET');
-      const [stolenCard] = target.inPlay.splice(targetCardIndex, 1);
-      if (!stolenCard) throw new GameError('INVALID_TARGET');
-      delete stolenCard.placedTurnId;
       actor.hand.splice(handIndex, 1);
       state.discard.push(card);
-      checkSuzyLafayette(state, events, actor);
-      actor.hand.push(stolenCard);
       addEvent(events, 'card_played', {
         playerId: actor.userId,
         card,
         targetId: target.userId,
         targetMode: 'inPlay',
-        targetCardId: stolenCard!.id,
+        targetCardId: action.targetCardId,
       });
+      checkSuzyLafayette(state, events, actor);
+      if (tryHenryBlock(state, events, target, actor, { type: 'take_inplay', actorId: actor.userId, targetId: target.userId, cardId: action.targetCardId, reason: 'panic' })) return;
+      if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'panic', { type: 'panic', targetMode: 'inPlay', targetCardId: action.targetCardId })) return;
+      const [stolenCard] = target.inPlay.splice(targetCardIndex, 1);
+      if (!stolenCard) throw new GameError('INVALID_TARGET');
+      delete stolenCard.placedTurnId;
+      actor.hand.push(stolenCard);
       addEvent(events, 'card_stolen', {
         fromPlayerId: target.userId,
         toPlayerId: actor.userId,
@@ -1999,6 +2564,9 @@ function handlePlayCard(
         targetId: target.userId,
         targetMode: 'hand',
       });
+      checkSuzyLafayette(state, events, actor);
+      if (tryHenryBlock(state, events, target, actor, { type: 'discard_hand', actorId: actor.userId, targetId: target.userId, reason: 'cat_balou' })) return;
+      if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'cat_balou', { type: 'cat_balou', targetMode: 'hand' })) return;
       const randomIndex = pickRandomIndex(state, target.hand.length);
       const [discarded] = target.hand.splice(randomIndex, 1);
       state.discard.push(discarded!);
@@ -2007,7 +2575,6 @@ function handlePlayCard(
         card: discarded,
         reason: 'cat_balou',
       });
-      checkSuzyLafayette(state, events, actor);
       checkSuzyLafayette(state, events, target);
       return;
     }
@@ -2015,25 +2582,27 @@ function handlePlayCard(
       if (!action.targetCardId) throw new GameError('INVALID_TARGET');
       const targetCardIndex = target.inPlay.findIndex((c) => c.id === action.targetCardId);
       if (targetCardIndex < 0) throw new GameError('INVALID_TARGET');
-      const [discarded] = target.inPlay.splice(targetCardIndex, 1);
-      if (!discarded) throw new GameError('INVALID_TARGET');
-      delete discarded.placedTurnId;
       actor.hand.splice(handIndex, 1);
       state.discard.push(card);
-      state.discard.push(discarded);
       addEvent(events, 'card_played', {
         playerId: actor.userId,
         card,
         targetId: target.userId,
         targetMode: 'inPlay',
-        targetCardId: discarded!.id,
+        targetCardId: action.targetCardId,
       });
+      checkSuzyLafayette(state, events, actor);
+      if (tryHenryBlock(state, events, target, actor, { type: 'discard_inplay', actorId: actor.userId, targetId: target.userId, cardId: action.targetCardId, reason: 'cat_balou' })) return;
+      if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'cat_balou', { type: 'cat_balou', targetMode: 'inPlay', targetCardId: action.targetCardId })) return;
+      const [discarded] = target.inPlay.splice(targetCardIndex, 1);
+      if (!discarded) throw new GameError('INVALID_TARGET');
+      delete discarded.placedTurnId;
+      state.discard.push(discarded);
       addEvent(events, 'card_discarded', {
         playerId: target.userId,
         card: discarded,
         reason: 'cat_balou',
       });
-      checkSuzyLafayette(state, events, actor);
       return;
     }
     throw new GameError('INVALID_ACTION');
@@ -2050,6 +2619,7 @@ function handlePlayCard(
       card,
       targetId: target.userId,
     });
+    if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'duel', { type: 'duel' })) return;
     state.pending = {
       kind: 'duel',
       playerId: target.userId,
@@ -2149,8 +2719,12 @@ function handlePlayCard(
       }
       payExtraCardCost(state, events, actor, card, action);
       if (targetMode === 'hand') {
+        if (tryHenryBlock(state, events, target, actor, { type: 'steal_hand', actorId: actor.userId, targetId: target.userId, reason: 'rag_time' })) return;
+        if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'rag_time', { type: 'rag_time', targetMode: 'hand' })) return;
         transferStolenHandCard(state, events, target, actor, 'rag_time', false);
       } else {
+        if (tryHenryBlock(state, events, target, actor, { type: 'take_inplay', actorId: actor.userId, targetId: target.userId, cardId: action.targetCardId!, reason: 'rag_time' })) return;
+        if (mickDefenderPrompt(state, events, target, actor.userId, card.id, 'rag_time', { type: 'rag_time', targetMode: 'inPlay', targetCardId: action.targetCardId! })) return;
         takeInPlayCardToHand(state, events, target, actor, action.targetCardId!, 'rag_time');
       }
       return;
@@ -2309,49 +2883,372 @@ function handleCharacterAbility(
       throw new GameError('INVALID_TARGET');
     }
     if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
-    const taken: CardInstance[] = [];
-    const takeCount = Math.min(2, target.hand.length);
-    for (let i = 0; i < takeCount; i += 1) {
-      const index = pickRandomIndex(state, target.hand.length);
-      const [card] = target.hand.splice(index, 1);
-      if (card) taken.push(card);
+    if (tryHenryBlock(state, events, target, actor, { type: 'flint_exchange', actorId: actor.userId, targetId: target.userId, cardId: action.cardId })) return;
+    performFlintExchange(state, events, actor, target, action.cardId);
+    return;
+  }
+
+  if (action.ability === 'black-flower') {
+    if (!hasCharacter(actor, 'black-flower')) throw new GameError('INVALID_ACTION');
+    if (actor.blackFlowerUsedThisTurn) throw new GameError('INVALID_ACTION');
+    if (!action.cardId) throw new GameError('INVALID_CARD_ID');
+    const index = actor.hand.findIndex((card) => card.id === action.cardId);
+    if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
+    const card = actor.hand[index]!;
+    if (card.suit !== 'spades') throw new GameError('CARD_UNPLAYABLE');
+    const target = action.targetId ? playerById(state, action.targetId) : undefined;
+    if (!target || !target.alive || target.userId === actor.userId) {
+      throw new GameError('INVALID_TARGET');
     }
-    checkSuzyLafayette(state, events, target);
-    const [given] = actor.hand.splice(ownIndex, 1);
-    checkSuzyLafayette(state, events, actor);
-    for (const card of taken) {
-      delete card.placedTurnId;
-      actor.hand.push(card);
-      addPrivateEvent(events, actor.userId, 'card_stolen', {
-        fromPlayerId: target.userId,
-        toPlayerId: actor.userId,
-        card,
-        reason: 'flint-westwood',
-      });
-      addEvent(events, 'card_stolen', {
-        fromPlayerId: target.userId,
-        toPlayerId: actor.userId,
-        hidden: true,
-        reason: 'flint-westwood',
-      });
+    if (distanceBetween(state, actor.seat, target.seat) > weaponRange(state, actor)) {
+      throw new GameError('OUT_OF_RANGE');
     }
-    target.hand.push(given!);
-    addPrivateEvent(events, target.userId, 'card_drawn', {
-      playerId: target.userId,
-      card: given,
-      reason: 'flint-westwood',
-    });
-    actor.flintWestwoodUsedThisTurn = true;
+    discardFromHand(state, events, actor, card.id, 'black-flower');
+    actor.blackFlowerUsedThisTurn = true;
     addEvent(events, 'ability_used', {
       playerId: actor.userId,
-      ability: 'flint-westwood',
+      ability: 'black-flower',
       targetId: target.userId,
-      count: taken.length,
+      cardId: card.id,
+    });
+    checkSuzyLafayette(state, events, actor);
+    state.pending = {
+      kind: 'bang_respond',
+      playerId: target.userId,
+      sourcePlayerId: actor.userId,
+      sourceCardId: 'black-flower',
+      requiresMisses: 1,
+      missesSoFar: 0,
+      barrelsUsed: [],
+    };
+    return;
+  }
+
+  if (action.ability === 'der-spot-burst-ringer') {
+    if (!hasCharacter(actor, 'der-spot-burst-ringer')) throw new GameError('INVALID_ACTION');
+    if (actor.derSpotUsedThisTurn) throw new GameError('INVALID_ACTION');
+    if (!action.cardId) throw new GameError('INVALID_CARD_ID');
+    const index = actor.hand.findIndex((card) => card.id === action.cardId);
+    if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
+    const card = actor.hand[index]!;
+    if (card.key !== 'bang' && !(isCalamityJanet(actor) && card.key === 'missed')) {
+      throw new GameError('CARD_UNPLAYABLE');
+    }
+    actor.derSpotUsedThisTurn = true;
+    actor.hand.splice(index, 1);
+    state.discard.push(card);
+    addEvent(events, 'card_played', {
+      playerId: actor.userId,
+      card,
+      as: 'bang',
+      reason: 'der-spot-burst-ringer',
+    });
+    addEvent(events, 'ability_used', {
+      playerId: actor.userId,
+      ability: 'der-spot-burst-ringer',
+    });
+    checkSuzyLafayette(state, events, actor);
+    state.stack.push({
+      kind: 'gatling',
+      sourcePlayerId: actor.userId,
+      sourceCardId: card.id,
+      queue: clockwiseAliveIds(state, actor.seat, true),
+      index: 0,
     });
     return;
   }
 
   throw new GameError('INVALID_ACTION');
+}
+
+function handleEvelynDrawChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'evelyn_draw_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'evelyn_draw_choice') throw new GameError('INVALID_ACTION');
+  if (action.choice !== 0 && action.choice !== 1 && action.choice !== 2) throw new GameError('INVALID_ACTION');
+  state.pending = null;
+  if (action.choice === 2) {
+    proceedDrawPhase(state, events, actor);
+    return;
+  }
+  if (action.choice > 0) drawCards(state, events, actor, action.choice, 'draw_phase');
+  const skipped = 2 - action.choice;
+  if (skipped === 0) {
+    finishDrawPhase(state, events, actor);
+    return;
+  }
+  const targets = evelynTargetIds(state, actor);
+  if (targets.length === 0) {
+    addEvent(events, 'ability_used', {
+      playerId: actor.userId,
+      ability: 'evelyn-shebang',
+      reason: 'no_targets',
+    });
+    finishDrawPhase(state, events, actor);
+    return;
+  }
+  addEvent(events, 'ability_used', {
+    playerId: actor.userId,
+    ability: 'evelyn-shebang',
+    reason: 'skip_draw',
+    skipped,
+  });
+  state.pending = {
+    kind: 'evelyn_target',
+    playerId: actor.userId,
+    remaining: skipped,
+    usedTargets: [],
+    targets,
+  };
+}
+
+function handleEvelynTarget(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'evelyn_target' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'evelyn_target') throw new GameError('INVALID_ACTION');
+  if (!pending.targets.includes(action.targetId)) throw new GameError('INVALID_TARGET');
+  const target = playerById(state, action.targetId);
+  if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+  state.pending = null;
+  const usedTargets = [...pending.usedTargets, target.userId];
+  const remaining = pending.remaining - 1;
+  state.stack.push({ kind: 'evelyn_next_shot', playerId: actor.userId, remaining, usedTargets });
+  const virtualCard: CardInstance = {
+    id: 'evelyn-shebang',
+    key: 'bang',
+    suit: 'spades',
+    rank: 'A',
+  };
+  startBangEffect(state, actor, target, virtualCard);
+}
+
+function handleLemonadeJimChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'lemonade_jim_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'lemonade_jim') throw new GameError('INVALID_ACTION');
+  if (action.cardId) {
+    const index = actor.hand.findIndex((card) => card.id === action.cardId);
+    if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
+    discardFromHand(state, events, actor, action.cardId, 'lemonade-jim');
+    checkSuzyLafayette(state, events, actor);
+    addEvent(events, 'ability_triggered', {
+      playerId: actor.userId,
+      ability: 'lemonade-jim',
+      reason: 'beer',
+    });
+    addHeal(state, events, actor, 1, 'lemonade-jim');
+  }
+  if (pending.queue.length > 0) {
+    pending.playerId = pending.queue.shift()!;
+    state.pending = pending;
+  } else {
+    state.pending = null;
+  }
+}
+
+function handleYoulGrinnerGift(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'youl_grinner_gift' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'youl_grinner_gift') throw new GameError('INVALID_ACTION');
+  if (!action.cardId) throw new GameError('INVALID_CARD_ID');
+  const youl = playerById(state, pending.youlId);
+  if (!youl || !youl.alive) throw new GameError('INVALID_TARGET');
+  const index = actor.hand.findIndex((card) => card.id === action.cardId);
+  if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
+  const [card] = actor.hand.splice(index, 1);
+  delete card!.placedTurnId;
+  youl.hand.push(card!);
+  addPrivateEvent(events, youl.userId, 'card_drawn', {
+    playerId: youl.userId,
+    card,
+    reason: 'youl-grinner',
+  });
+  addEvent(events, 'card_stolen', {
+    fromPlayerId: actor.userId,
+    toPlayerId: youl.userId,
+    hidden: true,
+    reason: 'youl-grinner',
+  });
+  checkSuzyLafayette(state, events, actor);
+  if (pending.queue.length > 0) {
+    pending.playerId = pending.queue.shift()!;
+    state.pending = pending;
+    return;
+  }
+  state.pending = null;
+  beginDrawPhaseFlow(state, events, youl);
+}
+
+function handleLeeVanKliffChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'lee_van_kliff_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'lee_van_kliff') throw new GameError('INVALID_ACTION');
+  if (!action.cardId) {
+    state.pending = null;
+    return;
+  }
+  const index = actor.hand.findIndex((card) => card.id === action.cardId);
+  if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
+  const card = actor.hand[index]!;
+  if (!isBangLikeCard(actor, card)) throw new GameError('CARD_UNPLAYABLE');
+  discardFromHand(state, events, actor, action.cardId, 'lee-van-kliff');
+  checkSuzyLafayette(state, events, actor);
+  addEvent(events, 'ability_used', {
+    playerId: actor.userId,
+    ability: 'lee-van-kliff',
+    repeatedCardKey: pending.cardKey,
+  });
+  state.pending = null;
+  repeatBrownCardEffect(state, events, actor, pending);
+}
+
+function repeatBrownCardEffect(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  pending: Extract<PendingState, { kind: 'lee_van_kliff' }>,
+): void {
+  if (!actor.alive) return;
+  const card = findCardById(state, pending.cardId) ?? ({
+    id: pending.cardId,
+    key: pending.cardKey,
+    suit: 'clubs',
+    rank: '2',
+  } as CardInstance);
+  const target = pending.targetId ? playerById(state, pending.targetId) : undefined;
+  switch (pending.cardKey) {
+    case 'beer':
+      if (alivePlayers(state).length > 2) addHeal(state, events, actor, beerHealAmount(actor), 'beer');
+      return;
+    case 'saloon':
+      for (const player of alivePlayers(state)) addHeal(state, events, player, 1, 'saloon');
+      return;
+    case 'stagecoach':
+      drawCards(state, events, actor, 2, 'lee-van-kliff');
+      return;
+    case 'wells_fargo':
+      drawCards(state, events, actor, 3, 'lee-van-kliff');
+      return;
+    case 'gatling':
+      state.stack.push({
+        kind: 'gatling',
+        sourcePlayerId: actor.userId,
+        sourceCardId: card.id,
+        queue: clockwiseAliveIds(state, actor.seat, true),
+        index: 0,
+      });
+      return;
+    case 'indians':
+      state.stack.push({
+        kind: 'indians',
+        sourcePlayerId: actor.userId,
+        sourceCardId: card.id,
+        queue: clockwiseAliveIds(state, actor.seat, true),
+        index: 0,
+      });
+      return;
+    case 'general_store': {
+      const n = alivePlayers(state).length;
+      const revealed = drawTopRaw(state, events, n);
+      addPrivateEvent(events, actor.userId, 'cards_revealed', { reason: 'general_store', cards: revealed });
+      if (revealed.length === 0) return;
+      const queue = clockwiseAliveIds(state, actor.seat, false);
+      const firstPlayerId = queue.shift() ?? actor.userId;
+      state.pending = { kind: 'general_store_pick', playerId: firstPlayerId, cards: revealed, queue };
+      return;
+    }
+    case 'bang':
+    case 'punch':
+    case 'springfield':
+      if (target && target.alive && target.userId !== actor.userId) {
+        startBangEffect(state, actor, target, card);
+      }
+      return;
+    case 'duel':
+      if (target && target.alive && target.userId !== actor.userId) {
+        state.pending = {
+          kind: 'duel',
+          playerId: target.userId,
+          otherPlayerId: actor.userId,
+          sourceCardId: card.id,
+        };
+      }
+      return;
+    case 'panic':
+      if (target && target.alive && target.userId !== actor.userId) {
+        if (pending.targetMode === 'inPlay' && pending.targetCardId) {
+          if (target.inPlay.some((item) => item.id === pending.targetCardId)) {
+            takeInPlayCardToHand(state, events, target, actor, pending.targetCardId, 'panic');
+          }
+        } else if (target.hand.length > 0) {
+          transferStolenHandCard(state, events, target, actor, 'panic', false);
+        }
+      }
+      return;
+    case 'cat_balou': {
+      if (!target || !target.alive) return;
+      if (pending.targetMode === 'inPlay' && pending.targetCardId) {
+        const chosen = target.inPlay.find((item) => item.id === pending.targetCardId);
+        if (chosen) discardFromInPlay(state, events, target, chosen, 'cat_balou');
+      } else if (target.hand.length > 0) {
+        const randomIndex = pickRandomIndex(state, target.hand.length);
+        const [discarded] = target.hand.splice(randomIndex, 1);
+        state.discard.push(discarded!);
+        addEvent(events, 'card_discarded', { playerId: target.userId, card: discarded, reason: 'cat_balou' });
+        checkSuzyLafayette(state, events, target);
+      }
+      return;
+    }
+    case 'rag_time':
+      if (target && target.alive) {
+        if (pending.targetMode === 'inPlay' && pending.targetCardId) {
+          if (target.inPlay.some((item) => item.id === pending.targetCardId)) {
+            takeInPlayCardToHand(state, events, target, actor, pending.targetCardId, 'rag_time');
+          }
+        } else if (target.hand.length > 0) {
+          transferStolenHandCard(state, events, target, actor, 'rag_time', false);
+        }
+      }
+      return;
+    case 'tequila':
+      if (target && target.alive && !isApacheKidImmuneToCard(actor, target, card)) {
+        addHeal(state, events, target, 1, 'tequila');
+      }
+      return;
+    case 'whisky':
+      addHeal(state, events, actor, 2, 'whisky');
+      return;
+    case 'brawl': {
+      const targets = clockwiseAliveIds(state, actor.seat, true).filter((targetId) => {
+        const candidate = playerById(state, targetId);
+        return Boolean(candidate && !isApacheKidImmuneToCard(actor, candidate, card));
+      });
+      startBrawlQueue(state, events, actor, targets);
+      return;
+    }
+    default:
+      return;
+  }
 }
 
 function handleEndTurn(state: GameState, events: GameEvent[], actor: PlayerState): void {
@@ -2386,6 +3283,8 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
         p.bangUsedThisTurn = 0;
         p.joseDelgadoUsedThisTurn = 0;
         p.flintWestwoodUsedThisTurn = false;
+        p.blackFlowerUsedThisTurn = false;
+        p.derSpotUsedThisTurn = false;
       }
       const turnId = state.turnId;
       addEvent(events, 'turn_started', { playerId: player.userId, seat });
@@ -2449,21 +3348,22 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       }
       state.turnStep = 'draw';
       player.copiedCharacterId = null;
-      const modifiers = DRAW_MODIFIERS.filter((m) => hasCharacter(player, m));
-      if (modifiers.length === 0) {
-        drawCards(state, events, player, 2, 'draw_phase');
-        finishDrawPhase(state, events, player);
+      const givers = hasCharacter(player, 'youl-grinner')
+        ? clockwiseAliveIds(state, player.seat, true).filter((id) => {
+            const other = playerById(state, id);
+            return Boolean(other && other.alive && other.hand.length > player.hand.length);
+          })
+        : [];
+      if (givers.length > 0) {
+        state.pending = {
+          kind: 'youl_grinner_gift',
+          playerId: givers[0]!,
+          youlId: player.userId,
+          queue: givers.slice(1),
+        };
         return;
       }
-      if (modifiers.length === 1) {
-        startDrawModifier(state, events, player, modifiers[0]!);
-        return;
-      }
-      state.pending = {
-        kind: 'draw_modifier_choice',
-        playerId: player.userId,
-        modifiers,
-      };
+      beginDrawPhaseFlow(state, events, player);
       return;
     }
 
@@ -2489,6 +3389,57 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
           count,
         });
       }
+      return;
+    }
+
+    case 'lee_van_kliff_prompt': {
+      if (state.phase === 'finished') return;
+      const player = playerById(state, frame.playerId);
+      if (!player || !player.alive || !hasCharacter(player, 'lee-van-kliff')) return;
+      if (!player.hand.some((card) => isBangLikeCard(player, card))) return;
+      state.pending = {
+        kind: 'lee_van_kliff',
+        playerId: player.userId,
+        cardId: frame.cardId,
+        cardKey: frame.cardKey,
+        ...(frame.targetId ? { targetId: frame.targetId } : {}),
+        ...(frame.targetMode ? { targetMode: frame.targetMode } : {}),
+        ...(frame.targetCardId ? { targetCardId: frame.targetCardId } : {}),
+      };
+      return;
+    }
+
+    case 'henry_resume': {
+      executeHenryResume(state, events, frame.op);
+      return;
+    }
+
+    case 'after_lethal_save': {
+      state.pending = frame.lethal;
+      afterLethalSaveAttempt(state, events);
+      return;
+    }
+
+    case 'evelyn_next_shot': {
+      if (state.phase === 'finished') return;
+      const player = playerById(state, frame.playerId);
+      if (!player || !player.alive) return;
+      if (frame.remaining <= 0) {
+        finishDrawPhase(state, events, player);
+        return;
+      }
+      const targets = evelynTargetIds(state, player).filter((id) => !frame.usedTargets.includes(id));
+      if (targets.length === 0) {
+        finishDrawPhase(state, events, player);
+        return;
+      }
+      state.pending = {
+        kind: 'evelyn_target',
+        playerId: player.userId,
+        remaining: frame.remaining,
+        usedTargets: frame.usedTargets,
+        targets,
+      };
       return;
     }
 
@@ -2519,6 +3470,33 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       if (state.phase === 'finished') return;
       const victim = playerById(state, frame.victimId);
       if (!victim || !victim.alive) return;
+      if (hasCharacter(victim, 'teren-kill')) {
+        const [checkCard] = drawTopRaw(state, events, 1);
+        if (checkCard) {
+          addEvent(events, 'card_revealed', {
+            playerId: victim.userId,
+            card: checkCard,
+            reason: 'teren-kill',
+          });
+          if (checkCard.suit !== 'spades') {
+            victim.hp = 1;
+            giveCardToHand(state, events, victim, checkCard, 'teren-kill');
+            addEvent(events, 'ability_triggered', {
+              playerId: victim.userId,
+              ability: 'teren-kill',
+              reason: 'eliminated',
+            });
+            triggerJohnPainDraw(state, events, victim, 1, 'teren-kill');
+            return;
+          }
+          state.discard.push(checkCard);
+          addEvent(events, 'card_discarded', {
+            playerId: victim.userId,
+            card: checkCard,
+            reason: 'teren-kill',
+          });
+        }
+      }
       applyElimination(state, events, victim, frame.killerId, frame.reason);
       return;
     }
@@ -2534,7 +3512,7 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
           continue;
         }
         state.stack.push(frame);
-        if (hasValidBangCard(target)) {
+        if (hasValidBangCard(target) || (hasCharacter(target, 'mick-defender') && mickDefenderOptions(state, target).length > 0)) {
           state.pending = {
             kind: 'indians_response',
             playerId: target.userId,

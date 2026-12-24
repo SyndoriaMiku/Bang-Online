@@ -13,7 +13,7 @@ function player(userId: string, seat: number, overrides: Partial<PublicPlayerVie
 function view(mode: GameView['mode'], players: PublicPlayerView[], you: PublicPlayerView): GameView {
   return {
     mode, phase: 'playing', version: 1,
-    you: { ...you, hand: [], flintWestwoodUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: you.characterIds },
+    you: { ...you, hand: [], flintWestwoodUsedThisTurn: false, blackFlowerUsedThisTurn: false, derSpotUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: you.characterIds },
     players, deckCount: 20, discard: [], currentSeat: you.seat, turnStep: 'play', pending: null, winner: null,
   };
 }

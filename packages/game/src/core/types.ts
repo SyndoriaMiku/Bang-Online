@@ -80,6 +80,8 @@ export interface PlayerState {
   drawnCharacterIds: string[];
   joseDelgadoUsedThisTurn: number;
   flintWestwoodUsedThisTurn: boolean;
+  blackFlowerUsedThisTurn: boolean;
+  derSpotUsedThisTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }
@@ -181,6 +183,61 @@ export interface PatBrennanChoicePending {
   cards: { playerId: string; card: CardInstance }[];
 }
 
+export interface EvelynDrawChoicePending {
+  kind: 'evelyn_draw_choice';
+  playerId: string;
+}
+
+export interface EvelynTargetPending {
+  kind: 'evelyn_target';
+  playerId: string;
+  remaining: number;
+  usedTargets: string[];
+  targets: string[];
+}
+
+export interface LemonadeJimPending {
+  kind: 'lemonade_jim';
+  playerId: string;
+  beerPlayerId: string;
+  queue: string[];
+}
+
+export type MickDefenderEffect =
+  | { type: 'duel' }
+  | { type: 'panic'; targetMode: 'hand' | 'inPlay'; targetCardId?: string }
+  | { type: 'cat_balou'; targetMode: 'hand' | 'inPlay'; targetCardId?: string }
+  | { type: 'rag_time'; targetMode: 'hand' | 'inPlay'; targetCardId?: string }
+  | { type: 'can_can'; targetMode: 'hand' | 'inPlay'; targetCardId?: string }
+  | { type: 'conestoga'; targetMode: 'hand' | 'inPlay'; targetCardId?: string }
+  | { type: 'brawl'; targetMode: 'hand' | 'inPlay'; targetCardId?: string; remaining: string[] };
+
+export interface MickDefenderPending {
+  kind: 'mick_defender';
+  playerId: string;
+  sourcePlayerId: string;
+  sourceCardId: string;
+  cardKey: string;
+  effect: MickDefenderEffect;
+}
+
+export interface YoulGrinnerGiftPending {
+  kind: 'youl_grinner_gift';
+  playerId: string;
+  youlId: string;
+  queue: string[];
+}
+
+export interface LeeVanKliffPending {
+  kind: 'lee_van_kliff';
+  playerId: string;
+  cardId: string;
+  cardKey: string;
+  targetId?: string;
+  targetMode?: 'hand' | 'inPlay';
+  targetCardId?: string;
+}
+
 export type PendingState =
   | BangRespondPending
   | DuelPending
@@ -195,7 +252,20 @@ export type PendingState =
   | DrawCheckChoicePending
   | BrawlChoicePending
   | VeraCusterChoicePending
-  | PatBrennanChoicePending;
+  | PatBrennanChoicePending
+  | EvelynDrawChoicePending
+  | EvelynTargetPending
+  | LemonadeJimPending
+  | MickDefenderPending
+  | YoulGrinnerGiftPending
+  | LeeVanKliffPending;
+
+export type HenryResumeOp =
+  | { type: 'steal_hand'; actorId: string; targetId: string; reason: string; after?: 'jesse_draw' }
+  | { type: 'discard_hand'; actorId: string; targetId: string; reason: string; brawlRemaining?: string[] }
+  | { type: 'take_inplay'; actorId: string; targetId: string; cardId: string; reason: string; after?: 'pat_finish' }
+  | { type: 'discard_inplay'; actorId: string; targetId: string; cardId: string; reason: string; brawlRemaining?: string[] }
+  | { type: 'flint_exchange'; actorId: string; targetId: string; cardId: string };
 
 export type Frame =
   | { kind: 'start_turn'; seat?: number; fromSeat?: number }
@@ -204,6 +274,10 @@ export type Frame =
   | { kind: 'draw_phase'; playerId: string; turnId: number }
   | { kind: 'draw_phase_resolve'; playerId: string; turnId: number; modifier: DrawModifier }
   | { kind: 'molly_duel_draw'; draws: Record<string, number> }
+  | { kind: 'after_lethal_save'; lethal: LethalSavePending }
+  | { kind: 'evelyn_next_shot'; playerId: string; remaining: number; usedTargets: string[] }
+  | { kind: 'henry_resume'; op: HenryResumeOp }
+  | { kind: 'lee_van_kliff_prompt'; playerId: string; cardId: string; cardKey: string; targetId?: string; targetMode?: 'hand' | 'inPlay'; targetCardId?: string }
   | {
       kind: 'damage';
       targetId: string;
@@ -250,7 +324,7 @@ export type GameAction =
   | { type: 'bang_respond'; choice: 'play_missed' | 'use_barrel' | 'pass'; cardId?: string }
   | { type: 'lucky_duke_choice'; cardId: string }
   | { type: 'duel_choice'; choice: 'discard_bang' | 'take_damage'; cardId?: string }
-  | { type: 'indians_choice'; choice: 'discard_bang' | 'take_damage'; cardId?: string }
+  | { type: 'indians_choice'; choice: 'discard_bang' | 'take_damage' | 'play_missed'; cardId?: string }
   | {
       type: 'lethal_respond';
       choice: 'play_beer' | 'sid_heal' | 'pass';
@@ -266,12 +340,18 @@ export type GameAction =
   | { type: 'sid_heal'; cardIds: string[] }
   | {
       type: 'character_ability';
-      ability: 'chuck-wengam' | 'jose-delgado' | 'doc-holiday' | 'flint-westwood';
+      ability: 'chuck-wengam' | 'jose-delgado' | 'doc-holiday' | 'flint-westwood' | 'black-flower' | 'der-spot-burst-ringer';
       cardId?: string;
       cardIds?: string[];
       targetId?: string;
     }
   | { type: 'choose_vera_copy'; characterId: string }
+  | { type: 'evelyn_draw_choice'; choice: 0 | 1 | 2 }
+  | { type: 'evelyn_target'; targetId: string }
+  | { type: 'lemonade_jim_choice'; cardId?: string }
+  | { type: 'mick_defender_choice'; useMissed: boolean; cardId?: string }
+  | { type: 'youl_grinner_gift'; cardId: string }
+  | { type: 'lee_van_kliff_choice'; cardId?: string }
   | {
       type: 'pat_brennan_choice';
       choice: 'deck' | 'inPlay';
@@ -344,6 +424,8 @@ export interface SelfPlayerView extends PublicPlayerView {
   hand: CardInstance[];
   joseDelgadoUsedThisTurn: number;
   flintWestwoodUsedThisTurn: boolean;
+  blackFlowerUsedThisTurn: boolean;
+  derSpotUsedThisTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }

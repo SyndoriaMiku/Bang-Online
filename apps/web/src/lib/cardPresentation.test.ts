@@ -44,9 +44,9 @@ describe('cardPresentation', () => {
       expect(CHARACTER_PORTRAIT_ASSETS[character.id], character.id).toBeTruthy();
       expect(CHARACTER_PORTRAIT_ASSETS[character.id]).toMatch(/portraits\/.+\.webp$/);
     }
-    expect(ALL_CHARACTERS).toHaveLength(34);
-    expect(LATER_CHARACTERS.map((character) => character.id).sort()).toEqual(['flint-westwood', 'greygory-deck', 'tuco-franziskaner']);
-    expect(Object.keys(CHARACTER_PORTRAIT_ASSETS)).toHaveLength(34);
+    expect(ALL_CHARACTERS).toHaveLength(47);
+    expect(LATER_CHARACTERS).toHaveLength(16);
+    expect(Object.keys(CHARACTER_PORTRAIT_ASSETS)).toHaveLength(47);
     expect(Object.keys(ROLE_ASSETS).sort()).toEqual(['deputy', 'outlaw', 'renegade', 'sheriff']);
   });
   it('keeps base mode configs intact', () => {

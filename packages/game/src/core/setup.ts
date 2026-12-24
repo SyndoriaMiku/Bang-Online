@@ -73,6 +73,8 @@ export function createGame(options: GameOptions): GameState {
     drawnCharacterIds: [],
     joseDelgadoUsedThisTurn: 0,
     flintWestwoodUsedThisTurn: false,
+    blackFlowerUsedThisTurn: false,
+    derSpotUsedThisTurn: false,
     draftOptions: characterDeck
       .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),
@@ -138,8 +140,9 @@ export function finishDraft(state: GameState, events: GameEvent[]): void {
   }
 
   for (const player of state.players) {
-    const dealt = state.deck.splice(0, player.maxHp);
-    if (dealt.length < player.maxHp) {
+    const handSize = player.characterIds.includes('big-spencer') ? 5 : player.maxHp;
+    const dealt = state.deck.splice(0, handSize);
+    if (dealt.length < handSize) {
       throw new GameError('INVALID_PLAYER_COUNT');
     }
     player.hand.push(...dealt);

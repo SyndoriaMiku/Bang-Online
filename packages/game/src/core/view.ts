@@ -46,6 +46,8 @@ export function getGameView(state: GameState, userId: string): GameView {
     hand: cloneJson(self.hand),
     joseDelgadoUsedThisTurn: self.joseDelgadoUsedThisTurn,
     flintWestwoodUsedThisTurn: self.flintWestwoodUsedThisTurn,
+    blackFlowerUsedThisTurn: self.blackFlowerUsedThisTurn,
+    derSpotUsedThisTurn: self.derSpotUsedThisTurn,
     draftOptions: state.phase === 'draft' ? [...self.draftOptions] : [],
     draftChosen: self.draftChosen ? [...self.draftChosen] : null,
   };

@@ -40,6 +40,19 @@ import veraCuster from '../../../../assets/web/characters/vera-custer.webp';
 import tucoFranziskaner from '../../../../assets/web/characters/tuco-franziskaner.webp';
 import greygoryDeck from '../../../../assets/web/characters/greygory-deck.webp';
 import flintWestwood from '../../../../assets/web/characters/flint-westwood.webp';
+import blackFlower from '../../../../assets/web/characters/black-flower.webp';
+import coloradoBill from '../../../../assets/web/characters/colorado-bill.webp';
+import derSpotBurstRinger from '../../../../assets/web/characters/der-spot-burst-ringer.webp';
+import evelynShebang from '../../../../assets/web/characters/evelyn-shebang.webp';
+import henryBlock from '../../../../assets/web/characters/henry-block.webp';
+import lemonadeJim from '../../../../assets/web/characters/lemonade-jim.webp';
+import mickDefender from '../../../../assets/web/characters/mick-defender.webp';
+import bigSpencer from '../../../../assets/web/characters/big-spencer.webp';
+import garyLooter from '../../../../assets/web/characters/gary-looter.webp';
+import johnPain from '../../../../assets/web/characters/john-pain.webp';
+import leeVanKliff from '../../../../assets/web/characters/lee-van-kliff.webp';
+import terenKill from '../../../../assets/web/characters/teren-kill.webp';
+import youlGrinner from '../../../../assets/web/characters/youl-grinner.webp';
 
 import apacheKidPortrait from '../../../../assets/web/portraits/apache-kid.webp';
 import bartCassidyPortrait from '../../../../assets/web/portraits/bart-cassidy.webp';
@@ -75,6 +88,19 @@ import willyTheKidPortrait from '../../../../assets/web/portraits/willy-the-kid.
 import tucoFranziskanerPortrait from '../../../../assets/web/portraits/tuco-franziskaner.webp';
 import greygoryDeckPortrait from '../../../../assets/web/portraits/greygory-deck.webp';
 import flintWestwoodPortrait from '../../../../assets/web/portraits/flint-westwood.webp';
+import blackFlowerPortrait from '../../../../assets/web/portraits/black-flower.webp';
+import coloradoBillPortrait from '../../../../assets/web/portraits/colorado-bill.webp';
+import derSpotBurstRingerPortrait from '../../../../assets/web/portraits/der-spot-burst-ringer.webp';
+import evelynShebangPortrait from '../../../../assets/web/portraits/evelyn-shebang.webp';
+import henryBlockPortrait from '../../../../assets/web/portraits/henry-block.webp';
+import lemonadeJimPortrait from '../../../../assets/web/portraits/lemonade-jim.webp';
+import mickDefenderPortrait from '../../../../assets/web/portraits/mick-defender.webp';
+import bigSpencerPortrait from '../../../../assets/web/portraits/big-spencer.webp';
+import garyLooterPortrait from '../../../../assets/web/portraits/gary-looter.webp';
+import johnPainPortrait from '../../../../assets/web/portraits/john-pain.webp';
+import leeVanKliffPortrait from '../../../../assets/web/portraits/lee-van-kliff.webp';
+import terenKillPortrait from '../../../../assets/web/portraits/teren-kill.webp';
+import youlGrinnerPortrait from '../../../../assets/web/portraits/youl-grinner.webp';
 
 import bang10DiamondsFace from '../../../../assets/web/cards/bang-10-diamonds.webp';
 import bang2ClubsFace from '../../../../assets/web/cards/bang-2-clubs.webp';
@@ -271,6 +297,19 @@ export const CHARACTER_ASSETS: Record<string, string> = {
   'tuco-franziskaner': tucoFranziskaner,
   'greygory-deck': greygoryDeck,
   'flint-westwood': flintWestwood,
+  'black-flower': blackFlower,
+  'colorado-bill': coloradoBill,
+  'der-spot-burst-ringer': derSpotBurstRinger,
+  'evelyn-shebang': evelynShebang,
+  'henry-block': henryBlock,
+  'lemonade-jim': lemonadeJim,
+  'mick-defender': mickDefender,
+  'big-spencer': bigSpencer,
+  'gary-looter': garyLooter,
+  'john-pain': johnPain,
+  'lee-van-kliff': leeVanKliff,
+  'teren-kill': terenKill,
+  'youl-grinner': youlGrinner,
 };
 
 export const CHARACTER_PORTRAIT_ASSETS: Record<string, string> = {
@@ -308,6 +347,19 @@ export const CHARACTER_PORTRAIT_ASSETS: Record<string, string> = {
   'tuco-franziskaner': tucoFranziskanerPortrait,
   'greygory-deck': greygoryDeckPortrait,
   'flint-westwood': flintWestwoodPortrait,
+  'black-flower': blackFlowerPortrait,
+  'colorado-bill': coloradoBillPortrait,
+  'der-spot-burst-ringer': derSpotBurstRingerPortrait,
+  'evelyn-shebang': evelynShebangPortrait,
+  'henry-block': henryBlockPortrait,
+  'lemonade-jim': lemonadeJimPortrait,
+  'mick-defender': mickDefenderPortrait,
+  'big-spencer': bigSpencerPortrait,
+  'gary-looter': garyLooterPortrait,
+  'john-pain': johnPainPortrait,
+  'lee-van-kliff': leeVanKliffPortrait,
+  'teren-kill': terenKillPortrait,
+  'youl-grinner': youlGrinnerPortrait,
 };
 
 export const CARD_BACK = cardBackUrl;
