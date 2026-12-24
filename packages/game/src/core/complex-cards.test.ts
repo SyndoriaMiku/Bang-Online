@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, type GameState } from '../index';
+import { applyAction, filterEventsForUser, getGameView, type GameState } from '../index';
 import { card, createPlayState, execute, resetTurn } from './testUtils';
 
 function setup(players = 3): GameState {
@@ -177,6 +177,95 @@ describe('complex action cards', () => {
     expect(cur.players.map((p) => p.hand.map((c) => c.id))).toEqual([['g1'], ['g2'], ['g3']]);
   });
 
+  it('General Store only exposes the revealed list to the current chooser', () => {
+    const state = setup();
+    const [p0, p1, p2] = state.players;
+    p0!.hand = [card('general_store', '9', 'clubs', 'gs-private')];
+    p1!.hand = [];
+    p2!.hand = [];
+    state.deck = [
+      card('beer', '6', 'hearts', 'priv-g1'),
+      card('beer', '7', 'hearts', 'priv-g2'),
+      card('beer', '8', 'hearts', 'priv-g3'),
+    ];
+    state.discard = [];
+
+    const played = applyAction(state, p0!.userId, { type: 'play_card', cardId: 'gs-private' });
+    expect(getGameView(played.state, p0!.userId).pending).toMatchObject({
+      kind: 'general_store_pick',
+      playerId: p0!.userId,
+      cards: [{ id: 'priv-g1' }, { id: 'priv-g2' }, { id: 'priv-g3' }],
+    });
+    for (const viewer of [p1!, p2!]) {
+      const view = getGameView(played.state, viewer.userId);
+      expect(view.pending).toEqual({ kind: 'general_store_pick', playerId: p0!.userId });
+      expect(JSON.stringify(view)).not.toContain('priv-g');
+      expect(JSON.stringify(filterEventsForUser(played.events, viewer.userId))).not.toContain('priv-g');
+    }
+
+    const picked0 = applyAction(played.state, p0!.userId, {
+      type: 'general_store_pick',
+      cardId: 'priv-g1',
+    });
+    expect(getGameView(picked0.state, p0!.userId).pending).toEqual({
+      kind: 'general_store_pick',
+      playerId: p1!.userId,
+    });
+    expect(getGameView(picked0.state, p2!.userId).pending).toEqual({
+      kind: 'general_store_pick',
+      playerId: p1!.userId,
+    });
+    expect(getGameView(picked0.state, p1!.userId).pending).toMatchObject({
+      kind: 'general_store_pick',
+      playerId: p1!.userId,
+      cards: [{ id: 'priv-g2' }, { id: 'priv-g3' }],
+    });
+    expect(JSON.stringify(filterEventsForUser(picked0.events, p0!.userId))).not.toContain('priv-g2');
+    expect(JSON.stringify(filterEventsForUser(picked0.events, p0!.userId))).not.toContain('priv-g3');
+    expect(JSON.stringify(filterEventsForUser(picked0.events, p2!.userId))).not.toContain('priv-g1');
+
+    const picked1 = applyAction(picked0.state, p1!.userId, {
+      type: 'general_store_pick',
+      cardId: 'priv-g2',
+    });
+    expect(getGameView(picked1.state, p0!.userId).pending).toEqual({
+      kind: 'general_store_pick',
+      playerId: p2!.userId,
+    });
+    expect(getGameView(picked1.state, p1!.userId).pending).toEqual({
+      kind: 'general_store_pick',
+      playerId: p2!.userId,
+    });
+    expect(getGameView(picked1.state, p2!.userId).pending).toMatchObject({
+      kind: 'general_store_pick',
+      playerId: p2!.userId,
+      cards: [{ id: 'priv-g3' }],
+    });
+    for (const viewer of [p0!, p2!]) {
+      expect(JSON.stringify(getGameView(picked1.state, viewer.userId))).not.toContain('priv-g2');
+    }
+    expect(JSON.stringify(filterEventsForUser(picked1.events, p1!.userId))).toContain('priv-g2');
+    expect(JSON.stringify(filterEventsForUser(picked1.events, p0!.userId))).not.toContain('priv-g2');
+    expect(JSON.stringify(filterEventsForUser(picked1.events, p2!.userId))).not.toContain('priv-g2');
+
+    const done = applyAction(picked1.state, p2!.userId, {
+      type: 'general_store_pick',
+      cardId: 'priv-g3',
+    });
+    expect(done.state.pending).toBeNull();
+    for (const viewer of [p0!, p1!, p2!]) {
+      expect(getGameView(done.state, viewer.userId).pending).toBeNull();
+    }
+    expect(JSON.stringify(filterEventsForUser(done.events, p0!.userId))).not.toContain('priv-g3');
+    expect(JSON.stringify(filterEventsForUser(done.events, p1!.userId))).not.toContain('priv-g3');
+    expect(JSON.stringify(filterEventsForUser(done.events, p2!.userId))).toContain('priv-g3');
+    expect(done.state.players.map((player) => player.hand.map((c) => c.id))).toEqual([
+      ['priv-g1'],
+      ['priv-g2'],
+      ['priv-g3'],
+    ]);
+  });
+
   it('Panic! steals within distance 1 (hand random or in-play chosen) and respects Mustang/Scope', () => {
     const state = setup(4);
     const [p0, p1, p2] = state.players;
@@ -299,7 +388,8 @@ describe('complex action cards', () => {
     expect(escaped.currentSeat).toBe(1);
     expect(escaped.turnStep).toBe('play');
     expect(escaped.players[1]!.hand.map((c) => c.id)).toEqual(['jd1', 'jd2']);
-    expect(escaped.discard.some((c) => c.id === 'jail1')).toBe(true);
+    expect(escaped.players[1]!.inPlay).toHaveLength(0);
+    expect([...escaped.deck, ...escaped.discard].map((c) => c.id)).toContain('jail1');
 
     // Skip
     const state2 = setup();
@@ -318,7 +408,8 @@ describe('complex action cards', () => {
     expect(skipped.turnStep).toBe('play');
     expect(skipped.players[1]!.hand).toHaveLength(0);
     expect(skipped.players[2]!.hand.map((c) => c.id)).toEqual(['q2d1', 'q2d2']);
-    expect(skipped.discard.some((c) => c.id === 'jail2')).toBe(true);
+    expect(skipped.players[1]!.inPlay).toHaveLength(0);
+    expect([...skipped.deck, ...skipped.discard].map((c) => c.id)).toContain('jail2');
     void q2;
   });
 

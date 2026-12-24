@@ -1,5 +1,5 @@
 import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
-import { BASE_CHARACTERS } from './characters';
+import { characterPoolForPacks } from './characters';
 import { createDeckForPacks } from './cards';
 import { addEvent } from './events';
 import { shuffleInPlace } from './rng';
@@ -33,7 +33,8 @@ export function createGame(options: GameOptions): GameState {
   if (playerIds.size !== count) throw new GameError('INVALID_PLAYER_COUNT');
 
   const draftOptions = draftOptionsForPacks(selectedPacks);
-  const pool = (options.characterPool ?? BASE_CHARACTERS).map((c) => ({ ...c }));
+  const defaultPool = characterPoolForPacks(selectedPacks);
+  const pool = (options.characterPool ?? defaultPool).map((c) => ({ ...c }));
   if (pool.length < count * draftOptions) {
     throw new GameError('INSUFFICIENT_CHARACTERS');
   }
@@ -68,6 +69,10 @@ export function createGame(options: GameOptions): GameState {
     inPlay: [],
     alive: true,
     bangUsedThisTurn: 0,
+    copiedCharacterId: null,
+    drawnCharacterIds: [],
+    joseDelgadoUsedThisTurn: 0,
+    flintWestwoodUsedThisTurn: false,
     draftOptions: characterDeck
       .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),

@@ -1,5 +1,5 @@
 import {
-  BASE_CHARACTERS_BY_ID,
+  ALL_CHARACTERS_BY_ID,
   MODE_CONFIGS,
   applyAction,
   createBaseDeck,
@@ -35,7 +35,7 @@ export interface CreatePlayOptions {
 }
 
 function baseDef(id: string): CharacterDefinition {
-  return BASE_CHARACTERS_BY_ID[id] ?? { id, name: id, hp: 4 };
+  return ALL_CHARACTERS_BY_ID[id] ?? { id, name: id, hp: 4 };
 }
 
 export function createPlayState(options: CreatePlayOptions = {}): GameState {
@@ -119,7 +119,11 @@ export function resetTurn(state: GameState, seat = 0): void {
   state.stack = [];
   state.skipTurn = false;
   state.winner = null;
-  for (const p of state.players) p.bangUsedThisTurn = 0;
+  for (const p of state.players) {
+    p.bangUsedThisTurn = 0;
+    p.joseDelgadoUsedThisTurn = 0;
+    p.flintWestwoodUsedThisTurn = false;
+  }
 }
 
 export function execute(state: GameState, userId: string, action: GameAction): GameState {

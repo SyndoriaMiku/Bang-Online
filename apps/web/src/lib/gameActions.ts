@@ -121,8 +121,8 @@ export function buildPendingAction(
     case 'pedro_source': {
       if (!('canDiscard' in pending)) return null;
       if (selection.source === 'deck') return { type: 'pedro_source', source: 'deck' };
-      if (selection.source === 'discard' && pending.canDiscard) {
-        return { type: 'pedro_source', source: 'discard' };
+      if (selection.source === 'discard' && pending.canDiscard && selection.cardId) {
+        return { type: 'pedro_source', source: 'discard', cardId: selection.cardId };
       }
       return null;
     }

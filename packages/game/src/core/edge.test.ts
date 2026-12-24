@@ -3,14 +3,17 @@ import { advance, applyAction, type GameEvent } from '../index';
 import { card, createPlayState, resetTurn } from './testUtils';
 
 describe('edge rules', () => {
-  it('Pedro Ramirez can take the first card from discard then draw one from deck', () => {
+  it('Pedro Ramirez takes any chosen card from discard or draws 2 from the deck, and auto-draws 2 if discard is empty', () => {
     const state = createPlayState({ mode: 'ffa', playerCount: 2 });
     resetTurn(state);
     const p0 = state.players[0]!;
     p0.characterIds = ['pedro-ramirez'];
     p0.hand = [];
     state.players[1]!.hand = [];
-    state.discard = [card('beer', '6', 'hearts', 'pedro-discard')];
+    state.discard = [
+      card('beer', '6', 'hearts', 'pedro-discard'),
+      card('beer', '7', 'hearts', 'pedro-discard-2'),
+    ];
     state.deck = [
       card('missed', '2', 'spades', 'pedro-deck1'),
       card('missed', '3', 'spades', 'pedro-deck2'),
@@ -24,15 +27,16 @@ describe('edge rules', () => {
       playerId: p0.userId,
       canDiscard: true,
     });
-    const res = applyAction(state, p0.userId, { type: 'pedro_source', source: 'discard' });
-    expect(res.state.players[0]!.hand.map((c) => c.id)).toEqual([
-      'pedro-discard',
-      'pedro-deck1',
-    ]);
-    expect(res.state.discard).toHaveLength(0);
+    const res = applyAction(state, p0.userId, {
+      type: 'pedro_source',
+      source: 'discard',
+      cardId: 'pedro-discard',
+    });
+    expect(res.state.players[0]!.hand.map((c) => c.id)).toEqual(['pedro-discard']);
+    expect(res.state.discard.map((c) => c.id)).toEqual(['pedro-discard-2']);
     expect(res.state.turnStep).toBe('play');
 
-    // choosing deck draws 2 from deck
+    // choosing deck draws 2 from deck and leaves discard untouched
     const state2 = createPlayState({ mode: 'ffa', playerCount: 2 });
     resetTurn(state2);
     state2.players[0]!.characterIds = ['pedro-ramirez'];
@@ -50,7 +54,26 @@ describe('edge rules', () => {
       source: 'deck',
     });
     expect(deckPick.state.players[0]!.hand.map((c) => c.id)).toEqual(['pd1', 'pd2']);
-    expect(deckPick.state.discard.map((c) => c.id)).toContain('pedro-keep-discard');
+    expect([...deckPick.state.deck, ...deckPick.state.discard].map((c) => c.id)).toContain(
+      'pedro-keep-discard',
+    );
+
+    // empty discard auto-draws 2 with no pending choice
+    const state3 = createPlayState({ mode: 'ffa', playerCount: 2 });
+    resetTurn(state3);
+    state3.players[0]!.characterIds = ['pedro-ramirez'];
+    state3.players[0]!.hand = [];
+    state3.players[1]!.hand = [];
+    state3.discard = [];
+    state3.deck = [
+      card('missed', '7', 'spades', 'pd-empty-1'),
+      card('missed', '8', 'spades', 'pd-empty-2'),
+    ];
+    state3.stack.push({ kind: 'start_turn', seat: 0 });
+    advance(state3, []);
+    expect(state3.pending).toBeNull();
+    expect(state3.players[0]!.hand.map((c) => c.id)).toEqual(['pd-empty-1', 'pd-empty-2']);
+    expect(state3.turnStep).toBe('play');
   });
 
   it('Lucky Duke resolves Dynamite and Jail draw! checks by choosing between two flipped cards', () => {

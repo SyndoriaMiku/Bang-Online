@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASE_CHARACTERS, CARD_DEFINITIONS } from '@bang/game';
+import { ALL_CHARACTERS, BASE_CHARACTERS, CARD_DEFINITIONS } from '@bang/game';
 import {
   CARD_LABELS,
   cardDescription,
@@ -31,8 +31,8 @@ describe('localized Basic card and character presentation', () => {
     expect(cardLabel('dodge-city', 'en')).toBe('dodge-city');
   });
 
-  it('provides an English name and description for every Basic character', () => {
-    for (const character of BASE_CHARACTERS) {
+  it('provides an English name and description for every Basic and Dodge City character', () => {
+    for (const character of ALL_CHARACTERS) {
       expect(getCharacterName(character.id, 'en'), character.id).toBe(character.name);
       expect(getCharacterDescription(character.id, 'en'), character.id).not.toBe('');
       expect(getCharacterDescription(character.id, 'vi'), character.id).not.toBe('');

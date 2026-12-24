@@ -19,6 +19,58 @@ export const BASE_CHARACTERS: CharacterDefinition[] = [
   { id: 'willy-the-kid', name: 'Willy the Kid', hp: 4 },
 ];
 
+export const DODGE_CITY_CHARACTERS: CharacterDefinition[] = [
+  { id: 'apache-kid', name: 'Apache Kid', hp: 3 },
+  { id: 'belle-star', name: 'Belle Star', hp: 4 },
+  { id: 'bill-noface', name: 'Bill Noface', hp: 4 },
+  { id: 'chuck-wengam', name: 'Chuck Wengam', hp: 4 },
+  { id: 'doc-holiday', name: 'Doc Holiday', hp: 4 },
+  { id: 'elena-fuente', name: 'Elena Fuente', hp: 3 },
+  { id: 'greg-digger', name: 'Greg Digger', hp: 4 },
+  { id: 'herb-hunter', name: 'Herb Hunter', hp: 4 },
+  { id: 'jose-delgado', name: 'Jose Delgado', hp: 4 },
+  { id: 'molly-stark', name: 'Molly Stark', hp: 4 },
+  { id: 'pat-brennan', name: 'Pat Brennan', hp: 4 },
+  { id: 'pixie-pete', name: 'Pixie Pete', hp: 3 },
+  { id: 'sean-mallory', name: 'Sean Mallory', hp: 3 },
+  { id: 'tequila-joe', name: 'Tequila Joe', hp: 4 },
+  { id: 'vera-custer', name: 'Vera Custer', hp: 3 },
+];
+
+// Later expansions: only the characters with implemented balance rules for now.
+export const TVOS_CHARACTERS: CharacterDefinition[] = [
+  { id: 'tuco-franziskaner', name: 'Tuco Franziskaner', hp: 4 },
+];
+
+export const WWS_CHARACTERS: CharacterDefinition[] = [
+  { id: 'greygory-deck', name: 'Greygory Deck', hp: 3 },
+  { id: 'flint-westwood', name: 'Flint Westwood', hp: 4 },
+];
+
+export const LATER_CHARACTERS: CharacterDefinition[] = [
+  ...TVOS_CHARACTERS,
+  ...WWS_CHARACTERS,
+];
+
+export const ALL_CHARACTERS: CharacterDefinition[] = [
+  ...BASE_CHARACTERS,
+  ...DODGE_CITY_CHARACTERS,
+  ...LATER_CHARACTERS,
+];
+
+export function characterPoolForPacks(selectedPacks: readonly string[]): CharacterDefinition[] {
+  return [
+    ...BASE_CHARACTERS,
+    ...(selectedPacks.includes('dodge-city') ? DODGE_CITY_CHARACTERS : []),
+    ...(selectedPacks.includes('tvos') ? TVOS_CHARACTERS : []),
+    ...(selectedPacks.includes('wws') ? WWS_CHARACTERS : []),
+  ];
+}
+
 export const BASE_CHARACTERS_BY_ID: Record<string, CharacterDefinition> = Object.fromEntries(
   BASE_CHARACTERS.map((character) => [character.id, character]),
+);
+
+export const ALL_CHARACTERS_BY_ID: Record<string, CharacterDefinition> = Object.fromEntries(
+  ALL_CHARACTERS.map((character) => [character.id, character]),
 );

@@ -45,7 +45,14 @@ export interface GameOptions {
 
 export type RoleId = 'sheriff' | 'deputy' | 'outlaw' | 'renegade';
 
-export type DrawModifier = 'black-jack' | 'jesse-jones' | 'kit-carlson' | 'pedro-ramirez';
+export type DrawModifier =
+  | 'black-jack'
+  | 'jesse-jones'
+  | 'kit-carlson'
+  | 'pedro-ramirez'
+  | 'bill-noface'
+  | 'pixie-pete'
+  | 'pat-brennan';
 
 export type GamePhase = 'draft' | 'playing' | 'finished';
 export type TurnStep = 'start' | 'draw' | 'play' | 'discard' | 'finished';
@@ -67,6 +74,12 @@ export interface PlayerState {
   inPlay: CardInstance[];
   alive: boolean;
   bangUsedThisTurn: number;
+  /** Ability copied by Vera Custer until her next turn. */
+  copiedCharacterId: string | null;
+  /** Characters drawn by Greygory Deck for the current turn. */
+  drawnCharacterIds: string[];
+  joseDelgadoUsedThisTurn: number;
+  flintWestwoodUsedThisTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }
@@ -87,6 +100,7 @@ export interface DuelPending {
   playerId: string;
   otherPlayerId: string;
   sourceCardId: string;
+  deferredMollyDraws?: Record<string, number>;
 }
 
 export interface IndiansResponsePending {
@@ -155,6 +169,18 @@ export interface DrawCheckChoicePending {
   outcomes: boolean[];
 }
 
+export interface VeraCusterChoicePending {
+  kind: 'vera_custer_copy';
+  playerId: string;
+  options: string[];
+}
+
+export interface PatBrennanChoicePending {
+  kind: 'pat_brennan_choice';
+  playerId: string;
+  cards: { playerId: string; card: CardInstance }[];
+}
+
 export type PendingState =
   | BangRespondPending
   | DuelPending
@@ -167,7 +193,9 @@ export type PendingState =
   | PedroSourcePending
   | GeneralStorePickPending
   | DrawCheckChoicePending
-  | BrawlChoicePending;
+  | BrawlChoicePending
+  | VeraCusterChoicePending
+  | PatBrennanChoicePending;
 
 export type Frame =
   | { kind: 'start_turn'; seat?: number; fromSeat?: number }
@@ -175,6 +203,7 @@ export type Frame =
   | { kind: 'jail_check'; playerId: string; turnId: number }
   | { kind: 'draw_phase'; playerId: string; turnId: number }
   | { kind: 'draw_phase_resolve'; playerId: string; turnId: number; modifier: DrawModifier }
+  | { kind: 'molly_duel_draw'; draws: Record<string, number> }
   | {
       kind: 'damage';
       targetId: string;
@@ -233,8 +262,22 @@ export type GameAction =
   | { type: 'choose_draw_modifier'; modifier: DrawModifier }
   | { type: 'kit_choose'; cardIds: string[] }
   | { type: 'jesse_source'; source: string }
-  | { type: 'pedro_source'; source: 'deck' | 'discard' }
+  | { type: 'pedro_source'; source: 'deck' | 'discard'; cardId?: string }
   | { type: 'sid_heal'; cardIds: string[] }
+  | {
+      type: 'character_ability';
+      ability: 'chuck-wengam' | 'jose-delgado' | 'doc-holiday' | 'flint-westwood';
+      cardId?: string;
+      cardIds?: string[];
+      targetId?: string;
+    }
+  | { type: 'choose_vera_copy'; characterId: string }
+  | {
+      type: 'pat_brennan_choice';
+      choice: 'deck' | 'inPlay';
+      playerId?: string;
+      cardId?: string;
+    }
   | {
       type: 'brawl_choice';
       targetMode: 'hand' | 'inPlay';
@@ -292,11 +335,15 @@ export interface PublicPlayerView {
   handCount: number;
   inPlay: CardInstance[];
   bangUsedThisTurn: number;
+  copiedCharacterId: string | null;
+  drawnCharacterIds: string[];
   hasDrafted: boolean;
 }
 
 export interface SelfPlayerView extends PublicPlayerView {
   hand: CardInstance[];
+  joseDelgadoUsedThisTurn: number;
+  flintWestwoodUsedThisTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }

@@ -300,9 +300,8 @@ describe('base character abilities', () => {
     });
     expect(chosen.state.pending).toBeNull();
     expect(chosen.state.players[1]!.hp).toBe(5);
-    expect(chosen.state.discard.map((c) => c.id)).toEqual(
-      expect.arrayContaining(['ld-fail', 'ld-win']),
-    );
+    const remainingCards = [...chosen.state.deck, ...chosen.state.discard].map((c) => c.id);
+    expect(remainingCards).toEqual(expect.arrayContaining(['ld-fail', 'ld-win']));
   });
 
   it('Paul Regret adds 1 distance and Rose Doolan reduces distance by 1', () => {
@@ -519,6 +518,127 @@ describe('base character abilities', () => {
       targetMode: 'hand',
     }).state;
     expect(discard.players[0]!.hand.map((c) => c.id)).toEqual(['suzy-redraw']);
+  });
+
+  it('Suzy Lafayette draws when she discards her last hand card at end of turn', () => {
+    const state = createPlayState({
+      mode: 'ffa',
+      playerCount: 3,
+      chars: [['suzy-lafayette'], ['plain-1'], ['plain-2']],
+    });
+    resetTurn(state);
+    const p0 = state.players[0]!;
+    p0.hp = 1;
+    p0.maxHp = 5;
+    p0.hand = [card('beer', '6', 'hearts', 'suzy-last-limit')];
+    state.deck = [card('missed', '2', 'spades', 'suzy-limit-draw'), card('missed', '3', 'spades', 'x')];
+    state.pending = { kind: 'discard_excess', playerId: p0.userId, count: 1 };
+    const after = applyAction(state, p0.userId, {
+      type: 'discard_cards',
+      cardIds: ['suzy-last-limit'],
+    }).state;
+    expect(after.players[0]!.hand.map((c) => c.id)).toEqual(['suzy-limit-draw']);
+    expect(after.pending).toBeNull();
+    expect(after.currentSeat).toBe(1);
+  });
+
+  it('Suzy Lafayette waits for Duel to finish before drawing after playing her last card', () => {
+    const state = createPlayState({
+      mode: 'ffa',
+      playerCount: 3,
+      chars: [['suzy-lafayette'], ['plain-1'], ['plain-2']],
+    });
+    resetTurn(state);
+    const [p0, p1] = state.players;
+    p0!.hand = [card('duel', 'Q', 'diamonds', 'suzy-duel')];
+    p1!.hand = [];
+    p1!.hp = 4;
+    p1!.maxHp = 5;
+    state.deck = [card('missed', '2', 'spades', 'suzy-duel-draw'), card('missed', '3', 'spades', 'x')];
+    const started = applyAction(state, p0!.userId, {
+      type: 'play_card',
+      cardId: 'suzy-duel',
+      targetId: p1!.userId,
+    });
+    expect(started.state.pending).toMatchObject({ kind: 'duel', playerId: p1!.userId });
+    expect(started.state.players[0]!.hand).toHaveLength(0);
+    const ended = applyAction(started.state, p1!.userId, {
+      type: 'duel_choice',
+      choice: 'take_damage',
+    });
+    expect(ended.state.pending).toBeNull();
+    expect(ended.state.players[1]!.hp).toBe(3);
+    expect(ended.state.players[0]!.hand.map((c) => c.id)).toEqual(['suzy-duel-draw']);
+  });
+
+  it('Suzy Lafayette does not draw mid-Duel when discarding her last Bang!', () => {
+    const state = createPlayState({
+      mode: 'ffa',
+      playerCount: 3,
+      chars: [['plain-0'], ['suzy-lafayette'], ['plain-2']],
+    });
+    resetTurn(state);
+    const [p0, p1] = state.players;
+    p0!.hand = [card('duel', 'Q', 'diamonds', 'other-duel')];
+    p1!.hand = [card('bang', '2', 'clubs', 'suzy-duel-bang')];
+    p1!.hp = 4;
+    p1!.maxHp = 5;
+    state.deck = [card('missed', '2', 'spades', 'suzy-duel-answer'), card('missed', '3', 'spades', 'x')];
+    const started = applyAction(state, p0!.userId, {
+      type: 'play_card',
+      cardId: 'other-duel',
+      targetId: p1!.userId,
+    });
+    const answered = applyAction(started.state, p1!.userId, {
+      type: 'duel_choice',
+      choice: 'discard_bang',
+      cardId: 'suzy-duel-bang',
+    });
+    expect(answered.state.pending).toMatchObject({ kind: 'duel', playerId: p0!.userId });
+    expect(answered.state.players[1]!.hand).toHaveLength(0);
+    const ended = applyAction(answered.state, p0!.userId, {
+      type: 'duel_choice',
+      choice: 'take_damage',
+    });
+    expect(ended.state.pending).toBeNull();
+    expect(ended.state.players[1]!.hand.map((c) => c.id)).toEqual(['suzy-duel-answer']);
+  });
+
+  it('Suzy Lafayette does not draw when Duel damage is lethal', () => {
+    const state = createPlayState({
+      mode: 'ffa',
+      playerCount: 3,
+      chars: [['plain-0'], ['suzy-lafayette'], ['plain-2']],
+    });
+    resetTurn(state);
+    const [p0, p1] = state.players;
+    p0!.hand = [card('duel', 'Q', 'diamonds', 'lethal-duel'), card('bang', '3', 'clubs', 'lethal-bang')];
+    p1!.hand = [card('bang', '2', 'clubs', 'lethal-suzy-bang')];
+    p1!.hp = 1;
+    p1!.maxHp = 5;
+    state.deck = [card('missed', '2', 'spades', 'lethal-draw'), card('missed', '3', 'spades', 'x')];
+    const started = applyAction(state, p0!.userId, {
+      type: 'play_card',
+      cardId: 'lethal-duel',
+      targetId: p1!.userId,
+    });
+    const answered = applyAction(started.state, p1!.userId, {
+      type: 'duel_choice',
+      choice: 'discard_bang',
+      cardId: 'lethal-suzy-bang',
+    });
+    expect(answered.state.players[1]!.hand).toHaveLength(0);
+    const next = applyAction(answered.state, p0!.userId, {
+      type: 'duel_choice',
+      choice: 'discard_bang',
+      cardId: 'lethal-bang',
+    });
+    const eliminated = applyAction(next.state, p1!.userId, {
+      type: 'duel_choice',
+      choice: 'take_damage',
+    });
+    expect(eliminated.state.players[1]!.alive).toBe(false);
+    expect(eliminated.state.players[1]!.hand).toHaveLength(0);
   });
 
   it('Vulture Sam takes eliminated player cards before they are discarded', () => {

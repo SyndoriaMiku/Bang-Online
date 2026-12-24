@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BASE_CHARACTERS, MODE_CONFIGS, type GameAction, type GameUpdatePayload, type RoomView } from '@bang/game';
-import { CHARACTER_ASSETS } from '../lib/assets';
-import { basicStartRange, getCharacterDescription, getCharacterName, getModeLabel } from '../lib/cardPresentation';
+import { ALL_CHARACTERS, MODE_CONFIGS, type GameAction, type GameUpdatePayload, type RoomView } from '@bang/game';
+import { basicStartRange, getModeLabel } from '../lib/cardPresentation';
 import { localizedErrorMessage } from '../lib/errors';
 import { useAuth } from '../lib/auth';
 import { useLanguage } from '../lib/i18n';
 import { useSocket } from '../lib/socket';
 import { GameResult, GameTable } from '../components/game/GameTable';
+import { CharacterCard } from '../components/game/CharacterCard';
 
 export function RoomPage() {
   const { user } = useAuth();
@@ -112,7 +112,7 @@ function WaitingRoom({ room, userId, connected, busy, error, onReady, onKick, on
 }) {
   const { language, t } = useLanguage();
   const config = MODE_CONFIGS[room.mode];
-  const limits = basicStartRange(room.mode);
+  const limits = basicStartRange(room.mode, room.selectedPacks);
   const self = room.players.find((p) => p.userId === userId);
   const host = room.hostId === userId;
   const allReady = room.players.every((p) => p.ready);
@@ -145,7 +145,7 @@ function DraftView({ room, payload, busy, error, onChoose }: {
   const [picked, setPicked] = useState<string[]>([]);
   const [locked, setLocked] = useState(false);
   const drafted = view.players.filter((player) => player.hasDrafted).length;
-  const selectedDefinitions = picked.map((id) => BASE_CHARACTERS.find((character) => character.id === id)).filter((item) => item !== undefined);
+  const selectedDefinitions = picked.map((id) => ALL_CHARACTERS.find((character) => character.id === id)).filter((item) => item !== undefined);
   const draftHp = selectedDefinitions.length === 0 ? null : view.mode === 'bang-classic'
     ? selectedDefinitions[0]!.hp + (view.you.role === 'sheriff' ? 1 : 0)
     : view.mode === 'ffa'
@@ -169,7 +169,7 @@ function DraftView({ room, payload, busy, error, onChoose }: {
   return <motion.div className="draft-screen stack" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
     <header className="draft-heading"><div><span className="eyebrow">{getModeLabel(view.mode, language)} · {t('draft.secret')}</span><h1>{t('draft.title')}</h1><p>{t('draft.description', { count: pickCount })}</p></div><div className="draft-progress"><b>{drafted}</b><span>/{view.players.length}<small>{t('draft.chosen')}</small></span></div></header>
     {error && <p className="error" role="alert">{error}</p>}
-    <div className="draft-cards">{view.you.draftOptions.map((id, index) => { const selected = picked.includes(id); const image = CHARACTER_ASSETS[id]; const name = getCharacterName(id, language); const description = getCharacterDescription(id, language); return <motion.button type="button" className={`draft-card ${selected ? 'is-selected' : ''}`} key={id} aria-pressed={selected} disabled={busy || isLocked} whileHover={busy || locked ? undefined : { y: -7 }} onClick={() => toggle(id)}><span className="draft-seal">{t('draft.choice', { number: String(index + 1).padStart(2, '0') })}</span>{image ? <img src={image} alt={`${name} — ${description}`} /> : <span className="portrait-fallback">♠</span>}<strong>{name}</strong>{description && <span className="draft-card-hp">{description}</span>}{selected && <span className="draft-selected-mark" aria-label={t('draft.selected')}>✓</span>}</motion.button>; })}</div>
+    <div className="draft-cards">{view.you.draftOptions.map((id, index) => { const selected = picked.includes(id); return <motion.button type="button" className={`draft-card ${selected ? 'is-selected' : ''}`} key={id} aria-pressed={selected} disabled={busy || isLocked} whileHover={busy || locked ? undefined : { y: -7 }} onClick={() => toggle(id)}><span className="draft-seal">{t('draft.choice', { number: String(index + 1).padStart(2, '0') })}</span><CharacterCard characterId={id} />{selected && <span className="draft-selected-mark" aria-label={t('draft.selected')}>✓</span>}</motion.button>; })}</div>
     <footer className="draft-footer"><div><span className="hint">{isLocked ? t('draft.locked') : t('draft.selectedCount', { selected: picked.length, total: pickCount })}</span>{draftHp !== null && <span className="draft-hp-preview">{t('draft.hp')} <strong>{draftHp}</strong></span>}</div><button className="btn btn-primary" disabled={busy || isLocked || picked.length !== pickCount} onClick={() => void confirm()}>{busy ? t('draft.sending') : isLocked ? t('draft.lockedButton') : t('draft.confirm')}</button></footer>
   </motion.div>;
 }
