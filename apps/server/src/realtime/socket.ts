@@ -148,9 +148,10 @@ export function attachRealtime(
     socket.on('room:leave', (_payload: unknown, ack?: unknown) => {
       void handleAck(ack, () => {
         const before = rooms.getRoomForUser(user.id);
-        const after = rooms.leaveRoom(user.id);
+        const { room: after, game, events } = rooms.leaveRoom(user.id);
         refreshRooms(before, after);
         broadcastLobby();
+        if (after && game) broadcastGame(after, game, events);
         return {};
       });
     });

@@ -3605,6 +3605,41 @@ function handleMainAction(
   throw new GameError('INVALID_ACTION');
 }
 
+export function forfeitPlayer(input: GameState, userId: string): ActionResult {
+  if (input.phase !== 'playing') throw new GameError('INVALID_ACTION');
+  const state = cloneJson(input);
+  const events: GameEvent[] = [];
+  const player = playerById(state, userId);
+  if (!player || !player.alive) return { state, events };
+
+  const pending = state.pending;
+  const heldCards: CardInstance[] = [];
+  if (pending?.kind === 'kit_choose' || pending?.kind === 'general_store_pick') {
+    heldCards.push(...pending.cards);
+  }
+  const fromSeat = state.currentSeat;
+  state.pending = null;
+  state.stack = [];
+
+  applyElimination(state, events, player, null, 'forfeit');
+  for (const card of heldCards) {
+    state.discard.push(card);
+    addEvent(events, 'card_discarded', { playerId: userId, card, reason: 'forfeit' });
+  }
+  // Clearing an interrupted lethal-save choice must not leave a 0-hp player alive.
+  for (const candidate of [...alivePlayers(state)]) {
+    if (state.phase === 'finished') break;
+    if (candidate.hp <= 0) applyElimination(state, events, candidate, null, 'forfeit');
+  }
+  if (state.phase !== 'finished') {
+    state.stack = [{ kind: 'start_turn', fromSeat }];
+    state.skipTurn = false;
+    advance(state, events);
+  }
+  state.version = input.version + 1;
+  return { state, events };
+}
+
 export function applyAction(
   input: GameState,
   userId: string,

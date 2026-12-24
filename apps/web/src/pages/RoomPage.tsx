@@ -72,6 +72,15 @@ export function RoomPage() {
   }
 
   async function leave() {
+    if (
+      room &&
+      room.status === 'playing' &&
+      game?.view.phase !== 'finished' &&
+      typeof window !== 'undefined' &&
+      !window.confirm(t('room.leaveConfirm'))
+    ) {
+      return;
+    }
     const ok = await runRoom(() => leaveRoom());
     if (ok) navigate('/lobby');
   }

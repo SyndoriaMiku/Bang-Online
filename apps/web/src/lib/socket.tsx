@@ -95,7 +95,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
         roomIdRef.current = nextId;
         setGame(null);
       }
-      if (!nextRoom) {
+      if (!nextRoom || nextRoom.status === 'waiting') {
         setGame(null);
       }
     });
