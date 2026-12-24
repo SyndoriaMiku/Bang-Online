@@ -1364,7 +1364,7 @@ function handleGeneralStorePick(
   if (index < 0) throw new GameError('INVALID_CARD_ID');
   const [card] = pending.cards.splice(index, 1);
   giveCardToHand(state, events, actor, card!, 'general_store');
-  addEvent(events, 'card_gained', {
+  addPrivateEvent(events, actor.userId, 'card_gained', {
     playerId: actor.userId,
     card,
     reason: 'general_store',
@@ -1851,7 +1851,7 @@ function handlePlayCard(
     addEvent(events, 'card_played', { playerId: actor.userId, card });
     const n = alivePlayers(state).length;
     const revealed = drawTopRaw(state, events, n);
-    addEvent(events, 'cards_revealed', { reason: 'general_store', cards: revealed });
+    addPrivateEvent(events, actor.userId, 'cards_revealed', { reason: 'general_store', cards: revealed });
     checkSuzyLafayette(state, events, actor);
     if (revealed.length === 0) return;
     const queue = clockwiseAliveIds(state, actor.seat, false);
