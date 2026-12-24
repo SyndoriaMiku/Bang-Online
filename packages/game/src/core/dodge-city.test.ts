@@ -216,10 +216,27 @@ describe('Dodge City cards', () => {
     const [s0, s1] = sstate.players;
     s1!.inPlay = [card('barrel', 'Q', 'spades', 'barrel')];
     s1!.hand = [card('missed', '2', 'spades', 'miss1')];
+    s1!.hp = 4; s1!.maxHp = 4;
     s0!.hand = [card('springfield', 'K', 'spades', 'spring'), card('beer', '6', 'hearts', 'scost')];
-    const forced = applyAction(sstate, s0!.userId, { type: 'play_card', cardId: 'spring', discardCardId: 'scost', targetId: s1!.userId, targetMode: 'inPlay', targetCardId: 'barrel' });
-    expect(forced.state.players[1]!.inPlay).toHaveLength(0);
-    expect(forced.state.players[1]!.hand).toHaveLength(1);
+    const spring = applyAction(sstate, s0!.userId, { type: 'play_card', cardId: 'spring', discardCardId: 'scost', targetId: s1!.userId });
+    expect(spring.state.pending).toMatchObject({ kind: 'bang_respond', playerId: s1!.userId, requiresMisses: 1 });
+    expect(spring.state.players[1]!.inPlay).toHaveLength(1);
+    const springHit = applyAction(spring.state, s1!.userId, { type: 'bang_respond', choice: 'pass' });
+    expect(springHit.state.players[1]!.hp).toBe(3);
+  });
+
+  it('Slab the Killer only requires 2 Missed for his named Bang! card, not other BANG!-symbol cards', () => {
+    const state = createPlayState({ mode: 'ffa', playerCount: 2, chars: [['slab-the-killer'], ['plain-1']] });
+    resetTurn(state);
+    const [p0, p1] = state.players;
+    p1!.hp = 4; p1!.maxHp = 4;
+    p0!.hand = [card('punch', '10', 'spades', 'slab-punch'), card('bang', '2', 'clubs', 'slab-bang')];
+    const punched = applyAction(state, p0!.userId, { type: 'play_card', cardId: 'slab-punch', targetId: p1!.userId });
+    expect(punched.state.pending).toMatchObject({ kind: 'bang_respond', requiresMisses: 1 });
+    const afterPunch = applyAction(punched.state, p1!.userId, { type: 'bang_respond', choice: 'pass' });
+    expect(afterPunch.state.players[1]!.hp).toBe(3);
+    const shot = applyAction(afterPunch.state, p0!.userId, { type: 'play_card', cardId: 'slab-bang', targetId: p1!.userId });
+    expect(shot.state.pending).toMatchObject({ kind: 'bang_respond', requiresMisses: 2 });
   });
 
   it('Brawl makes the user choose hand or inPlay card discards target by target', () => {
@@ -250,6 +267,7 @@ describe('Dodge City cards', () => {
     p0!.inPlay = [
       { ...card('pony_express', 'Q', 'diamonds', 'pony'), placedTurnId: 6 },
       { ...card('can_can', 'J', 'clubs', 'can'), placedTurnId: 6 },
+      { ...card('can_can', 'J', 'clubs', 'can2'), placedTurnId: 6 },
       { ...card('conestoga', '9', 'diamonds', 'con'), placedTurnId: 6 },
     ];
     p0!.hand = [];
@@ -257,6 +275,10 @@ describe('Dodge City cards', () => {
     expect(s.state.players[0]!.hand).toHaveLength(3);
     s = applyAction(s.state, p0!.userId, { type: 'play_card', cardId: 'can', targetId: p1!.userId, targetMode: 'inPlay', targetCardId: 'bar' });
     expect(s.state.players[1]!.inPlay).toHaveLength(0);
+    s = applyAction(s.state, p0!.userId, { type: 'play_card', cardId: 'can2', targetId: p1!.userId, targetMode: 'hand' });
+    expect(s.state.players[1]!.hand).toHaveLength(0);
+    expect(s.state.players[0]!.hand).toHaveLength(3);
+    s.state.players[1]!.hand = [card('missed', '3', 'spades', 'mh2')];
     s = applyAction(s.state, p0!.userId, { type: 'play_card', cardId: 'con', targetId: p1!.userId, targetMode: 'hand' });
     expect(s.state.players[1]!.hand).toHaveLength(0);
     expect(s.state.players[0]!.hand).toHaveLength(4);

@@ -626,6 +626,6 @@ describe('base character abilities', () => {
       cardId: 'combo-missed',
       targetId: c1!.userId,
     });
-    expect(shot.state.pending).toMatchObject({ kind: 'bang_respond', requiresMisses: 2 });
+    expect(shot.state.pending).toMatchObject({ kind: 'bang_respond', requiresMisses: 1 });
   });
 });

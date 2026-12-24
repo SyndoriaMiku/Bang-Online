@@ -9,7 +9,7 @@ export interface PlaySelection {
 }
 
 const COST_KEYS = new Set(['brawl', 'rag_time', 'springfield', 'tequila', 'whisky']);
-const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'springfield', 'conestoga', 'can_can']);
+const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'conestoga', 'can_can']);
 
 export function buildPlayAction(view: GameView, card: CardInstance, selection: PlaySelection): GameAction | null {
   if (requiresPlayerTarget(card, view) && !selection.targetId) return null;

@@ -1298,7 +1298,7 @@ function startBangEffect(
     playerId: target.userId,
     sourcePlayerId: actor.userId,
     sourceCardId: card.id,
-    requiresMisses: hasCharacter(actor, 'slab-the-killer') ? 2 : 1,
+    requiresMisses: card.key === 'bang' && hasCharacter(actor, 'slab-the-killer') ? 2 : 1,
     missesSoFar: 0,
     barrelsUsed: [],
   };
@@ -1411,15 +1411,24 @@ function handleUseGreenCard(
       drawCards(state, events, actor, 3, 'pony_express');
       return;
     case 'can_can': {
-      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
-      if (!action.targetCardId) throw new GameError('INVALID_TARGET');
-      const chosen = target.inPlay.find((c) => c.id === action.targetCardId);
-      if (!chosen) throw new GameError('INVALID_TARGET');
-      discardFromInPlay(state, events, target, chosen, 'can_can');
-      return;
+      if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
+      const targetMode = action.targetMode ?? 'hand';
+      if (targetMode === 'hand') {
+        if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+        discardRandomHandCard(state, events, target, 'can_can');
+        return;
+      }
+      if (targetMode === 'inPlay') {
+        if (!action.targetCardId) throw new GameError('INVALID_TARGET');
+        const chosen = target.inPlay.find((c) => c.id === action.targetCardId);
+        if (!chosen) throw new GameError('INVALID_TARGET');
+        discardFromInPlay(state, events, target, chosen, 'can_can');
+        return;
+      }
+      throw new GameError('INVALID_ACTION');
     }
     case 'conestoga': {
-      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+      if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
       const targetMode = action.targetMode ?? 'hand';
       if (targetMode === 'hand') {
         if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
@@ -1846,7 +1855,7 @@ function handlePlayCard(
       return;
     }
     if (card.key === 'rag_time') {
-      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+      if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
       const targetMode = action.targetMode ?? 'hand';
       if (targetMode === 'hand') {
         if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
@@ -1866,24 +1875,11 @@ function handlePlayCard(
       return;
     }
     if (card.key === 'springfield') {
-      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
-      const targetMode = action.targetMode ?? 'hand';
-      if (targetMode === 'hand') {
-        if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
-      } else if (targetMode === 'inPlay') {
-        if (!action.targetCardId || !target.inPlay.some((c) => c.id === action.targetCardId)) {
-          throw new GameError('INVALID_TARGET');
-        }
-      } else {
-        throw new GameError('INVALID_ACTION');
+      if (!target || !target.alive || target.userId === actor.userId) {
+        throw new GameError('INVALID_TARGET');
       }
       payExtraCardCost(state, events, actor, card, action);
-      if (targetMode === 'hand') {
-        discardRandomHandCard(state, events, target, 'springfield');
-      } else {
-        const chosen = target.inPlay.find((c) => c.id === action.targetCardId)!;
-        discardFromInPlay(state, events, target, chosen, 'springfield');
-      }
+      startBangEffect(state, actor, target, card);
       return;
     }
   }

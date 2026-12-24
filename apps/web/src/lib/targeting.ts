@@ -5,7 +5,7 @@ export type TargetCandidate = PublicPlayerView & { availableModes?: TargetMode[]
 
 const WEAPON_KEYS = ['schofield', 'remington', 'rev_carabine', 'winchester', 'volcanic'];
 
-export const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'springfield', 'conestoga', 'can_can']);
+export const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'conestoga', 'can_can']);
 
 export function requiresPlayerTarget(card: CardInstance, view: GameView): boolean {
   return (
@@ -125,8 +125,9 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   if (card.key === 'buffalo_rifle') return others;
   if (card.key === 'tequila') return targetable;
 
-  if (card.key === 'rag_time' || card.key === 'springfield' || card.key === 'conestoga') {
-    return targetable
+  if (card.key === 'springfield') return others;
+  if (card.key === 'rag_time' || card.key === 'conestoga') {
+    return others
       .filter((player) => player.handCount > 0 || player.inPlay.length > 0)
       .map((player) => ({
         ...player,
@@ -137,9 +138,15 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
       }));
   }
   if (card.key === 'can_can') {
-    return targetable
-      .filter((player) => player.inPlay.length > 0)
-      .map((player) => ({ ...player, availableModes: ['inPlay'] as const }));
+    return others
+      .filter((player) => player.handCount > 0 || player.inPlay.length > 0)
+      .map((player) => ({
+        ...player,
+        availableModes: [
+          ...(player.handCount > 0 ? (['hand'] as const) : []),
+          ...(player.inPlay.length > 0 ? (['inPlay'] as const) : []),
+        ],
+      }));
   }
 
   return [];
