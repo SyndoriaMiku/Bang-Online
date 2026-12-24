@@ -240,8 +240,18 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
 .seat-range small { font-size: .44rem; font-weight: 500; }
 .seat-range.is-in-range { border-color: #5b8c5d; color: #315d36; }
 .seat-range.is-out-of-range { color: #8e7861; }
-.seat-gear { display: flex; flex-wrap: wrap; gap: .15rem; margin-top: .3rem; padding-right: 1.2rem; }
-.gear-chip { padding: .09rem .23rem; border: 1px solid rgba(72,56,33,.2); background: rgba(255,255,255,.37); color: #51412c; font: .48rem var(--sans); }
+.seat-gear { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem; margin-top: .3rem; padding-right: 1.1rem; }
+.gear-chip { display: none; padding: .09rem .23rem; border: 1px solid rgba(72,56,33,.2); background: rgba(255,255,255,.37); color: #51412c; font: .48rem var(--sans); }
+.gear-chip-blue { border-color: rgba(91,132,195,.75); background: rgba(120,164,224,.28); }
+.gear-chip-green { border-color: rgba(81,145,95,.8); background: rgba(112,178,122,.28); }
+.gear-card { position: relative; display: inline-flex; flex: none; border-radius: 4px; }
+.gear-card-blue { box-shadow: 0 0 0 2px rgba(106,154,224,.82), 0 2px 6px rgba(0,0,0,.25); }
+.gear-card-green { box-shadow: 0 0 0 2px rgba(94,168,104,.86), 0 2px 6px rgba(0,0,0,.25); }
+.gear-card .playing-card { width: 48px; height: 72px; }
+.gear-card .card-compact .card-title { font-size: .36rem; }
+.gear-card .card-compact .card-corner { font-size: .38rem; }
+.gear-card .card-compact .card-corner b { font-size: .46rem; }
+.gear-card .card-compact .card-center-suit { font-size: .78rem; }
 .gear-empty { color: #9e8b67; font: .48rem var(--sans); }
 .seat-role-art { position: absolute; top: .32rem; right: .32rem; width: 22px; height: 32px; object-fit: cover; border: 1px solid rgba(75,52,31,.22); opacity: .8; }
 .seat-out { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(31,22,16,.4); color: white; font: 850 .8rem var(--sans); letter-spacing: .11em; transform: rotate(-6deg); }
@@ -285,6 +295,17 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
 .card-back-face { border: 1px solid #d2b678; background-position: center; background-size: cover; }
 .card-back-face::after { position: absolute; inset: 3px; border: 1px solid rgba(234,207,151,.68); border-radius: 2px; content: ''; }
 .hand-dock { position: absolute; z-index: 4; left: 50%; bottom: 1rem; display: grid; width: min(760px,calc(100% - 5rem)); justify-items: center; gap: .1rem; transform: translateX(-50%); }
+.table-card-preview { position: fixed; z-index: 80; top: 50%; right: 1rem; display: grid; gap: .5rem; width: 252px; padding: .7rem; border: 1px solid rgba(241,202,114,.5); border-radius: 6px; background: rgba(20,32,27,.98); box-shadow: 0 18px 42px rgba(0,0,0,.45); transform: translateY(-50%); pointer-events: none; }
+.table-card-preview-face { display: grid; place-items: center; }
+.table-card-preview-face .playing-card { width: 220px; height: 330px; padding: 0; }
+.table-card-preview-face .card-corner { font-size: 1.15rem; }
+.table-card-preview-face .card-corner b { font-size: 1.55rem; }
+.table-card-preview-face .card-title { font-size: .95rem; }
+.table-card-preview-face .card-center-suit { font-size: 3.2rem; }
+.table-card-preview-info { display: grid; gap: .15rem; }
+.table-card-preview-info .eyebrow { margin: 0; }
+.table-card-preview-info strong { color: var(--gold-light); font: 700 .82rem/1.25 var(--sans); }
+.table-card-preview-info p { margin: .15rem 0 0; color: var(--ink-soft); font: .72rem/1.38 var(--sans); }
 .self-area { display: grid; width: 100%; grid-template-columns: 164px minmax(0,1fr); align-items: end; gap: .5rem; }
 .hand-area { min-width: 0; padding: .35rem .45rem .2rem; border-top: 1px solid rgba(222,195,139,.28); background: rgba(18,30,25,.78); }
 .hand-header { display: flex; justify-content: space-between; align-items: center; gap: .45rem; margin-bottom: .1rem; }
@@ -419,6 +440,9 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
   .seat-ring>.seat-card { width: 100%; min-height: 116px; padding: .32rem; }
   .seat-ring>.seat-card { top: auto; left: auto; position: relative; transform: none; }
   .seat-ring { position: relative; inset: auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .35rem; padding-bottom: .5rem; }
+  .gear-card { display: none; }
+  .gear-chip { display: inline-block; }
+  .table-card-preview { display: none; }
   .seat-body { padding-right: 1.1rem; }
   .seat-portrait { width: 30px; height: 43px; }
   .seat-role-art { width: 18px; height: 26px; }
