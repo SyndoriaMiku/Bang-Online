@@ -356,6 +356,109 @@ describe('Dodge City character abilities', () => {
     );
   });
 
+  it('Jourdonnais + Lucky Duke in FFA Turbo uses both Barrels, each with a two-card Lucky Duke draw!', () => {
+    const state = createPlayState({
+      mode: 'ffa-turbo',
+      playerCount: 2,
+      chars: [['plain-0'], ['jourdonnais', 'lucky-duke']],
+    });
+    resetTurn(state, 0);
+    const [shooter, target] = state.players;
+    shooter!.hand = [card('bang', '2', 'clubs', 'jl-shot')];
+    target!.hand = [];
+    target!.inPlay = [card('barrel', 'Q', 'spades', 'jl-real-barrel')];
+    state.deck = [
+      card('missed', '4', 'spades', 'jl-fail-1'),
+      card('missed', '5', 'clubs', 'jl-fail-2'),
+      card('missed', '6', 'spades', 'jl-mixed-fail'),
+      card('missed', '7', 'hearts', 'jl-mixed-win'),
+    ];
+    const shot = applyAction(state, shooter!.userId, {
+      type: 'play_card',
+      cardId: 'jl-shot',
+      targetId: target!.userId,
+    });
+    const firstAttempt = applyAction(shot.state, target!.userId, {
+      type: 'bang_respond',
+      choice: 'use_barrel',
+      cardId: 'innate',
+    });
+    expect(firstAttempt.state.pending).toMatchObject({
+      kind: 'bang_respond',
+      playerId: target!.userId,
+      barrelsUsed: ['innate'],
+    });
+    expect(firstAttempt.state.players[1]!.hp).toBe(target!.hp);
+    expect(firstAttempt.events.some((event) => event.type === 'bang_canceled')).toBe(false);
+
+    const secondAttempt = applyAction(firstAttempt.state, target!.userId, {
+      type: 'bang_respond',
+      choice: 'use_barrel',
+      cardId: 'jl-real-barrel',
+    });
+    expect(secondAttempt.state.pending).toMatchObject({
+      kind: 'bang_respond',
+      playerId: target!.userId,
+      barrelsUsed: ['innate', 'jl-real-barrel'],
+      lucky: { outcomes: [false, true] },
+    });
+    const chosen = applyAction(secondAttempt.state, target!.userId, {
+      type: 'lucky_duke_choice',
+      cardId: 'jl-mixed-win',
+    });
+    expect(chosen.state.pending).toBeNull();
+    expect(chosen.state.players[1]!.hp).toBe(target!.hp);
+    expect(chosen.state.players[1]!.inPlay.map((c) => c.id)).toEqual(['jl-real-barrel']);
+    expect(chosen.state.discard.map((c) => c.id)).toEqual(
+      expect.arrayContaining(['jl-fail-1', 'jl-fail-2', 'jl-mixed-fail', 'jl-mixed-win']),
+    );
+  });
+
+  it('Jourdonnais + Lucky Duke can lose after both Barrels fail their Lucky draws', () => {
+    const state = createPlayState({
+      mode: 'ffa-turbo',
+      playerCount: 2,
+      chars: [['plain-0'], ['jourdonnais', 'lucky-duke']],
+    });
+    resetTurn(state, 0);
+    const [shooter, target] = state.players;
+    shooter!.hand = [card('bang', '2', 'clubs', 'jl-fail-shot')];
+    target!.hand = [];
+    target!.inPlay = [card('barrel', 'Q', 'spades', 'jl-fail-barrel')];
+    state.deck = [
+      card('missed', '4', 'spades', 'jl2-f1'),
+      card('missed', '5', 'clubs', 'jl2-f2'),
+      card('missed', '6', 'spades', 'jl2-f3'),
+      card('missed', '7', 'clubs', 'jl2-f4'),
+    ];
+    const shot = applyAction(state, shooter!.userId, {
+      type: 'play_card',
+      cardId: 'jl-fail-shot',
+      targetId: target!.userId,
+    });
+    const first = applyAction(shot.state, target!.userId, {
+      type: 'bang_respond',
+      choice: 'use_barrel',
+      cardId: 'innate',
+    });
+    const second = applyAction(first.state, target!.userId, {
+      type: 'bang_respond',
+      choice: 'use_barrel',
+      cardId: 'jl-fail-barrel',
+    });
+    expect(second.state.pending).toMatchObject({
+      kind: 'bang_respond',
+      playerId: target!.userId,
+      barrelsUsed: ['innate', 'jl-fail-barrel'],
+    });
+    const passed = applyAction(second.state, target!.userId, {
+      type: 'bang_respond',
+      choice: 'pass',
+    });
+    expect(passed.state.pending).toBeNull();
+    expect(passed.state.players[1]!.hp).toBe(target!.hp - 1);
+  });
+
   it('Elena Fuente can use any card from hand as Missed!', () => {
     const state = createPlayState({
       mode: 'ffa',
