@@ -139,8 +139,8 @@ describe('realtime game protocol', () => {
     const server = await startServer();
     const ctx = await startFfaRoom(server);
     try {
-      expect(ctx.draft1.view.you.draftOptions).toHaveLength(5);
-      expect(ctx.draft2.view.you.draftOptions).toHaveLength(5);
+      expect(ctx.draft1.view.you.draftOptions).toHaveLength(2);
+      expect(ctx.draft2.view.you.draftOptions).toHaveLength(2);
       expect(
         JSON.stringify(ctx.draft2.view).includes(ctx.draft1.view.you.draftOptions[0]!),
       ).toBe(false);
@@ -240,7 +240,7 @@ describe('realtime game protocol', () => {
       expect(rematched.room.match.phase).toBe('draft');
       const fresh = await draft2Promise;
       expect(fresh.view.phase).toBe('draft');
-      expect(fresh.view.you.draftOptions).toHaveLength(5);
+      expect(fresh.view.you.draftOptions).toHaveLength(2);
       expect(fresh.events).toEqual([]);
     } finally {
       await ctx.close();

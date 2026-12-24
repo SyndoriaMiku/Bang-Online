@@ -22,15 +22,103 @@ import slabTheKiller from '../../../../assets/web/characters/slab-the-killer.web
 import suzyLafayette from '../../../../assets/web/characters/suzy-lafayette.webp';
 import vultureSam from '../../../../assets/web/characters/vulture-sam.webp';
 import willyTheKid from '../../../../assets/web/characters/willy-the-kid.webp';
-import bangFace from '../../../../assets/web/cards/bang-A-hearts.webp';
-import beer7Face from '../../../../assets/web/cards/beer-7-hearts.webp';
-import beer8Face from '../../../../assets/web/cards/beer-8-hearts.webp';
-import duel8Face from '../../../../assets/web/cards/duel-8-clubs.webp';
-import duelJFace from '../../../../assets/web/cards/duel-J-spades.webp';
-import indiansFace from '../../../../assets/web/cards/indians-K-diamonds.webp';
-import missedFace from '../../../../assets/web/cards/missed-Q-clubs.webp';
-import stagecoachFace from '../../../../assets/web/cards/stagecoach-9-spades.webp';
-import wellsFargoFace from '../../../../assets/web/cards/wells_fargo-3-hearts.webp';
+
+import bang10DiamondsFace from '../../../../assets/web/cards/bang-10-diamonds.webp';
+import bang2ClubsFace from '../../../../assets/web/cards/bang-2-clubs.webp';
+import bang2DiamondsFace from '../../../../assets/web/cards/bang-2-diamonds.webp';
+import bang3ClubsFace from '../../../../assets/web/cards/bang-3-clubs.webp';
+import bang3DiamondsFace from '../../../../assets/web/cards/bang-3-diamonds.webp';
+import bang4ClubsFace from '../../../../assets/web/cards/bang-4-clubs.webp';
+import bang4DiamondsFace from '../../../../assets/web/cards/bang-4-diamonds.webp';
+import bang5ClubsFace from '../../../../assets/web/cards/bang-5-clubs.webp';
+import bang5DiamondsFace from '../../../../assets/web/cards/bang-5-diamonds.webp';
+import bang6ClubsFace from '../../../../assets/web/cards/bang-6-clubs.webp';
+import bang6DiamondsFace from '../../../../assets/web/cards/bang-6-diamonds.webp';
+import bang7ClubsFace from '../../../../assets/web/cards/bang-7-clubs.webp';
+import bang7DiamondsFace from '../../../../assets/web/cards/bang-7-diamonds.webp';
+import bang8ClubsFace from '../../../../assets/web/cards/bang-8-clubs.webp';
+import bang8DiamondsFace from '../../../../assets/web/cards/bang-8-diamonds.webp';
+import bang9ClubsFace from '../../../../assets/web/cards/bang-9-clubs.webp';
+import bang9DiamondsFace from '../../../../assets/web/cards/bang-9-diamonds.webp';
+import bangADiamondsFace from '../../../../assets/web/cards/bang-A-diamonds.webp';
+import bangAHeartsFace from '../../../../assets/web/cards/bang-A-hearts.webp';
+import bangASpadesFace from '../../../../assets/web/cards/bang-A-spades.webp';
+import bangJDiamondsFace from '../../../../assets/web/cards/bang-J-diamonds.webp';
+import bangKDiamondsFace from '../../../../assets/web/cards/bang-K-diamonds.webp';
+import bangKHeartsFace from '../../../../assets/web/cards/bang-K-hearts.webp';
+import bangQDiamondsFace from '../../../../assets/web/cards/bang-Q-diamonds.webp';
+import bangQHeartsFace from '../../../../assets/web/cards/bang-Q-hearts.webp';
+import barrelQSpadesFace from '../../../../assets/web/cards/barrel-Q-spades.webp';
+import beer6HeartsFace from '../../../../assets/web/cards/beer-6-hearts.webp';
+import beer7HeartsFace from '../../../../assets/web/cards/beer-7-hearts.webp';
+import beer8HeartsFace from '../../../../assets/web/cards/beer-8-hearts.webp';
+import beer9HeartsFace from '../../../../assets/web/cards/beer-9-hearts.webp';
+import beerJHeartsFace from '../../../../assets/web/cards/beer-J-hearts.webp';
+import catBalou10DiamondsFace from '../../../../assets/web/cards/cat_balou-10-diamonds.webp';
+import catBalou9DiamondsFace from '../../../../assets/web/cards/cat_balou-9-diamonds.webp';
+import catBalouJDiamondsFace from '../../../../assets/web/cards/cat_balou-J-diamonds.webp';
+import catBalouKHeartsFace from '../../../../assets/web/cards/cat_balou-K-hearts.webp';
+import duel8ClubsFace from '../../../../assets/web/cards/duel-8-clubs.webp';
+import duelJSpadesFace from '../../../../assets/web/cards/duel-J-spades.webp';
+import duelQDiamondsFace from '../../../../assets/web/cards/duel-Q-diamonds.webp';
+import dynamite2HeartsFace from '../../../../assets/web/cards/dynamite-2-hearts.webp';
+import gatling10HeartsFace from '../../../../assets/web/cards/gatling-10-hearts.webp';
+import generalStore9ClubsFace from '../../../../assets/web/cards/general_store-9-clubs.webp';
+import generalStoreQSpadesFace from '../../../../assets/web/cards/general_store-Q-spades.webp';
+import indiansADiamondsFace from '../../../../assets/web/cards/indians-A-diamonds.webp';
+import indiansKDiamondsFace from '../../../../assets/web/cards/indians-K-diamonds.webp';
+import jail10SpadesFace from '../../../../assets/web/cards/jail-10-spades.webp';
+import jail4HeartsFace from '../../../../assets/web/cards/jail-4-hearts.webp';
+import jailJSpadesFace from '../../../../assets/web/cards/jail-J-spades.webp';
+import missed2SpadesFace from '../../../../assets/web/cards/missed-2-spades.webp';
+import missed3SpadesFace from '../../../../assets/web/cards/missed-3-spades.webp';
+import missed4SpadesFace from '../../../../assets/web/cards/missed-4-spades.webp';
+import missed5SpadesFace from '../../../../assets/web/cards/missed-5-spades.webp';
+import missed6SpadesFace from '../../../../assets/web/cards/missed-6-spades.webp';
+import missed7SpadesFace from '../../../../assets/web/cards/missed-7-spades.webp';
+import missed8SpadesFace from '../../../../assets/web/cards/missed-8-spades.webp';
+import missedAClubsFace from '../../../../assets/web/cards/missed-A-clubs.webp';
+import missedJClubsFace from '../../../../assets/web/cards/missed-J-clubs.webp';
+import missedKClubsFace from '../../../../assets/web/cards/missed-K-clubs.webp';
+import missedQClubsFace from '../../../../assets/web/cards/missed-Q-clubs.webp';
+import mustang8HeartsFace from '../../../../assets/web/cards/mustang-8-hearts.webp';
+import mustang9HeartsFace from '../../../../assets/web/cards/mustang-9-hearts.webp';
+import panic8DiamondsFace from '../../../../assets/web/cards/panic-8-diamonds.webp';
+import panicAHeartsFace from '../../../../assets/web/cards/panic-A-hearts.webp';
+import panicJHeartsFace from '../../../../assets/web/cards/panic-J-hearts.webp';
+import panicQHeartsFace from '../../../../assets/web/cards/panic-Q-hearts.webp';
+import remingtonKClubsFace from '../../../../assets/web/cards/remington-K-clubs.webp';
+import revCarabineAClubsFace from '../../../../assets/web/cards/rev_carabine-A-clubs.webp';
+import saloon5HeartsFace from '../../../../assets/web/cards/saloon-5-hearts.webp';
+import schofieldJClubsFace from '../../../../assets/web/cards/schofield-J-clubs.webp';
+import schofieldKSpadesFace from '../../../../assets/web/cards/schofield-K-spades.webp';
+import schofieldQClubsFace from '../../../../assets/web/cards/schofield-Q-clubs.webp';
+import stagecoach9SpadesFace from '../../../../assets/web/cards/stagecoach-9-spades.webp';
+import volcanic10ClubsFace from '../../../../assets/web/cards/volcanic-10-clubs.webp';
+import volcanic10SpadesFace from '../../../../assets/web/cards/volcanic-10-spades.webp';
+import wellsFargo3HeartsFace from '../../../../assets/web/cards/wells_fargo-3-hearts.webp';
+import winchester8SpadesFace from '../../../../assets/web/cards/winchester-8-spades.webp';
+import bangArtwork from '../../../../assets/web/artwork/bang.webp';
+import barrelArtwork from '../../../../assets/web/artwork/barrel.webp';
+import beerArtwork from '../../../../assets/web/artwork/beer.webp';
+import catBalouArtwork from '../../../../assets/web/artwork/cat_balou.webp';
+import duelArtwork from '../../../../assets/web/artwork/duel.webp';
+import dynamiteArtwork from '../../../../assets/web/artwork/dynamite.webp';
+import gatlingArtwork from '../../../../assets/web/artwork/gatling.webp';
+import generalStoreArtwork from '../../../../assets/web/artwork/general_store.webp';
+import indiansArtwork from '../../../../assets/web/artwork/indians.webp';
+import jailArtwork from '../../../../assets/web/artwork/jail.webp';
+import missedArtwork from '../../../../assets/web/artwork/missed.webp';
+import mustangArtwork from '../../../../assets/web/artwork/mustang.webp';
+import panicArtwork from '../../../../assets/web/artwork/panic.webp';
+import remingtonArtwork from '../../../../assets/web/artwork/remington.webp';
+import revCarabineArtwork from '../../../../assets/web/artwork/rev_carabine.webp';
+import saloonArtwork from '../../../../assets/web/artwork/saloon.webp';
+import schofieldArtwork from '../../../../assets/web/artwork/schofield.webp';
+import stagecoachArtwork from '../../../../assets/web/artwork/stagecoach.webp';
+import volcanicArtwork from '../../../../assets/web/artwork/volcanic.webp';
+import wellsFargoArtwork from '../../../../assets/web/artwork/wells_fargo.webp';
+import winchesterArtwork from '../../../../assets/web/artwork/winchester.webp';
 
 export const CHARACTER_ASSETS: Record<string, string> = {
   'bart-cassidy': bartCassidy,
@@ -38,7 +126,7 @@ export const CHARACTER_ASSETS: Record<string, string> = {
   'calamity-janet': calamityJanet,
   'el-gringo': elGringo,
   'jesse-jones': jesseJones,
-  jourdonnais,
+  'jourdonnais': jourdonnais,
   'kit-carlson': kitCarlson,
   'lucky-duke': luckyDuke,
   'paul-regret': paulRegret,
@@ -54,19 +142,113 @@ export const CHARACTER_ASSETS: Record<string, string> = {
 export const CARD_BACK = cardBackUrl;
 export const BULLET_BACK = bulletBackUrl;
 export const CARD_FACE_ASSETS: Record<string, string> = {
-  'bang-A-hearts': bangFace,
-  'beer-7-hearts': beer7Face,
-  'beer-8-hearts': beer8Face,
-  'duel-8-clubs': duel8Face,
-  'duel-J-spades': duelJFace,
-  'indians-K-diamonds': indiansFace,
-  'missed-Q-clubs': missedFace,
-  'stagecoach-9-spades': stagecoachFace,
-  'wells_fargo-3-hearts': wellsFargoFace,
+  'bang-10-diamonds': bang10DiamondsFace,
+  'bang-2-clubs': bang2ClubsFace,
+  'bang-2-diamonds': bang2DiamondsFace,
+  'bang-3-clubs': bang3ClubsFace,
+  'bang-3-diamonds': bang3DiamondsFace,
+  'bang-4-clubs': bang4ClubsFace,
+  'bang-4-diamonds': bang4DiamondsFace,
+  'bang-5-clubs': bang5ClubsFace,
+  'bang-5-diamonds': bang5DiamondsFace,
+  'bang-6-clubs': bang6ClubsFace,
+  'bang-6-diamonds': bang6DiamondsFace,
+  'bang-7-clubs': bang7ClubsFace,
+  'bang-7-diamonds': bang7DiamondsFace,
+  'bang-8-clubs': bang8ClubsFace,
+  'bang-8-diamonds': bang8DiamondsFace,
+  'bang-9-clubs': bang9ClubsFace,
+  'bang-9-diamonds': bang9DiamondsFace,
+  'bang-A-diamonds': bangADiamondsFace,
+  'bang-A-hearts': bangAHeartsFace,
+  'bang-A-spades': bangASpadesFace,
+  'bang-J-diamonds': bangJDiamondsFace,
+  'bang-K-diamonds': bangKDiamondsFace,
+  'bang-K-hearts': bangKHeartsFace,
+  'bang-Q-diamonds': bangQDiamondsFace,
+  'bang-Q-hearts': bangQHeartsFace,
+  'barrel-Q-spades': barrelQSpadesFace,
+  'beer-6-hearts': beer6HeartsFace,
+  'beer-7-hearts': beer7HeartsFace,
+  'beer-8-hearts': beer8HeartsFace,
+  'beer-9-hearts': beer9HeartsFace,
+  'beer-J-hearts': beerJHeartsFace,
+  'cat_balou-10-diamonds': catBalou10DiamondsFace,
+  'cat_balou-9-diamonds': catBalou9DiamondsFace,
+  'cat_balou-J-diamonds': catBalouJDiamondsFace,
+  'cat_balou-K-hearts': catBalouKHeartsFace,
+  'duel-8-clubs': duel8ClubsFace,
+  'duel-J-spades': duelJSpadesFace,
+  'duel-Q-diamonds': duelQDiamondsFace,
+  'dynamite-2-hearts': dynamite2HeartsFace,
+  'gatling-10-hearts': gatling10HeartsFace,
+  'general_store-9-clubs': generalStore9ClubsFace,
+  'general_store-Q-spades': generalStoreQSpadesFace,
+  'indians-A-diamonds': indiansADiamondsFace,
+  'indians-K-diamonds': indiansKDiamondsFace,
+  'jail-10-spades': jail10SpadesFace,
+  'jail-4-hearts': jail4HeartsFace,
+  'jail-J-spades': jailJSpadesFace,
+  'missed-2-spades': missed2SpadesFace,
+  'missed-3-spades': missed3SpadesFace,
+  'missed-4-spades': missed4SpadesFace,
+  'missed-5-spades': missed5SpadesFace,
+  'missed-6-spades': missed6SpadesFace,
+  'missed-7-spades': missed7SpadesFace,
+  'missed-8-spades': missed8SpadesFace,
+  'missed-A-clubs': missedAClubsFace,
+  'missed-J-clubs': missedJClubsFace,
+  'missed-K-clubs': missedKClubsFace,
+  'missed-Q-clubs': missedQClubsFace,
+  'mustang-8-hearts': mustang8HeartsFace,
+  'mustang-9-hearts': mustang9HeartsFace,
+  'panic-8-diamonds': panic8DiamondsFace,
+  'panic-A-hearts': panicAHeartsFace,
+  'panic-J-hearts': panicJHeartsFace,
+  'panic-Q-hearts': panicQHeartsFace,
+  'remington-K-clubs': remingtonKClubsFace,
+  'rev_carabine-A-clubs': revCarabineAClubsFace,
+  'saloon-5-hearts': saloon5HeartsFace,
+  'schofield-J-clubs': schofieldJClubsFace,
+  'schofield-K-spades': schofieldKSpadesFace,
+  'schofield-Q-clubs': schofieldQClubsFace,
+  'stagecoach-9-spades': stagecoach9SpadesFace,
+  'volcanic-10-clubs': volcanic10ClubsFace,
+  'volcanic-10-spades': volcanic10SpadesFace,
+  'wells_fargo-3-hearts': wellsFargo3HeartsFace,
+  'winchester-8-spades': winchester8SpadesFace,
 };
 
 export function getCardFaceAsset(card: Pick<CardInstance, 'key' | 'rank' | 'suit'>): string | undefined {
   return CARD_FACE_ASSETS[`${card.key}-${card.rank}-${card.suit}`];
+}
+
+export const CARD_ARTWORK_ASSETS: Record<string, string> = {
+  bang: bangArtwork,
+  barrel: barrelArtwork,
+  beer: beerArtwork,
+  cat_balou: catBalouArtwork,
+  duel: duelArtwork,
+  dynamite: dynamiteArtwork,
+  gatling: gatlingArtwork,
+  general_store: generalStoreArtwork,
+  indians: indiansArtwork,
+  jail: jailArtwork,
+  missed: missedArtwork,
+  mustang: mustangArtwork,
+  panic: panicArtwork,
+  remington: remingtonArtwork,
+  rev_carabine: revCarabineArtwork,
+  saloon: saloonArtwork,
+  schofield: schofieldArtwork,
+  stagecoach: stagecoachArtwork,
+  volcanic: volcanicArtwork,
+  wells_fargo: wellsFargoArtwork,
+  winchester: winchesterArtwork,
+};
+
+export function getCardArtworkAsset(key: string): string | undefined {
+  return CARD_ARTWORK_ASSETS[key];
 }
 export const ROLE_ASSETS: Record<RoleId, string> = {
   sheriff: sheriffRoleUrl,

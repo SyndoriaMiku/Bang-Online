@@ -1,6 +1,6 @@
-import { MODE_CONFIGS, type ModeId } from '../modes';
+import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
 import { BASE_CHARACTERS } from './characters';
-import { createBaseDeck } from './cards';
+import { createDeckForPacks } from './cards';
 import { addEvent } from './events';
 import { shuffleInPlace } from './rng';
 import {
@@ -18,20 +18,23 @@ const ROLE_DISTRIBUTION: Record<number, RoleId[]> = {
   5: ['sheriff', 'deputy', 'renegade', 'outlaw', 'outlaw'],
   6: ['sheriff', 'deputy', 'renegade', 'outlaw', 'outlaw', 'outlaw'],
   7: ['sheriff', 'deputy', 'deputy', 'renegade', 'outlaw', 'outlaw', 'outlaw'],
+  8: ['sheriff', 'deputy', 'deputy', 'renegade', 'renegade', 'outlaw', 'outlaw', 'outlaw'],
 };
 
 export function createGame(options: GameOptions): GameState {
   const config = MODE_CONFIGS[options.mode];
   if (!config) throw new GameError('INVALID_MODE');
+  const selectedPacks = normalizeSelectedPacks(options.selectedPacks);
   const count = options.players.length;
-  if (count < config.minPlayers || count > config.maxPlayers) {
+  if (count < config.minPlayers || count > maxPlayersForMode(options.mode, selectedPacks)) {
     throw new GameError('INVALID_PLAYER_COUNT');
   }
   const playerIds = new Set(options.players.map((p) => p.userId));
   if (playerIds.size !== count) throw new GameError('INVALID_PLAYER_COUNT');
 
+  const draftOptions = draftOptionsForPacks(selectedPacks);
   const pool = (options.characterPool ?? BASE_CHARACTERS).map((c) => ({ ...c }));
-  if (pool.length < count * config.draftOptions) {
+  if (pool.length < count * draftOptions) {
     throw new GameError('INSUFFICIENT_CHARACTERS');
   }
   const characters: Record<string, CharacterDefinition> = {};
@@ -50,7 +53,7 @@ export function createGame(options: GameOptions): GameState {
   const characterDeck = pool.map((c) => c.id);
   if (!options.preserveCharacterOrder) shuffleInPlace(rng, characterDeck);
 
-  const deck = (options.deck ?? createBaseDeck()).map((card) => ({ ...card }));
+  const deck = (options.deck ?? createDeckForPacks(selectedPacks)).map((card) => ({ ...card }));
   if (!options.preserveDeckOrder) shuffleInPlace(rng, deck);
 
   const players: PlayerState[] = seated.map((player, seat) => ({
@@ -66,13 +69,14 @@ export function createGame(options: GameOptions): GameState {
     alive: true,
     bangUsedThisTurn: 0,
     draftOptions: characterDeck
-      .slice(seat * config.draftOptions, (seat + 1) * config.draftOptions)
+      .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),
     draftChosen: null,
   }));
 
   return {
     mode: options.mode,
+    selectedPacks,
     phase: 'draft',
     players,
     characters,

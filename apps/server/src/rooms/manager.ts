@@ -2,12 +2,16 @@ import { randomInt, randomUUID } from 'node:crypto';
 import {
   MODE_CONFIGS,
   applyAction,
+  isReadyPackSelection,
+  maxPlayersForMode,
+  normalizeSelectedPacks,
   createGame,
   type GameAction,
   type GameEvent,
   type GameState,
   type MatchSummary,
   type ModeId,
+  type PackId,
   type RoomSummaryView,
   type RoomView,
 } from '@bang/game';
@@ -26,6 +30,7 @@ export type RoomErrorCode =
   | 'PLAYER_NOT_FOUND'
   | 'CANNOT_KICK_SELF'
   | 'INVALID_MODE'
+  | 'INVALID_PACKS'
   | 'GAME_NOT_ACTIVE'
   | 'ROOM_NOT_FINISHED';
 
@@ -85,8 +90,9 @@ export class RoomManager {
         code: room.code,
         hostUsername: room.players.find((p) => p.userId === room.hostId)?.username ?? '',
         mode: room.mode,
+        selectedPacks: room.selectedPacks,
         playerCount: room.players.length,
-        maxPlayers: MODE_CONFIGS[room.mode].maxPlayers,
+        maxPlayers: maxPlayersForMode(room.mode, room.selectedPacks),
       }));
   }
 
@@ -99,13 +105,17 @@ export class RoomManager {
     return this.games.get(roomId) ?? null;
   }
 
-  createRoom(user: PublicUser, mode: ModeId): RoomView {
+  createRoom(user: PublicUser, mode: ModeId, selectedPacks?: unknown): RoomView {
     if (this.findRoomByUserId(user.id)) {
       throw new RoomError('ALREADY_IN_ROOM');
     }
     if (!Object.prototype.hasOwnProperty.call(MODE_CONFIGS, mode)) {
       throw new RoomError('INVALID_MODE');
     }
+    if (selectedPacks !== undefined && !isReadyPackSelection(selectedPacks)) {
+      throw new RoomError('INVALID_PACKS');
+    }
+    const packs: PackId[] = normalizeSelectedPacks(selectedPacks);
 
     let code = '';
     for (let attempt = 0; attempt < 100; attempt += 1) {
@@ -120,6 +130,7 @@ export class RoomManager {
       code,
       hostId: user.id,
       mode,
+      selectedPacks: packs,
       status: 'waiting',
       createdAt: new Date().toISOString(),
       players: [{ userId: user.id, username: user.username, ready: true, connected: true }],
@@ -136,7 +147,7 @@ export class RoomManager {
     const room = this.findRoomByCode(code);
     if (!room) throw new RoomError('ROOM_NOT_FOUND');
     if (room.status !== 'waiting') throw new RoomError('ROOM_STARTED');
-    if (room.players.length >= MODE_CONFIGS[room.mode].maxPlayers) {
+    if (room.players.length >= maxPlayersForMode(room.mode, room.selectedPacks)) {
       throw new RoomError('ROOM_FULL');
     }
     room.players.push({ userId: user.id, username: user.username, ready: false, connected: true });
@@ -203,6 +214,7 @@ export class RoomManager {
 
     const game = createGame({
       mode: room.mode,
+      selectedPacks: room.selectedPacks,
       players: room.players.map((player) => ({
         userId: player.userId,
         username: player.username,

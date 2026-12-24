@@ -56,6 +56,7 @@ export function getGameView(state: GameState, userId: string): GameView {
 
   return {
     mode: state.mode,
+    turnId: state.turnId,
     phase: state.phase,
     version: state.version,
     you,

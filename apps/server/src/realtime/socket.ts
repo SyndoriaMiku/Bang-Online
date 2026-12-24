@@ -124,9 +124,10 @@ export function attachRealtime(
 
     socket.on('room:create', (payload: unknown, ack?: unknown) => {
       void handleAck(ack, () => {
-        const mode = (payload as { mode?: ModeId } | undefined)?.mode as ModeId;
+        const body = payload as { mode?: ModeId; selectedPacks?: unknown } | undefined;
+        const mode = body?.mode as ModeId;
         const before = rooms.getRoomForUser(user.id);
-        const room = rooms.createRoom(user, mode);
+        const room = rooms.createRoom(user, mode, body?.selectedPacks);
         refreshRooms(before, room);
         broadcastLobby();
         return { room };

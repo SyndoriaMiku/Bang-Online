@@ -22,6 +22,7 @@ const ROOM_KEYS: Record<string, TranslationKey> = {
   PLAYER_NOT_FOUND: 'error.room.PLAYER_NOT_FOUND',
   CANNOT_KICK_SELF: 'error.room.CANNOT_KICK_SELF',
   INVALID_MODE: 'error.room.INVALID_MODE',
+  INVALID_PACKS: 'error.room.INVALID_PACKS',
   GAME_NOT_ACTIVE: 'error.room.GAME_NOT_ACTIVE',
   ROOM_NOT_FINISHED: 'error.room.ROOM_NOT_FINISHED',
   DISCONNECTED: 'error.room.DISCONNECTED',

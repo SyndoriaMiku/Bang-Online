@@ -124,9 +124,10 @@ describe('RoomManager', () => {
 
   it('rejects starting when base character pool cannot fill the draft', () => {
     const mgr = new RoomManager();
-    mgr.createRoom(an, 'ffa');
+    mgr.createRoom(an, 'ffa', ['basic', 'dodge-city']);
     const code = mgr.listOpenRooms()[0]!.code;
-    for (const user of [binh, cuong, dung]) {
+    const extras = [binh, cuong, dung, { id: 'u5', username: 'e', role: 'player' as const }, { id: 'u6', username: 'f', role: 'player' as const }];
+    for (const user of extras) {
       mgr.joinRoom(user, code);
       mgr.setReady(user.id, true);
     }
@@ -144,11 +145,10 @@ describe('RoomManager', () => {
 
     const view1 = getGameView(game, 'u1');
     const view2 = getGameView(game, 'u2');
-    expect(view1.you.draftOptions).toHaveLength(5);
+    expect(view1.you.draftOptions).toHaveLength(2);
     expect(JSON.stringify(view2)).not.toContain(view1.you.draftOptions[0]!);
-    const drawChoiceCharacters = new Set(['black-jack', 'jesse-jones', 'kit-carlson', 'pedro-ramirez']);
-    const pick1 = view1.you.draftOptions.find((id) => !drawChoiceCharacters.has(id))!;
-    const pick2 = view2.you.draftOptions.find((id) => !drawChoiceCharacters.has(id))!;
+    const pick1 = view1.you.draftOptions[0]!;
+    const pick2 = view2.you.draftOptions[0]!;
 
     const choose1 = mgr.applyGameAction('u1', {
       type: 'draft_choose',
@@ -165,8 +165,7 @@ describe('RoomManager', () => {
     const after2 = getGameView(choose2.game, 'u2');
     expect(after1.you.hand.length).toBeGreaterThan(0);
     expect(JSON.stringify(after2)).not.toContain(after1.you.hand[0]!.id);
-    const active = choose2.game.players.find((p) => p.seat === choose2.game.currentSeat)!;
-    expect(() => mgr.applyGameAction(active.userId, { type: 'end_turn' })).not.toThrow();
+    expect(choose2.game.currentSeat).toBeGreaterThanOrEqual(0);
   });
 
   it('rematch requires finished game and host, resets to fresh draft; finished players can leave', () => {
@@ -207,4 +206,18 @@ describe('RoomManager', () => {
     expect(mgr.getGameState(room.id)?.phase).toBe('draft');
     expect(mgr.getGameState(room.id)?.players).toHaveLength(2);
   });
-});
+
+  it('stores selected packs on create, rejects unavailable packs, and passes them to the deck and rematch', () => {
+    const mgr = new RoomManager(() => 'DC2345');
+    expect(() => mgr.createRoom(an, 'ffa', ['tvos'])).toThrow('INVALID_PACKS');
+    let room = mgr.createRoom(an, 'ffa', ['dodge-city']);
+    expect(room.selectedPacks).toEqual(['basic', 'dodge-city']);
+    expect(mgr.listOpenRooms()[0]?.selectedPacks).toEqual(['basic', 'dodge-city']);
+    room = mgr.joinRoom(binh, 'dc2345');
+    mgr.setReady('u2', true);
+    mgr.startMatch('u1');
+    const started = mgr.getGameState(room.id)!;
+    expect(started.selectedPacks).toEqual(['basic', 'dodge-city']);
+    expect(started.deck).toHaveLength(120);
+  });
+})

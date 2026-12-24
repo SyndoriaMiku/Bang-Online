@@ -1,4 +1,28 @@
 export type ModeId = 'bang-classic' | 'ffa' | 'ffa-turbo';
+export type PackId = 'basic' | 'dodge-city' | 'tvos' | 'wws' | 'high-noon';
+
+export const READY_PACKS: PackId[] = ['basic', 'dodge-city'];
+export const EXPANSIONS_WITH_CHARACTERS: PackId[] = ['dodge-city'];
+
+export function draftOptionsForPacks(selectedPacks?: readonly string[] | null): number {
+  const selected = normalizeSelectedPacks(selectedPacks);
+  const expansionsWithCharacters = selected.filter(
+    (pack) => pack !== 'basic' && EXPANSIONS_WITH_CHARACTERS.includes(pack),
+  ).length;
+  return 2 + expansionsWithCharacters;
+}
+
+/** Basic is always included; currently Dodge City is the only toggleable ready pack. */
+export function normalizeSelectedPacks(packs?: readonly string[] | null): PackId[] {
+  const selected: PackId[] = ['basic'];
+  if (packs?.includes('dodge-city')) selected.push('dodge-city');
+  return selected;
+}
+
+export function isReadyPackSelection(packs: unknown): packs is PackId[] {
+  if (!Array.isArray(packs)) return false;
+  return packs.every((pack) => typeof pack === 'string' && READY_PACKS.includes(pack as PackId));
+}
 
 export type HpRule = 'classic' | 'ffa-single' | 'ffa-turbo';
 export type EliminationRewardRule = 'classic' | 'ffa';
@@ -22,7 +46,7 @@ export const MODE_CONFIGS: Record<ModeId, ModeConfig> = {
     minPlayers: 4,
     maxPlayers: 7,
     hasRoles: true,
-    draftOptions: 3,
+    draftOptions: 2,
     draftPick: 1,
     hpRule: 'classic',
     eliminationReward: 'classic',
@@ -33,7 +57,7 @@ export const MODE_CONFIGS: Record<ModeId, ModeConfig> = {
     minPlayers: 2,
     maxPlayers: 7,
     hasRoles: false,
-    draftOptions: 5,
+    draftOptions: 2,
     draftPick: 1,
     hpRule: 'ffa-single',
     eliminationReward: 'ffa',
@@ -44,7 +68,7 @@ export const MODE_CONFIGS: Record<ModeId, ModeConfig> = {
     minPlayers: 2,
     maxPlayers: 7,
     hasRoles: false,
-    draftOptions: 5,
+    draftOptions: 2,
     draftPick: 2,
     hpRule: 'ffa-turbo',
     eliminationReward: 'ffa',
@@ -53,6 +77,15 @@ export const MODE_CONFIGS: Record<ModeId, ModeConfig> = {
 
 export function getModeConfig(id: ModeId): ModeConfig {
   return MODE_CONFIGS[id];
+}
+
+export function maxPlayersForMode(id: ModeId, selectedPacks?: readonly string[] | null): number {
+  const config = MODE_CONFIGS[id];
+  if (!config) return 0;
+  if (id === 'bang-classic' && normalizeSelectedPacks(selectedPacks).includes('dodge-city')) {
+    return 8;
+  }
+  return config.maxPlayers;
 }
 
 export function canStartMode(id: ModeId, playerCount: number): boolean {

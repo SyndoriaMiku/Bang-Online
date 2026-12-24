@@ -15,6 +15,7 @@ export interface PendingSelection {
   cardIds?: string[];
   modifier?: DrawModifier;
   source?: string;
+  targetMode?: 'hand' | 'inPlay';
 }
 
 
@@ -138,6 +139,14 @@ export function buildPendingAction(
       if (!selection.cardId) return null;
       if (!pending.cards.some((card) => card.id === selection.cardId)) return null;
       return { type: 'lucky_duke_choice', cardId: selection.cardId };
+    }
+
+    case 'brawl_choice': {
+      if (!selection.targetMode) return null;
+      if (selection.targetMode === 'inPlay' && !selection.cardId) return null;
+      return selection.targetMode === 'inPlay'
+        ? { type: 'brawl_choice', targetMode: 'inPlay', targetCardId: selection.cardId }
+        : { type: 'brawl_choice', targetMode: 'hand' };
     }
 
     default:

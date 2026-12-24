@@ -1,8 +1,8 @@
-import type { ModeId } from '../modes';
+import type { ModeId, PackId } from '../modes';
 
 export type Suit = 'spades' | 'hearts' | 'diamonds' | 'clubs';
 export type Rank = '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' | '10' | 'J' | 'Q' | 'K' | 'A';
-export type CardColor = 'brown' | 'blue';
+export type CardColor = 'brown' | 'blue' | 'green';
 
 export interface CardDefinition {
   key: string;
@@ -17,6 +17,8 @@ export interface CardInstance {
   key: string;
   suit: Suit;
   rank: Rank;
+  /** Turn on which a green-bordered card was placed face up; cleared when it leaves play. */
+  placedTurnId?: number;
 }
 
 export interface CharacterDefinition {
@@ -32,6 +34,7 @@ export interface GamePlayerInput {
 
 export interface GameOptions {
   mode: ModeId;
+  selectedPacks?: PackId[];
   players: GamePlayerInput[];
   seed?: number;
   characterPool?: CharacterDefinition[];
@@ -137,6 +140,13 @@ export interface GeneralStorePickPending {
   queue: string[];
 }
 
+export interface BrawlChoicePending {
+  kind: 'brawl_choice';
+  playerId: string;
+  targetId: string;
+  remaining: string[];
+}
+
 export interface DrawCheckChoicePending {
   kind: 'draw_check_choice';
   playerId: string;
@@ -156,7 +166,8 @@ export type PendingState =
   | JesseSourcePending
   | PedroSourcePending
   | GeneralStorePickPending
-  | DrawCheckChoicePending;
+  | DrawCheckChoicePending
+  | BrawlChoicePending;
 
 export type Frame =
   | { kind: 'start_turn'; seat?: number; fromSeat?: number }
@@ -178,6 +189,7 @@ export type Frame =
 
 export interface GameState {
   mode: ModeId;
+  selectedPacks: PackId[];
   phase: GamePhase;
   players: PlayerState[];
   characters: Record<string, CharacterDefinition>;
@@ -202,6 +214,8 @@ export type GameAction =
       targetId?: string;
       targetCardId?: string;
       targetMode?: 'hand' | 'inPlay';
+      /** Extra card discarded from hand for DC "discard another card" costs. */
+      discardCardId?: string;
     }
   | { type: 'end_turn' }
   | { type: 'bang_respond'; choice: 'play_missed' | 'use_barrel' | 'pass'; cardId?: string }
@@ -220,7 +234,12 @@ export type GameAction =
   | { type: 'kit_choose'; cardIds: string[] }
   | { type: 'jesse_source'; source: string }
   | { type: 'pedro_source'; source: 'deck' | 'discard' }
-  | { type: 'sid_heal'; cardIds: string[] };
+  | { type: 'sid_heal'; cardIds: string[] }
+  | {
+      type: 'brawl_choice';
+      targetMode: 'hand' | 'inPlay';
+      targetCardId?: string;
+    };
 
 export type GameErrorCode =
   | 'INVALID_ACTION'
@@ -291,6 +310,7 @@ export type PendingView = PendingState | RedactedPendingView;
 
 export interface GameView {
   mode: ModeId;
+  turnId?: number;
   phase: GamePhase;
   version: number;
   you: SelfPlayerView;

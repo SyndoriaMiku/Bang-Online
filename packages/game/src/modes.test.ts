@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { MODE_CONFIGS, canStartMode, getModeConfig } from './index';
 
 describe('modes', () => {
-  it('bang-classic is 4-7 players with roles and 3-choose-1 draft', () => {
+  it('bang-classic is 4-7 players with roles and a 2-option base draft', () => {
     expect(MODE_CONFIGS['bang-classic']).toMatchObject({
       minPlayers: 4,
       maxPlayers: 7,
       hasRoles: true,
-      draftOptions: 3,
+      draftOptions: 2,
       draftPick: 1,
       hpRule: 'classic',
       eliminationReward: 'classic',
@@ -15,24 +15,24 @@ describe('modes', () => {
     expect(getModeConfig('bang-classic').label).toBe('Bang! gốc');
   });
 
-  it('ffa is 2-7 players without roles and 5-choose-1 draft', () => {
+  it('ffa is 2-7 players without roles and a 2-option base draft', () => {
     expect(MODE_CONFIGS.ffa).toMatchObject({
       minPlayers: 2,
       maxPlayers: 7,
       hasRoles: false,
-      draftOptions: 5,
+      draftOptions: 2,
       draftPick: 1,
       hpRule: 'ffa-single',
       eliminationReward: 'ffa',
     });
   });
 
-  it('ffa-turbo is 2-7 players without roles and 5-choose-2 draft', () => {
+  it('ffa-turbo is 2-7 players without roles and a 2-option base draft (pick 2)', () => {
     expect(MODE_CONFIGS['ffa-turbo']).toMatchObject({
       minPlayers: 2,
       maxPlayers: 7,
       hasRoles: false,
-      draftOptions: 5,
+      draftOptions: 2,
       draftPick: 2,
       hpRule: 'ffa-turbo',
       eliminationReward: 'ffa',
