@@ -40,12 +40,17 @@ describe('CardTile scanned faces and artwork', () => {
     expect(html).toContain('title="Hồi 1 máu');
   });
 
-  it('keeps the generated data face for a card without scan or artwork', () => {
+  it('uses the scanned face for Scope A♠', () => {
     const html = renderTile(card('scope', 'spades', 'A'));
+    expect(html).toContain('card-scan-face');
+    expect(html).toContain('Ống ngắm');
+  });
+
+  it('keeps the generated data face for a card without scan or artwork', () => {
+    const html = renderTile(card('appaloosa', 'spades', 'A'));
     expect(html).not.toContain('card-scan-face');
     expect(html).not.toContain('card-artwork');
     expect(html).toContain('card-corner');
-    expect(html).toContain('Ống ngắm');
   });
 
   it('keeps scanned faces selectable with accessible pressed state', () => {

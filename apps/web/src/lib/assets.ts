@@ -49,6 +49,8 @@ import bangKHeartsFace from '../../../../assets/web/cards/bang-K-hearts.webp';
 import bangQDiamondsFace from '../../../../assets/web/cards/bang-Q-diamonds.webp';
 import bangQHeartsFace from '../../../../assets/web/cards/bang-Q-hearts.webp';
 import barrelQSpadesFace from '../../../../assets/web/cards/barrel-Q-spades.webp';
+import barrelKSpadesFace from '../../../../assets/web/cards/barrel-K-spades.webp';
+import beer10HeartsFace from '../../../../assets/web/cards/beer-10-hearts.webp';
 import beer6HeartsFace from '../../../../assets/web/cards/beer-6-hearts.webp';
 import beer7HeartsFace from '../../../../assets/web/cards/beer-7-hearts.webp';
 import beer8HeartsFace from '../../../../assets/web/cards/beer-8-hearts.webp';
@@ -77,6 +79,7 @@ import missed5SpadesFace from '../../../../assets/web/cards/missed-5-spades.webp
 import missed6SpadesFace from '../../../../assets/web/cards/missed-6-spades.webp';
 import missed7SpadesFace from '../../../../assets/web/cards/missed-7-spades.webp';
 import missed8SpadesFace from '../../../../assets/web/cards/missed-8-spades.webp';
+import missed10ClubsFace from '../../../../assets/web/cards/missed-10-clubs.webp';
 import missedAClubsFace from '../../../../assets/web/cards/missed-A-clubs.webp';
 import missedJClubsFace from '../../../../assets/web/cards/missed-J-clubs.webp';
 import missedKClubsFace from '../../../../assets/web/cards/missed-K-clubs.webp';
@@ -93,6 +96,7 @@ import saloon5HeartsFace from '../../../../assets/web/cards/saloon-5-hearts.webp
 import schofieldJClubsFace from '../../../../assets/web/cards/schofield-J-clubs.webp';
 import schofieldKSpadesFace from '../../../../assets/web/cards/schofield-K-spades.webp';
 import schofieldQClubsFace from '../../../../assets/web/cards/schofield-Q-clubs.webp';
+import scopeASpadesFace from '../../../../assets/web/cards/scope-A-spades.webp';
 import stagecoach9SpadesFace from '../../../../assets/web/cards/stagecoach-9-spades.webp';
 import volcanic10ClubsFace from '../../../../assets/web/cards/volcanic-10-clubs.webp';
 import volcanic10SpadesFace from '../../../../assets/web/cards/volcanic-10-spades.webp';
@@ -115,6 +119,7 @@ import remingtonArtwork from '../../../../assets/web/artwork/remington.webp';
 import revCarabineArtwork from '../../../../assets/web/artwork/rev_carabine.webp';
 import saloonArtwork from '../../../../assets/web/artwork/saloon.webp';
 import schofieldArtwork from '../../../../assets/web/artwork/schofield.webp';
+import scopeArtwork from '../../../../assets/web/artwork/scope.webp';
 import stagecoachArtwork from '../../../../assets/web/artwork/stagecoach.webp';
 import volcanicArtwork from '../../../../assets/web/artwork/volcanic.webp';
 import wellsFargoArtwork from '../../../../assets/web/artwork/wells_fargo.webp';
@@ -168,6 +173,8 @@ export const CARD_FACE_ASSETS: Record<string, string> = {
   'bang-Q-diamonds': bangQDiamondsFace,
   'bang-Q-hearts': bangQHeartsFace,
   'barrel-Q-spades': barrelQSpadesFace,
+  'barrel-K-spades': barrelKSpadesFace,
+  'beer-10-hearts': beer10HeartsFace,
   'beer-6-hearts': beer6HeartsFace,
   'beer-7-hearts': beer7HeartsFace,
   'beer-8-hearts': beer8HeartsFace,
@@ -196,6 +203,7 @@ export const CARD_FACE_ASSETS: Record<string, string> = {
   'missed-6-spades': missed6SpadesFace,
   'missed-7-spades': missed7SpadesFace,
   'missed-8-spades': missed8SpadesFace,
+  'missed-10-clubs': missed10ClubsFace,
   'missed-A-clubs': missedAClubsFace,
   'missed-J-clubs': missedJClubsFace,
   'missed-K-clubs': missedKClubsFace,
@@ -212,6 +220,7 @@ export const CARD_FACE_ASSETS: Record<string, string> = {
   'schofield-J-clubs': schofieldJClubsFace,
   'schofield-K-spades': schofieldKSpadesFace,
   'schofield-Q-clubs': schofieldQClubsFace,
+  'scope-A-spades': scopeASpadesFace,
   'stagecoach-9-spades': stagecoach9SpadesFace,
   'volcanic-10-clubs': volcanic10ClubsFace,
   'volcanic-10-spades': volcanic10SpadesFace,
@@ -241,6 +250,7 @@ export const CARD_ARTWORK_ASSETS: Record<string, string> = {
   rev_carabine: revCarabineArtwork,
   saloon: saloonArtwork,
   schofield: schofieldArtwork,
+  scope: scopeArtwork,
   stagecoach: stagecoachArtwork,
   volcanic: volcanicArtwork,
   wells_fargo: wellsFargoArtwork,

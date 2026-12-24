@@ -864,7 +864,6 @@ function handleDuel(
       as: 'bang',
       reason: 'duel',
     });
-    checkSuzyLafayette(state, events, actor);
     const previous = pending.playerId;
     pending.playerId = pending.otherPlayerId;
     pending.otherPlayerId = previous;
@@ -1052,6 +1051,7 @@ function handleDiscardExcess(
   for (const cardId of action.cardIds) {
     discardFromHand(state, events, actor, cardId, 'hand_limit');
   }
+  checkSuzyLafayette(state, events, actor);
   state.pending = null;
   state.stack.push({ kind: 'start_turn', fromSeat: actor.seat });
 }
@@ -1777,7 +1777,6 @@ function handlePlayCard(
       card,
       targetId: target.userId,
     });
-    checkSuzyLafayette(state, events, actor);
     state.pending = {
       kind: 'duel',
       playerId: target.userId,
@@ -2044,6 +2043,13 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
         frame.sourceCardId,
         frame.reason,
       );
+      if (frame.reason === 'duel') {
+        const duelists = new Set([frame.targetId, frame.sourcePlayerId]);
+        for (const playerId of duelists) {
+          const player = playerId ? playerById(state, playerId) : undefined;
+          if (player?.alive && player.hp > 0) checkSuzyLafayette(state, events, player);
+        }
+      }
       return;
     }
 
