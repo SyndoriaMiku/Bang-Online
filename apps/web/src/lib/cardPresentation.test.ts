@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_CHARACTERS, BASE_CHARACTERS, CARD_DEFINITIONS, MODE_CONFIGS, canStartMode } from '@bang/game';
+import { ALL_CHARACTERS, BASE_CHARACTERS, CARD_DEFINITIONS, LATER_CHARACTERS, MODE_CONFIGS, canStartMode } from '@bang/game';
 import { CARD_LABELS, SUIT_SYMBOLS, basicStartRange, canJoinWithBasicPool, canStartWithBasicPool } from './cardPresentation';
 import { CHARACTER_ASSETS, CHARACTER_PORTRAIT_ASSETS, ROLE_ASSETS } from './assets';
 
@@ -38,13 +38,20 @@ describe('cardPresentation', () => {
   });
 
   it('maps each Basic and Dodge City character and role to a bundled art file', () => {
+    const laterIds = new Set(LATER_CHARACTERS.map((character) => character.id));
     for (const character of ALL_CHARACTERS) {
+      if (laterIds.has(character.id)) {
+        expect(CHARACTER_ASSETS[character.id], character.id).toBeUndefined();
+        expect(CHARACTER_PORTRAIT_ASSETS[character.id], character.id).toBeUndefined();
+        continue;
+      }
       expect(CHARACTER_ASSETS[character.id], character.id).toBeTruthy();
       expect(CHARACTER_ASSETS[character.id]).toMatch(/\.(png|webp)$/);
       expect(CHARACTER_PORTRAIT_ASSETS[character.id], character.id).toBeTruthy();
       expect(CHARACTER_PORTRAIT_ASSETS[character.id]).toMatch(/portraits\/.+\.webp$/);
     }
-    expect(ALL_CHARACTERS).toHaveLength(31);
+    expect(ALL_CHARACTERS).toHaveLength(34);
+    expect(LATER_CHARACTERS.map((character) => character.id).sort()).toEqual(['flint-westwood', 'greygory-deck', 'tuco-franziskaner']);
     expect(Object.keys(CHARACTER_PORTRAIT_ASSETS)).toHaveLength(31);
     expect(Object.keys(ROLE_ASSETS).sort()).toEqual(['deputy', 'outlaw', 'renegade', 'sheriff']);
   });

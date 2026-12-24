@@ -76,8 +76,10 @@ export interface PlayerState {
   bangUsedThisTurn: number;
   /** Ability copied by Vera Custer until her next turn. */
   copiedCharacterId: string | null;
-  docHolidayUsedThisTurn: boolean;
+  /** Characters drawn by Greygory Deck for the current turn. */
+  drawnCharacterIds: string[];
   joseDelgadoUsedThisTurn: number;
+  flintWestwoodUsedThisTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }
@@ -199,7 +201,7 @@ export type Frame =
   | { kind: 'start_turn'; seat?: number; fromSeat?: number }
   | { kind: 'dynamite_check'; playerId: string; turnId: number }
   | { kind: 'jail_check'; playerId: string; turnId: number }
-  | { kind: 'draw_phase'; playerId: string; turnId: number; veraResolved?: boolean }
+  | { kind: 'draw_phase'; playerId: string; turnId: number }
   | { kind: 'draw_phase_resolve'; playerId: string; turnId: number; modifier: DrawModifier }
   | { kind: 'molly_duel_draw'; draws: Record<string, number> }
   | {
@@ -260,11 +262,11 @@ export type GameAction =
   | { type: 'choose_draw_modifier'; modifier: DrawModifier }
   | { type: 'kit_choose'; cardIds: string[] }
   | { type: 'jesse_source'; source: string }
-  | { type: 'pedro_source'; source: 'deck' | 'discard' }
+  | { type: 'pedro_source'; source: 'deck' | 'discard'; cardId?: string }
   | { type: 'sid_heal'; cardIds: string[] }
   | {
       type: 'character_ability';
-      ability: 'chuck-wengam' | 'jose-delgado' | 'doc-holiday';
+      ability: 'chuck-wengam' | 'jose-delgado' | 'doc-holiday' | 'flint-westwood';
       cardId?: string;
       cardIds?: string[];
       targetId?: string;
@@ -334,13 +336,14 @@ export interface PublicPlayerView {
   inPlay: CardInstance[];
   bangUsedThisTurn: number;
   copiedCharacterId: string | null;
+  drawnCharacterIds: string[];
   hasDrafted: boolean;
 }
 
 export interface SelfPlayerView extends PublicPlayerView {
   hand: CardInstance[];
-  docHolidayUsedThisTurn: boolean;
   joseDelgadoUsedThisTurn: number;
+  flintWestwoodUsedThisTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }

@@ -1,5 +1,5 @@
 import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
-import { BASE_CHARACTERS, DODGE_CITY_CHARACTERS } from './characters';
+import { BASE_CHARACTERS, DODGE_CITY_CHARACTERS, LATER_CHARACTERS } from './characters';
 import { createDeckForPacks } from './cards';
 import { addEvent } from './events';
 import { shuffleInPlace } from './rng';
@@ -34,7 +34,7 @@ export function createGame(options: GameOptions): GameState {
 
   const draftOptions = draftOptionsForPacks(selectedPacks);
   const defaultPool = selectedPacks.includes('dodge-city')
-    ? [...BASE_CHARACTERS, ...DODGE_CITY_CHARACTERS]
+    ? [...BASE_CHARACTERS, ...DODGE_CITY_CHARACTERS, ...LATER_CHARACTERS]
     : BASE_CHARACTERS;
   const pool = (options.characterPool ?? defaultPool).map((c) => ({ ...c }));
   if (pool.length < count * draftOptions) {
@@ -72,8 +72,9 @@ export function createGame(options: GameOptions): GameState {
     alive: true,
     bangUsedThisTurn: 0,
     copiedCharacterId: null,
-    docHolidayUsedThisTurn: false,
+    drawnCharacterIds: [],
     joseDelgadoUsedThisTurn: 0,
+    flintWestwoodUsedThisTurn: false,
     draftOptions: characterDeck
       .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),

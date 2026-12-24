@@ -3,8 +3,8 @@ import { CARD_DEFINITIONS, type CardInstance, type GameView, type ModeId, type P
 export type TargetMode = 'hand' | 'inPlay';
 export type TargetCandidate = PublicPlayerView & { availableModes?: TargetMode[] };
 
-function hasAbility(player: Pick<PublicPlayerView, 'characterIds' | 'copiedCharacterId'>, id: string): boolean {
-  return player.characterIds.includes(id) || player.copiedCharacterId === id;
+function hasAbility(player: Pick<PublicPlayerView, 'characterIds' | 'copiedCharacterId' | 'drawnCharacterIds'>, id: string): boolean {
+  return player.characterIds.includes(id) || player.copiedCharacterId === id || player.drawnCharacterIds.includes(id);
 }
 
 const WEAPON_KEYS = ['schofield', 'remington', 'rev_carabine', 'winchester', 'volcanic'];

@@ -140,7 +140,8 @@ describe('buildPendingAction', () => {
     expect(buildPendingAction(jesse, { source: 'u9' })).toBeNull();
 
     const pedro: PendingState = { kind: 'pedro_source', playerId: 'u1', canDiscard: true };
-    expect(buildPendingAction(pedro, { source: 'discard' })).toEqual({ type: 'pedro_source', source: 'discard' });
+    expect(buildPendingAction(pedro, { source: 'discard', cardId: 'd1' })).toEqual({ type: 'pedro_source', source: 'discard', cardId: 'd1' });
+    expect(buildPendingAction(pedro, { source: 'discard' })).toBeNull();
     expect(buildPendingAction(pedro, { source: 'deck' })).toEqual({ type: 'pedro_source', source: 'deck' });
   });
 

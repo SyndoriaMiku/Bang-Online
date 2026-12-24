@@ -37,9 +37,17 @@ export const DODGE_CITY_CHARACTERS: CharacterDefinition[] = [
   { id: 'vera-custer', name: 'Vera Custer', hp: 3 },
 ];
 
+// Characters from later expansions with balance updates; scans/artwork will be added when available.
+export const LATER_CHARACTERS: CharacterDefinition[] = [
+  { id: 'tuco-franziskaner', name: 'Tuco Franziskaner', hp: 4 },
+  { id: 'greygory-deck', name: 'Greygory Deck', hp: 3 },
+  { id: 'flint-westwood', name: 'Flint Westwood', hp: 4 },
+];
+
 export const ALL_CHARACTERS: CharacterDefinition[] = [
   ...BASE_CHARACTERS,
   ...DODGE_CITY_CHARACTERS,
+  ...LATER_CHARACTERS,
 ];
 
 export const BASE_CHARACTERS_BY_ID: Record<string, CharacterDefinition> = Object.fromEntries(

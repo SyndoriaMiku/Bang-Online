@@ -121,7 +121,7 @@ describe('FFA Turbo same-player character pairs', () => {
     expect(result.state.pending).toMatchObject({ kind: 'bang_respond', requiresMisses: 1 });
   });
 
-  it('Greg Digger + Herb Hunter: another elimination heals 2, draws 2, and keeps FFA reward', () => {
+  it('Greg Digger + Herb Hunter: another elimination heals 2, raises max HP by 2, draws 1, and keeps FFA reward', () => {
     const state = turbo3(['greg-digger', 'herb-hunter']);
     const [p0, , p2] = state.players;
     p0!.hp = 2;
@@ -139,11 +139,12 @@ describe('FFA Turbo same-player character pairs', () => {
     });
     const dead = applyAction(shot.state, p2!.userId, { type: 'bang_respond', choice: 'pass' });
     expect(dead.state.players[2]!.alive).toBe(false);
+    expect(dead.state.players[0]!.maxHp).toBe(7);
     expect(dead.state.players[0]!.hp).toBe(4);
-    expect(dead.state.players[0]!.hand).toHaveLength(5);
+    expect(dead.state.players[0]!.hand).toHaveLength(4);
   });
 
-  it('Vulture Sam + Herb Hunter: takes the victim cards, draws reward + 2, and clears placedTurnId', () => {
+  it('Vulture Sam + Herb Hunter: takes the victim cards, draws reward + 1, and clears placedTurnId', () => {
     const state = turbo3(['vulture-sam', 'herb-hunter']);
     const [p0, , p2] = state.players;
     p0!.hand = [card('bang', '2', 'clubs', 'vh-shot')];
@@ -163,7 +164,7 @@ describe('FFA Turbo same-player character pairs', () => {
     const dead = applyAction(shot.state, p2!.userId, { type: 'bang_respond', choice: 'pass' });
     const ids = dead.state.players[0]!.hand.map((item) => item.id);
     expect(ids).toEqual(expect.arrayContaining(['vh-hand', 'vh-gear']));
-    expect(dead.state.players[0]!.hand).toHaveLength(7);
+    expect(dead.state.players[0]!.hand).toHaveLength(6);
     expect(dead.state.players[0]!.hand.find((item) => item.id === 'vh-gear')?.placedTurnId).toBeUndefined();
     expect(dead.state.players[2]!.inPlay).toHaveLength(0);
   });
@@ -332,10 +333,13 @@ describe('FFA Turbo same-player character pairs', () => {
     expect(result.state.players[0]!.hand.map((item) => item.id)).toEqual(['ds-draw']);
   });
 
-  it('Jose Delgado + Suzy Lafayette: discarding the last blue card draws 1 then draws 2', () => {
+  it('Jose Delgado + Suzy Lafayette: discarding the last 2 blue cards draws 1 then draws 2', () => {
     const state = turbo2(['jose-delgado', 'suzy-lafayette']);
     const p0 = state.players[0]!;
-    p0.hand = [card('barrel', 'Q', 'spades', 'js-blue')];
+    p0.hand = [
+      card('barrel', 'Q', 'spades', 'js-blue-1'),
+      card('scope', 'A', 'spades', 'js-blue-2'),
+    ];
     state.deck = [
       card('missed', '2', 'spades', 'js-1'),
       card('missed', '3', 'spades', 'js-2'),
@@ -344,7 +348,7 @@ describe('FFA Turbo same-player character pairs', () => {
     const result = applyAction(state, p0.userId, {
       type: 'character_ability',
       ability: 'jose-delgado',
-      cardId: 'js-blue',
+      cardIds: ['js-blue-1', 'js-blue-2'],
     });
     expect(result.state.players[0]!.hand.map((item) => item.id)).toEqual(['js-1', 'js-2', 'js-3']);
   });
@@ -726,7 +730,7 @@ describe('character and equipment interactions', () => {
     expect(hit2.state.players[2]!.hp).toBe(p2!.hp - 2);
   });
 
-  it('Doc Holiday needs a weapon or Scope to reach a target at distance 2', () => {
+  it('Doc Holiday can shoot a target at distance 2 without needing a weapon or Scope', () => {
     const build = () =>
       createPlayState({
         mode: 'ffa',
@@ -736,29 +740,15 @@ describe('character and equipment interactions', () => {
     const far = build();
     resetTurn(far);
     far.players[0]!.hand = [card('beer', '6', 'hearts', 'dh-1'), card('beer', '7', 'hearts', 'dh-2')];
-    expectGameError(
-      () =>
-        applyAction(far, far.players[0]!.userId, {
-          type: 'character_ability',
-          ability: 'doc-holiday',
-          cardIds: ['dh-1', 'dh-2'],
-          targetId: far.players[2]!.userId,
-        }),
-      'OUT_OF_RANGE',
-    );
-    const armed = build();
-    resetTurn(armed);
-    armed.players[0]!.inPlay = [card('schofield', 'J', 'clubs', 'dh-schofield')];
-    armed.players[0]!.hand = [card('beer', '6', 'hearts', 'dh-3'), card('beer', '7', 'hearts', 'dh-4')];
-    const result = applyAction(armed, armed.players[0]!.userId, {
+    const result = applyAction(far, far.players[0]!.userId, {
       type: 'character_ability',
       ability: 'doc-holiday',
-      cardIds: ['dh-3', 'dh-4'],
-      targetId: armed.players[2]!.userId,
+      cardIds: ['dh-1', 'dh-2'],
+      targetId: far.players[2]!.userId,
     });
     expect(result.state.pending).toMatchObject({
       kind: 'bang_respond',
-      playerId: armed.players[2]!.userId,
+      playerId: far.players[2]!.userId,
     });
   });
 

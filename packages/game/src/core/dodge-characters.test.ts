@@ -20,7 +20,7 @@ function expectGameError(fn: () => unknown, code?: string): void {
 }
 
 describe('Dodge City character draft and pool', () => {
-  it('uses the 31-character Basic + Dodge City pool and 3 draft options', () => {
+  it('uses the 34-character Basic + Dodge City + later expansion pool and 3 draft options', () => {
     const players = Array.from({ length: 8 }, (_, i) => ({
       userId: `p${i}`,
       username: `player${i}`,
@@ -32,7 +32,10 @@ describe('Dodge City character draft and pool', () => {
       seed: 42,
     });
     expect(state.selectedPacks).toEqual(['basic', 'dodge-city']);
-    expect(Object.keys(state.characters)).toHaveLength(31);
+    expect(Object.keys(state.characters)).toHaveLength(34);
+    expect(state.characters['tuco-franziskaner']?.hp).toBe(4);
+    expect(state.characters['greygory-deck']?.hp).toBe(3);
+    expect(state.characters['flint-westwood']?.hp).toBe(4);
     expect(state.characters['apache-kid']?.hp).toBe(3);
     expect(state.characters['belle-star']?.hp).toBe(4);
     expect(state.players.every((p) => p.draftOptions.length === 3)).toBe(true);
@@ -65,8 +68,9 @@ describe('Dodge City character draft and pool', () => {
     const view = getGameView(state, state.players[0]!.userId);
     expect(view.you.copiedCharacterId).toBeNull();
     expect(view.players[1]!.copiedCharacterId).toBeNull();
-    expect(view.you.docHolidayUsedThisTurn).toBe(false);
     expect(view.you.joseDelgadoUsedThisTurn).toBe(0);
+    expect(view.you.flintWestwoodUsedThisTurn).toBe(false);
+    expect(view.you.drawnCharacterIds).toEqual([]);
   });
 });
 
@@ -272,67 +276,50 @@ describe('Dodge City character abilities', () => {
     );
   });
 
-  it('Doc Holiday discards 2 cards for one BANG! effect per turn and ignores Apache Kid only if both are diamonds', () => {
+  it('Doc Holiday discards 2 cards for unlimited BANG! effects with no range limit, ignoring Apache Kid only if both are diamonds', () => {
     const state = createPlayState({
-      mode: 'ffa',
-      playerCount: 3,
-      chars: [['doc-holiday'], ['plain-1'], ['plain-2']],
-    });
-    resetTurn(state);
-    const [doc, target, far] = state.players;
-    doc!.hand = [
-      card('beer', '6', 'hearts', 'doc-c1'),
-      card('missed', '2', 'spades', 'doc-c2'),
-      card('beer', '7', 'hearts', 'doc-c3'),
-    ];
-    target!.hand = [];
-    const shot = applyAction(state, doc!.userId, {
-      type: 'character_ability',
-      ability: 'doc-holiday',
-      cardIds: ['doc-c1', 'doc-c2'],
-      targetId: target!.userId,
-    });
-    expect(shot.state.pending).toMatchObject({
-      kind: 'bang_respond',
-      playerId: target!.userId,
-      sourcePlayerId: doc!.userId,
-    });
-    expect(shot.state.players[0]!.hand.map((c) => c.id)).toEqual(['doc-c3']);
-    expect(shot.state.players[0]!.bangUsedThisTurn).toBe(0);
-    expect(shot.state.players[0]!.docHolidayUsedThisTurn).toBe(true);
-    const hit = applyAction(shot.state, target!.userId, { type: 'bang_respond', choice: 'pass' });
-    expect(hit.state.players[1]!.hp).toBe(target!.hp - 1);
-    expectGameError(
-      () =>
-        applyAction(hit.state, doc!.userId, {
-          type: 'character_ability',
-          ability: 'doc-holiday',
-          cardIds: ['doc-c3'],
-          targetId: far!.userId,
-        }),
-      'INVALID_ACTION',
-    );
-
-    const farState = createPlayState({
       mode: 'ffa',
       playerCount: 4,
       chars: [['doc-holiday'], ['plain-1'], ['plain-2'], ['plain-3']],
     });
-    resetTurn(farState);
-    farState.players[0]!.hand = [
-      card('beer', '6', 'hearts', 'far-c1'),
-      card('beer', '7', 'hearts', 'far-c2'),
+    resetTurn(state);
+    const [doc, near, far] = state.players;
+    doc!.hand = [
+      card('beer', '6', 'hearts', 'doc-c1'),
+      card('missed', '2', 'spades', 'doc-c2'),
+      card('beer', '7', 'hearts', 'doc-c3'),
+      card('beer', '8', 'hearts', 'doc-c4'),
     ];
-    expectGameError(
-      () =>
-        applyAction(farState, farState.players[0]!.userId, {
-          type: 'character_ability',
-          ability: 'doc-holiday',
-          cardIds: ['far-c1', 'far-c2'],
-          targetId: farState.players[2]!.userId,
-        }),
-      'OUT_OF_RANGE',
-    );
+    near!.hand = [];
+    far!.hand = [];
+    const shot = applyAction(state, doc!.userId, {
+      type: 'character_ability',
+      ability: 'doc-holiday',
+      cardIds: ['doc-c1', 'doc-c2'],
+      targetId: near!.userId,
+    });
+    expect(shot.state.pending).toMatchObject({
+      kind: 'bang_respond',
+      playerId: near!.userId,
+      sourcePlayerId: doc!.userId,
+    });
+    expect(shot.state.players[0]!.hand.map((c) => c.id)).toEqual(['doc-c3', 'doc-c4']);
+    expect(shot.state.players[0]!.bangUsedThisTurn).toBe(0);
+    const hit = applyAction(shot.state, near!.userId, { type: 'bang_respond', choice: 'pass' });
+    expect(hit.state.players[1]!.hp).toBe(near!.hp - 1);
+    // No range limit and no per-turn cap: the same turn can shoot a farther player again.
+    const second = applyAction(hit.state, doc!.userId, {
+      type: 'character_ability',
+      ability: 'doc-holiday',
+      cardIds: ['doc-c3', 'doc-c4'],
+      targetId: far!.userId,
+    });
+    expect(second.state.pending).toMatchObject({
+      kind: 'bang_respond',
+      playerId: far!.userId,
+      sourcePlayerId: doc!.userId,
+    });
+    expect(second.state.players[0]!.hand).toHaveLength(0);
 
     const apacheState = createPlayState({
       mode: 'ffa',
@@ -341,8 +328,8 @@ describe('Dodge City character abilities', () => {
     });
     resetTurn(apacheState);
     apacheState.players[0]!.hand = [
-      card('beer', '6', 'diamonds', 'ap-d1'),
-      card('missed', '8', 'diamonds', 'ap-d2'),
+      card('missed', '8', 'diamonds', 'ap-d1'),
+      card('missed', '9', 'diamonds', 'ap-d2'),
     ];
     expectGameError(
       () =>
@@ -484,7 +471,7 @@ describe('Dodge City character abilities', () => {
     expect(dodged.state.players[1]!.hand).toHaveLength(0);
   });
 
-  it('Greg Digger heals 2 and Herb Hunter draws 2 when another player is eliminated', () => {
+  it('Greg Digger heals 2 and gains +2 max HP, while Herb Hunter draws 1 when another player is eliminated', () => {
     const state = createPlayState({
       mode: 'ffa',
       playerCount: 3,
@@ -496,6 +483,7 @@ describe('Dodge City character abilities', () => {
     victim!.hp = 1;
     victim!.hand = [];
     greg!.hp = 2;
+    const maxBefore = greg!.maxHp;
     const shot = applyAction(state, killer!.userId, {
       type: 'play_card',
       cardId: 'kill-shot',
@@ -503,7 +491,8 @@ describe('Dodge City character abilities', () => {
     });
     const dead = applyAction(shot.state, victim!.userId, { type: 'bang_respond', choice: 'pass' });
     expect(dead.state.players[2]!.alive).toBe(false);
-    expect(dead.state.players[1]!.hp).toBe(Math.min(greg!.maxHp, 4));
+    expect(dead.state.players[1]!.maxHp).toBe(maxBefore + 2);
+    expect(dead.state.players[1]!.hp).toBe(Math.min(maxBefore + 2, 4));
 
     const herbState = createPlayState({
       mode: 'ffa',
@@ -529,10 +518,10 @@ describe('Dodge City character abilities', () => {
       choice: 'pass',
     });
     expect(herbDead.state.players[2]!.alive).toBe(false);
-    expect(herbDead.state.players[1]!.hand).toHaveLength(2);
+    expect(herbDead.state.players[1]!.hand).toHaveLength(1);
   });
 
-  it('Jose Delgado discards a blue card to draw 2, at most twice per turn', () => {
+  it('Jose Delgado discards 2 blue cards to draw 2, once per turn', () => {
     const state = createPlayState({
       mode: 'ffa',
       playerCount: 2,
@@ -544,32 +533,49 @@ describe('Dodge City character abilities', () => {
       card('barrel', 'Q', 'spades', 'jose-blue-1'),
       card('scope', 'A', 'spades', 'jose-blue-2'),
       card('beer', '6', 'hearts', 'jose-brown'),
+      card('mustang', '8', 'hearts', 'jose-blue-3'),
+      card('hideout', 'K', 'diamonds', 'jose-blue-4'),
     ];
     state.deck = Array.from({ length: 6 }, (_, i) =>
       card('missed', '2', 'spades', `jose-draw-${i}`),
     );
-    const first = applyAction(state, p0.userId, {
+    const used = applyAction(state, p0.userId, {
       type: 'character_ability',
       ability: 'jose-delgado',
-      cardId: 'jose-blue-1',
+      cardIds: ['jose-blue-1', 'jose-blue-2'],
     }).state;
-    expect(first.players[0]!.joseDelgadoUsedThisTurn).toBe(1);
-    expect(first.players[0]!.hand).toHaveLength(4);
-    const second = applyAction(first, p0.userId, {
-      type: 'character_ability',
-      ability: 'jose-delgado',
-      cardId: 'jose-blue-2',
-    }).state;
-    expect(second.players[0]!.joseDelgadoUsedThisTurn).toBe(2);
-    expect(second.players[0]!.hand).toHaveLength(5);
+    expect(used.players[0]!.joseDelgadoUsedThisTurn).toBe(1);
+    expect(used.players[0]!.hand).toHaveLength(5);
+    expect(used.players[0]!.hand.some((c) => c.id === 'jose-blue-1')).toBe(false);
+    expect(used.players[0]!.hand.some((c) => c.id === 'jose-blue-2')).toBe(false);
     expectGameError(
       () =>
-        applyAction(second, p0.userId, {
+        applyAction(used, p0.userId, {
           type: 'character_ability',
           ability: 'jose-delgado',
-          cardId: second.players[0]!.hand[0]!.id,
+          cardIds: ['jose-blue-3', 'jose-blue-4'],
         }),
       'INVALID_ACTION',
+    );
+
+    const invalid = createPlayState({
+      mode: 'ffa',
+      playerCount: 2,
+      chars: [['jose-delgado'], ['plain-1']],
+    });
+    resetTurn(invalid);
+    invalid.players[0]!.hand = [
+      card('barrel', 'Q', 'spades', 'jose-only-blue'),
+      card('beer', '6', 'hearts', 'jose-not-blue'),
+    ];
+    expectGameError(
+      () =>
+        applyAction(invalid, invalid.players[0]!.userId, {
+          type: 'character_ability',
+          ability: 'jose-delgado',
+          cardIds: ['jose-only-blue', 'jose-not-blue'],
+        }),
+      'CARD_UNPLAYABLE',
     );
   });
 
@@ -846,7 +852,7 @@ describe('Dodge City character abilities', () => {
     expect(saved.state.players[1]!.hp).toBe(2);
   });
 
-  it('Vera Custer copies another character until her next turn and uses the copied ability immediately', () => {
+  it('Vera Custer copies another living character after drawing, retains it through Jail, and can skip', () => {
     const state = createPlayState({
       mode: 'ffa',
       playerCount: 2,
@@ -863,12 +869,14 @@ describe('Dodge City character abilities', () => {
     state.stack = [{ kind: 'draw_phase', playerId: vera.userId, turnId: state.turnId }];
     advance(state, []);
     expect(state.pending).toMatchObject({ kind: 'vera_custer_copy', playerId: vera.userId });
+    expect(state.players[0]!.hand.map((c) => c.id)).toEqual(['vera-1', 'vera-2']);
     const copied = applyAction(state, vera.userId, {
       type: 'choose_vera_copy',
       characterId: 'pixie-pete',
     }).state;
     expect(copied.players[0]!.copiedCharacterId).toBe('pixie-pete');
-    expect(copied.players[0]!.hand.map((c) => c.id)).toEqual(['vera-1', 'vera-2', 'vera-3']);
+    expect(copied.turnStep).toBe('play');
+    expect(copied.players[0]!.hand).toHaveLength(2);
 
     const activeState = createPlayState({
       mode: 'ffa',
@@ -887,11 +895,52 @@ describe('Dodge City character abilities', () => {
       type: 'choose_vera_copy',
       characterId: 'chuck-wengam',
     }).state;
+    expect(chosen.pending).toBeNull();
     const hpBefore = chosen.players[0]!.hp;
     const used = applyAction(chosen, chosen.players[0]!.userId, {
       type: 'character_ability',
       ability: 'chuck-wengam',
     }).state;
     expect(used.players[0]!.hp).toBe(hpBefore - 1);
+
+    const skipState = createPlayState({
+      mode: 'ffa',
+      playerCount: 2,
+      chars: [['vera-custer'], ['chuck-wengam']],
+    });
+    resetTurn(skipState);
+    skipState.pending = null;
+    skipState.players[0]!.hand = [];
+    skipState.deck = [card('missed', '2', 'spades', 'vera-s1'), card('missed', '3', 'spades', 'vera-s2')];
+    skipState.stack = [{ kind: 'draw_phase', playerId: skipState.players[0]!.userId, turnId: skipState.turnId }];
+    advance(skipState, []);
+    const skipped = applyAction(skipState, skipState.players[0]!.userId, {
+      type: 'choose_vera_copy',
+      characterId: '',
+    }).state;
+    expect(skipped.players[0]!.copiedCharacterId).toBeNull();
+    expect(skipped.turnStep).toBe('play');
+
+    // Jail skip keeps the previously copied ability and does not offer a new copy.
+    const jailed = createPlayState({
+      mode: 'ffa',
+      playerCount: 3,
+      chars: [['vera-custer'], ['plain-1'], ['plain-2']],
+    });
+    resetTurn(jailed);
+    jailed.pending = null;
+    jailed.stack = [];
+    jailed.players[0]!.copiedCharacterId = 'chuck-wengam';
+    jailed.players[0]!.inPlay = [card('jail', 'J', 'spades', 'vera-jail')];
+    jailed.players[0]!.hand = [];
+    jailed.deck = [
+      card('missed', '2', 'clubs', 'jail-fail'),
+      card('missed', '3', 'spades', 'next-1'),
+      card('missed', '4', 'spades', 'next-2'),
+      card('missed', '5', 'spades', 'next-3'),
+    ];
+    jailed.stack.push({ kind: 'start_turn', seat: 0 });
+    advance(jailed, []);
+    expect(jailed.players[0]!.copiedCharacterId).toBe('chuck-wengam');
   });
 });

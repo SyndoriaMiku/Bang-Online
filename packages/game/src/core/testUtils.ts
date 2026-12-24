@@ -121,8 +121,8 @@ export function resetTurn(state: GameState, seat = 0): void {
   state.winner = null;
   for (const p of state.players) {
     p.bangUsedThisTurn = 0;
-    p.docHolidayUsedThisTurn = false;
     p.joseDelgadoUsedThisTurn = 0;
+    p.flintWestwoodUsedThisTurn = false;
   }
 }
 
