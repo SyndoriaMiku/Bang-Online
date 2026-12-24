@@ -1152,6 +1152,9 @@ function handleLethalRespond(
       discardFromHand(state, events, actor, cardId, 'sid_heal');
     }
     checkSuzyLafayette(state, events, actor);
+    for (let i = 0; i < cardIds.length; i += 1) {
+      triggerMollyStarkOutOfTurn(state, events, actor, 'sid_heal');
+    }
     actor.hp += 1;
     addEvent(events, 'heal', {
       playerId: actor.userId,
@@ -2160,6 +2163,9 @@ function handleCharacterAbility(
       hpAfter: actor.hp,
       reason: 'chuck-wengam',
     });
+    if (hasCharacter(actor, 'bart-cassidy')) {
+      drawCards(state, events, actor, 1, 'bart-cassidy');
+    }
     addEvent(events, 'ability_used', {
       playerId: actor.userId,
       ability: 'chuck-wengam',
