@@ -85,6 +85,13 @@ describe('Valley of Shadows characters', () => {
     expect(spadeShot.state.pending).toBeNull();
     expect(spadeShot.state.players[1]!.hp).toBe(3);
     expect(spadeShot.state.players[0]!.hand.map((c) => c.id)).toEqual(['cb-drawn-spade']);
+    expect(spadeShot.events).toContainEqual(
+      expect.objectContaining({
+        type: 'card_revealed',
+        reason: 'colorado-bill',
+        visibility: { to: bill!.userId },
+      }),
+    );
 
     const heartState = createPlayState({
       mode: 'ffa',
@@ -103,6 +110,13 @@ describe('Valley of Shadows characters', () => {
     });
     expect(heartShot.state.pending).toMatchObject({ kind: 'bang_respond', playerId: target2!.userId });
     expect(heartShot.state.players[0]!.hand.map((c) => c.id)).toEqual(['cb-drawn-heart']);
+    expect(heartShot.events).toContainEqual(
+      expect.objectContaining({
+        type: 'card_revealed',
+        reason: 'colorado-bill',
+        visibility: { to: bill2!.userId },
+      }),
+    );
   });
 
   it('Der Spot-Burst Ringer turns a Bang! into Gatling once per turn without using the Bang! limit', () => {

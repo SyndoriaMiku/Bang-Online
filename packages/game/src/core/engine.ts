@@ -2394,6 +2394,13 @@ function handlePlayCard(
     checkSuzyLafayette(state, events, actor);
     if (card.key === 'bang' && hasCharacter(actor, 'colorado-bill')) {
       const [drawn] = drawCards(state, events, actor, 1, 'colorado-bill');
+      if (drawn) {
+        addPrivateEvent(events, actor.userId, 'card_revealed', {
+          playerId: actor.userId,
+          card: drawn,
+          reason: 'colorado-bill',
+        });
+      }
       if (drawn?.suit === 'spades') {
         addEvent(events, 'ability_triggered', {
           playerId: actor.userId,

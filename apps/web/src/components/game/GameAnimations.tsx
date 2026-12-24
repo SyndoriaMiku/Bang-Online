@@ -5,7 +5,7 @@ import { cardLabel, getCharacterDescription, getCharacterName } from '../../lib/
 import type { Language, TranslationKey } from '../../lib/i18n';
 import { CardBack, CardTile } from './CardTile';
 
-export type AnimationCheck = 'jail' | 'dynamite' | 'barrel';
+export type AnimationCheck = 'jail' | 'dynamite' | 'barrel' | 'black-jack' | 'colorado-bill' | 'teren-kill';
 
 export type GameAnimation =
   | {
@@ -101,10 +101,22 @@ export function buildGameAnimations(args: {
       title = t('anim.dynamiteTitle');
       hint = t('anim.dynamiteHint');
       labels = outcomes.map((outcome) => t(outcome ? 'anim.dynamiteBoom' : 'anim.dynamiteSafe'));
-    } else {
+    } else if (check === 'barrel') {
       title = t('anim.barrelTitle');
       hint = t('anim.barrelHint');
       labels = outcomes.map((outcome) => t(outcome ? 'anim.barrelPass' : 'anim.barrelFail'));
+    } else if (check === 'black-jack') {
+      title = t('anim.blackJackTitle');
+      hint = t('anim.blackJackHint');
+      labels = outcomes.map((outcome) => t(outcome ? 'anim.blackJackRed' : 'anim.blackJackBlack'));
+    } else if (check === 'colorado-bill') {
+      title = t('anim.coloradoBillTitle');
+      hint = t('anim.coloradoBillHint');
+      labels = outcomes.map((outcome) => t(outcome ? 'anim.coloradoBillSpade' : 'anim.coloradoBillNormal'));
+    } else {
+      title = t('anim.terenKillTitle');
+      hint = t('anim.terenKillHint');
+      labels = outcomes.map((outcome) => t(outcome ? 'anim.terenKillSafe' : 'anim.terenKillDead'));
     }
     items.push({
       id: nextId('check'),
@@ -122,7 +134,8 @@ export function buildGameAnimations(args: {
 
   for (let index = 0; index < events.length; index += 1) {
     const event = events[index]!;
-    if (event.visibility !== 'public') continue;
+    const isPrivateReveal = event.type === 'card_revealed' && event.reason === 'colorado-bill';
+    if (event.visibility !== 'public' && !isPrivateReveal) continue;
     const type = event.type;
 
     if (type === 'draw_check') {
@@ -151,12 +164,18 @@ export function buildGameAnimations(args: {
       }
       continue;
     }
-    if (type === 'barrel_used' || type === 'card_revealed') {
-      if (type === 'card_revealed' && event.reason === 'black-jack') {
-        addAbility('black-jack', event.playerId);
+    if (type === 'card_revealed') {
+      const card = event.card as CardInstance | undefined;
+      if (event.reason === 'black-jack' && card) {
+        addCheck('black-jack', event.playerId, [card], [card.suit === 'hearts' || card.suit === 'diamonds']);
+      } else if (event.reason === 'colorado-bill' && card) {
+        addCheck('colorado-bill', event.playerId, [card], [card.suit === 'spades']);
+      } else if (event.reason === 'teren-kill' && card) {
+        addCheck('teren-kill', event.playerId, [card], [card.suit !== 'spades']);
       }
       continue;
     }
+    if (type === 'barrel_used') continue;
     if (type === 'dynamite_exploded' || type === 'dynamite_passed' || type === 'jail_escape' || type === 'jail_skip') {
       continue;
     }

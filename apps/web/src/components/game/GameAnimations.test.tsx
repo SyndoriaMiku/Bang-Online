@@ -82,6 +82,27 @@ describe('buildGameAnimations', () => {
     ]);
   });
 
+  it('animates Black Jack, Colorado Bill and Teren Kill card reveals as flip checks', () => {
+    const red = card('r1', 'beer', 'hearts', '6');
+    const spade = card('s1', 'missed', 'spades', '2');
+    const club = card('c1', 'beer', 'clubs', '6');
+    const items = build([
+      event('card_revealed', { playerId: 'u1', card: red, reason: 'black-jack' }),
+      event('card_revealed', { playerId: 'u1', card: spade, reason: 'colorado-bill' }, { to: 'u1' }),
+      event('card_revealed', { playerId: 'u2', card: club, reason: 'colorado-bill' }, { to: 'u2' }),
+      event('card_revealed', { playerId: 'u2', card: spade, reason: 'teren-kill' }),
+      event('card_revealed', { playerId: 'u2', card: club, reason: 'teren-kill' }),
+    ]);
+    expect(items).toHaveLength(5);
+    expect(items.map((item) => item.kind === 'check' ? [item.check, item.playerName, item.outcomes, item.labels] : item.kind)).toEqual([
+      ['black-jack', 'Alice', [true], ['anim.blackJackRed']],
+      ['colorado-bill', 'Alice', [true], ['anim.coloradoBillSpade']],
+      ['colorado-bill', 'Bob', [false], ['anim.coloradoBillNormal']],
+      ['teren-kill', 'Bob', [false], ['anim.terenKillDead']],
+      ['teren-kill', 'Bob', [true], ['anim.terenKillSafe']],
+    ]);
+  });
+
   it('keeps public stage events and skips private or folded events', () => {
     const items = build([
       event('card_drawn', { playerId: 'u1', card: card('p1'), reason: 'draw_phase' }, { to: 'u1' }),
