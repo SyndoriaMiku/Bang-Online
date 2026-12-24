@@ -294,6 +294,8 @@ button.seat-card.seat-targetable:hover { background: #f4e8c9; }
 .hand-fan-item .playing-card { width: clamp(54px,4.3vw,76px); height: clamp(78px,6.2vw,110px); }
 .hand-empty { display: grid; min-height: 65px; place-items: center; color: var(--muted); font: .7rem var(--sans); }
 .turn-controls { position: relative; z-index: 5; display: flex; min-height: 36px; justify-content: center; align-items: center; gap: .5rem; }
+.ability-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem; padding: .35rem .4rem; }
+.pat-choice { display: grid; justify-items: center; gap: .2rem; }
 .game-log,.log-help { padding: .75rem; border-bottom: 1px solid rgba(224,197,143,.15); }
 .game-log h3,.log-help h3 { color: var(--gold-light); font: 700 .76rem var(--sans); }
 .game-log ul { display: grid; gap: .32rem; max-height: 340px; overflow-y: auto; margin: 0; padding-left: .95rem; color: var(--ink-soft); font: .65rem/1.4 var(--sans); }

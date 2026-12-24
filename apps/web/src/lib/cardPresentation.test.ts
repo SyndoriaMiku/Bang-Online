@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASE_CHARACTERS, CARD_DEFINITIONS, MODE_CONFIGS, canStartMode } from '@bang/game';
+import { ALL_CHARACTERS, BASE_CHARACTERS, CARD_DEFINITIONS, MODE_CONFIGS, canStartMode } from '@bang/game';
 import { CARD_LABELS, SUIT_SYMBOLS, basicStartRange, canJoinWithBasicPool, canStartWithBasicPool } from './cardPresentation';
 import { CHARACTER_ASSETS, ROLE_ASSETS } from './assets';
 
@@ -19,7 +19,9 @@ describe('cardPresentation', () => {
     expect(basicStartRange('bang-classic')).toEqual({ min: 4, max: 7 });
     expect(basicStartRange('ffa')).toEqual({ min: 2, max: 7 });
     expect(basicStartRange('ffa-turbo')).toEqual({ min: 2, max: 7 });
-    expect(basicStartRange('bang-classic', ['basic', 'dodge-city'])).toEqual({ min: 4, max: 5 });
+    expect(basicStartRange('bang-classic', ['basic', 'dodge-city'])).toEqual({ min: 4, max: 8 });
+    expect(basicStartRange('ffa', ['basic', 'dodge-city'])).toEqual({ min: 2, max: 7 });
+    expect(basicStartRange('ffa-turbo', ['basic', 'dodge-city'])).toEqual({ min: 2, max: 7 });
     expect(canStartWithBasicPool('bang-classic', 4)).toBe(true);
     expect(canStartWithBasicPool('bang-classic', 3)).toBe(false);
     expect(canStartWithBasicPool('bang-classic', 7)).toBe(true);
@@ -31,13 +33,16 @@ describe('cardPresentation', () => {
     expect(canJoinWithBasicPool('bang-classic', 7)).toBe(false);
     expect(canJoinWithBasicPool('ffa', 6)).toBe(true);
     expect(canJoinWithBasicPool('ffa', 7)).toBe(false);
+    expect(canJoinWithBasicPool('bang-classic', 7, ['basic', 'dodge-city'])).toBe(true);
+    expect(canJoinWithBasicPool('bang-classic', 8, ['basic', 'dodge-city'])).toBe(false);
   });
 
-  it('maps each Basic character and role to a bundled art file', () => {
-    for (const character of BASE_CHARACTERS) {
+  it('maps each Basic and Dodge City character and role to a bundled art file', () => {
+    for (const character of ALL_CHARACTERS) {
       expect(CHARACTER_ASSETS[character.id], character.id).toBeTruthy();
       expect(CHARACTER_ASSETS[character.id]).toMatch(/\.(png|webp)$/);
     }
+    expect(ALL_CHARACTERS).toHaveLength(31);
     expect(Object.keys(ROLE_ASSETS).sort()).toEqual(['deputy', 'outlaw', 'renegade', 'sheriff']);
   });
 

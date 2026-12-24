@@ -22,6 +22,21 @@ import slabTheKiller from '../../../../assets/web/characters/slab-the-killer.web
 import suzyLafayette from '../../../../assets/web/characters/suzy-lafayette.webp';
 import vultureSam from '../../../../assets/web/characters/vulture-sam.webp';
 import willyTheKid from '../../../../assets/web/characters/willy-the-kid.webp';
+import apacheKid from '../../../../assets/web/characters/apache-kid.webp';
+import belleStar from '../../../../assets/web/characters/belle-star.webp';
+import billNoface from '../../../../assets/web/characters/bill-noface.webp';
+import chuckWengam from '../../../../assets/web/characters/chuck-wengam.webp';
+import docHoliday from '../../../../assets/web/characters/doc-holiday.webp';
+import elenaFuente from '../../../../assets/web/characters/elena-fuente.webp';
+import gregDigger from '../../../../assets/web/characters/greg-digger.webp';
+import herbHunter from '../../../../assets/web/characters/herb-hunter.webp';
+import joseDelgado from '../../../../assets/web/characters/jose-delgado.webp';
+import mollyStark from '../../../../assets/web/characters/molly-stark.webp';
+import patBrennan from '../../../../assets/web/characters/pat-brennan.webp';
+import pixiePete from '../../../../assets/web/characters/pixie-pete.webp';
+import seanMallory from '../../../../assets/web/characters/sean-mallory.webp';
+import tequilaJoe from '../../../../assets/web/characters/tequila-joe.webp';
+import veraCuster from '../../../../assets/web/characters/vera-custer.webp';
 
 import bang10DiamondsFace from '../../../../assets/web/cards/bang-10-diamonds.webp';
 import bang2ClubsFace from '../../../../assets/web/cards/bang-2-clubs.webp';
@@ -142,6 +157,21 @@ export const CHARACTER_ASSETS: Record<string, string> = {
   'suzy-lafayette': suzyLafayette,
   'vulture-sam': vultureSam,
   'willy-the-kid': willyTheKid,
+  'apache-kid': apacheKid,
+  'belle-star': belleStar,
+  'bill-noface': billNoface,
+  'chuck-wengam': chuckWengam,
+  'doc-holiday': docHoliday,
+  'elena-fuente': elenaFuente,
+  'greg-digger': gregDigger,
+  'herb-hunter': herbHunter,
+  'jose-delgado': joseDelgado,
+  'molly-stark': mollyStark,
+  'pat-brennan': patBrennan,
+  'pixie-pete': pixiePete,
+  'sean-mallory': seanMallory,
+  'tequila-joe': tequilaJoe,
+  'vera-custer': veraCuster,
 };
 
 export const CARD_BACK = cardBackUrl;

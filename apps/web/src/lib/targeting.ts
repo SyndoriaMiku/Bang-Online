@@ -3,6 +3,10 @@ import { CARD_DEFINITIONS, type CardInstance, type GameView, type ModeId, type P
 export type TargetMode = 'hand' | 'inPlay';
 export type TargetCandidate = PublicPlayerView & { availableModes?: TargetMode[] };
 
+function hasAbility(player: Pick<PublicPlayerView, 'characterIds' | 'copiedCharacterId'>, id: string): boolean {
+  return player.characterIds.includes(id) || player.copiedCharacterId === id;
+}
+
 const WEAPON_KEYS = ['schofield', 'remington', 'rev_carabine', 'winchester', 'volcanic'];
 
 export const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'conestoga', 'can_can']);
@@ -10,7 +14,7 @@ export const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'cone
 export function requiresPlayerTarget(card: CardInstance, view: GameView): boolean {
   return (
     card.key === 'bang' ||
-    (card.key === 'missed' && view.you.characterIds.includes('calamity-janet')) ||
+    (card.key === 'missed' && hasAbility(view.you, 'calamity-janet')) ||
     card.key === 'jail' ||
     card.key === 'duel' ||
     card.key === 'panic' ||
@@ -29,7 +33,7 @@ export function requiresPlayerTarget(card: CardInstance, view: GameView): boolea
 }
 
 function hasCalamity(view: GameView): boolean {
-  return view.you.characterIds.includes('calamity-janet');
+  return hasAbility(view.you, 'calamity-janet');
 }
 
 function isBangTargetCard(view: GameView, card: CardInstance): boolean {
@@ -49,10 +53,18 @@ export function getSeatDistance(view: GameView, target: PublicPlayerView): numbe
 
   const base = Math.min(Math.abs(fromIndex - toIndex), alive.length - Math.abs(fromIndex - toIndex));
   const shooter = view.you;
-  const scopes = shooter.inPlay.filter((item) => item.key === 'scope' || item.key === 'silver').length;
-  const rose = shooter.characterIds.includes('rose-doolan') ? 1 : 0;
-  const mustangs = target.inPlay.filter((item) => item.key === 'mustang' || item.key === 'hideout').length;
-  const paul = target.characterIds.includes('paul-regret') ? 1 : 0;
+  const active = view.players.find((player) => player.seat === view.currentSeat);
+  const belleActive = Boolean(active && hasAbility(active, 'belle-star'));
+  const shooterCardsActive = !belleActive || active!.userId === shooter.userId;
+  const targetCardsActive = !belleActive || active!.userId === target.userId;
+  const scopes = shooterCardsActive
+    ? shooter.inPlay.filter((item) => item.key === 'scope' || item.key === 'silver').length
+    : 0;
+  const rose = hasAbility(shooter, 'rose-doolan') ? 1 : 0;
+  const mustangs = targetCardsActive
+    ? target.inPlay.filter((item) => item.key === 'mustang' || item.key === 'hideout').length
+    : 0;
+  const paul = hasAbility(target, 'paul-regret') ? 1 : 0;
   return Math.max(1, base - scopes - rose + mustangs + paul);
 }
 
@@ -62,7 +74,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   if (isBangTargetCard(view, card)) {
     if (view.you.bangUsedThisTurn >= 1) {
       const unlimited =
-        view.you.characterIds.includes('willy-the-kid') ||
+        hasAbility(view.you, 'willy-the-kid') ||
         view.you.inPlay.some((item) => item.key === 'volcanic');
       if (!unlimited) return [];
     }

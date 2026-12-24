@@ -5,11 +5,11 @@ import { buildPlayAction } from './playActions';
 
 const player: PublicPlayerView = {
   userId: 'u1', username: 'an', seat: 0, alive: true, hp: 4, maxHp: 4,
-  characterIds: [], role: null, handCount: 2, inPlay: [], bangUsedThisTurn: 0, hasDrafted: true,
+  characterIds: [], role: null, handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, hasDrafted: true,
 };
 const game: GameView = {
   mode: 'ffa', phase: 'playing', version: 1,
-  you: { ...player, hand: [], draftOptions: [], draftChosen: [] },
+  you: { ...player, hand: [], docHolidayUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: [] },
   players: [player], deckCount: 20, discard: [], currentSeat: 0, turnStep: 'play', pending: null, winner: null,
 };
 

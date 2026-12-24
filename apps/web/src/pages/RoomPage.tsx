@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BASE_CHARACTERS, MODE_CONFIGS, type GameAction, type GameUpdatePayload, type RoomView } from '@bang/game';
+import { ALL_CHARACTERS, MODE_CONFIGS, type GameAction, type GameUpdatePayload, type RoomView } from '@bang/game';
 import { CHARACTER_ASSETS } from '../lib/assets';
 import { basicStartRange, getCharacterDescription, getCharacterName, getModeLabel } from '../lib/cardPresentation';
 import { localizedErrorMessage } from '../lib/errors';
@@ -112,7 +112,7 @@ function WaitingRoom({ room, userId, connected, busy, error, onReady, onKick, on
 }) {
   const { language, t } = useLanguage();
   const config = MODE_CONFIGS[room.mode];
-  const limits = basicStartRange(room.mode);
+  const limits = basicStartRange(room.mode, room.selectedPacks);
   const self = room.players.find((p) => p.userId === userId);
   const host = room.hostId === userId;
   const allReady = room.players.every((p) => p.ready);
@@ -145,7 +145,7 @@ function DraftView({ room, payload, busy, error, onChoose }: {
   const [picked, setPicked] = useState<string[]>([]);
   const [locked, setLocked] = useState(false);
   const drafted = view.players.filter((player) => player.hasDrafted).length;
-  const selectedDefinitions = picked.map((id) => BASE_CHARACTERS.find((character) => character.id === id)).filter((item) => item !== undefined);
+  const selectedDefinitions = picked.map((id) => ALL_CHARACTERS.find((character) => character.id === id)).filter((item) => item !== undefined);
   const draftHp = selectedDefinitions.length === 0 ? null : view.mode === 'bang-classic'
     ? selectedDefinitions[0]!.hp + (view.you.role === 'sheriff' ? 1 : 0)
     : view.mode === 'ffa'

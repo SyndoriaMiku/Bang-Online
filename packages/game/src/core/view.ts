@@ -34,6 +34,7 @@ export function getGameView(state: GameState, userId: string): GameView {
     handCount: player.hand.length,
     inPlay: cloneJson(player.inPlay),
     bangUsedThisTurn: player.bangUsedThisTurn,
+    copiedCharacterId: player.copiedCharacterId,
     hasDrafted: player.draftChosen !== null,
   }));
 
@@ -42,6 +43,8 @@ export function getGameView(state: GameState, userId: string): GameView {
     role: self.role,
     characterIds: state.phase === 'draft' ? [] : [...self.characterIds],
     hand: cloneJson(self.hand),
+    docHolidayUsedThisTurn: self.docHolidayUsedThisTurn,
+    joseDelgadoUsedThisTurn: self.joseDelgadoUsedThisTurn,
     draftOptions: state.phase === 'draft' ? [...self.draftOptions] : [],
     draftChosen: self.draftChosen ? [...self.draftChosen] : null,
   };

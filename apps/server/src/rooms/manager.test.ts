@@ -122,16 +122,39 @@ describe('RoomManager', () => {
     expect(() => mgr.applyGameAction('u1', { type: 'end_turn' })).toThrow();
   });
 
-  it('rejects starting when base character pool cannot fill the draft', () => {
+  it('starts Dodge City ffa for 7 players with 3 draft options from the 31-character pool', () => {
     const mgr = new RoomManager();
     mgr.createRoom(an, 'ffa', ['basic', 'dodge-city']);
     const code = mgr.listOpenRooms()[0]!.code;
-    const extras = [binh, cuong, dung, { id: 'u5', username: 'e', role: 'player' as const }, { id: 'u6', username: 'f', role: 'player' as const }];
+    const extras = [binh, cuong, dung, { id: 'u5', username: 'e', role: 'player' as const }, { id: 'u6', username: 'f', role: 'player' as const }, { id: 'u7', username: 'g', role: 'player' as const }];
     for (const user of extras) {
       mgr.joinRoom(user, code);
       mgr.setReady(user.id, true);
     }
-    expect(() => mgr.startMatch('u1')).toThrow('INSUFFICIENT_CHARACTERS');
+    const started = mgr.startMatch('u1');
+    const game = mgr.getGameState(started.id)!;
+    expect(game.phase).toBe('draft');
+    expect(Object.keys(game.characters)).toHaveLength(31);
+    expect(game.players.every((player) => player.draftOptions.length === 3)).toBe(true);
+  });
+
+  it('allows 8 players in Dodge City Classic with all 8-player roles', () => {
+    const mgr = new RoomManager();
+    mgr.createRoom(an, 'bang-classic', ['basic', 'dodge-city']);
+    const code = mgr.listOpenRooms()[0]!.code;
+    const extras = [binh, cuong, dung, { id: 'u5', username: 'e', role: 'player' as const }, { id: 'u6', username: 'f', role: 'player' as const }, { id: 'u7', username: 'g', role: 'player' as const }, { id: 'u8', username: 'h', role: 'player' as const }];
+    for (const user of extras) {
+      mgr.joinRoom(user, code);
+      mgr.setReady(user.id, true);
+    }
+    const started = mgr.startMatch('u1');
+    const game = mgr.getGameState(started.id)!;
+    expect(game.phase).toBe('draft');
+    expect(game.players).toHaveLength(8);
+    expect(game.players.filter((player) => player.role === 'sheriff')).toHaveLength(1);
+    expect(game.players.filter((player) => player.role === 'deputy')).toHaveLength(2);
+    expect(game.players.filter((player) => player.role === 'renegade')).toHaveLength(2);
+    expect(game.players.filter((player) => player.role === 'outlaw')).toHaveLength(3);
   });
 
   it('applies game actions through draft into playing and tracks match summary', () => {

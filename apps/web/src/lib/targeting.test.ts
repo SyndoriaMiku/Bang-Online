@@ -6,14 +6,14 @@ import { card } from './testUtils';
 function player(userId: string, seat: number, overrides: Partial<PublicPlayerView> = {}): PublicPlayerView {
   return {
     userId, username: userId, seat, alive: true, hp: 4, maxHp: 4, characterIds: [], role: null,
-    handCount: 2, inPlay: [], bangUsedThisTurn: 0, hasDrafted: true, ...overrides,
+    handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, hasDrafted: true, ...overrides,
   };
 }
 
 function view(mode: GameView['mode'], players: PublicPlayerView[], you: PublicPlayerView): GameView {
   return {
     mode, phase: 'playing', version: 1,
-    you: { ...you, hand: [], draftOptions: [], draftChosen: you.characterIds },
+    you: { ...you, hand: [], docHolidayUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: you.characterIds },
     players, deckCount: 20, discard: [], currentSeat: you.seat, turnStep: 'play', pending: null, winner: null,
   };
 }

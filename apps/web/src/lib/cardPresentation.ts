@@ -1,9 +1,11 @@
 import {
+  ALL_CHARACTERS,
   BASE_CHARACTERS,
   CARD_DEFINITIONS,
   MODE_CONFIGS,
   canStartMode,
   draftOptionsForPacks,
+  maxPlayersForMode,
   type ModeId,
   type PackId,
 } from '@bang/game';
@@ -108,7 +110,7 @@ const CARD_DESCRIPTION: Record<string, [string, string]> = {
   ten_gallon_hat: ["Bỏ thẻ khỏi bàn để tính như Missed! (hủy hiệu ứng 1 lá có biểu tượng BANG! đang nhắm vào bạn).", "Discard this card from the table to count as Missed! (cancel a BANG!-symbol effect targeting you)."],
 };
 
-const CHARACTER_NAMES: Record<string, string> = Object.fromEntries(BASE_CHARACTERS.map((character) => [character.id, character.name]));
+const CHARACTER_NAMES: Record<string, string> = Object.fromEntries(ALL_CHARACTERS.map((character) => [character.id, character.name]));
 const CHARACTER_DESCRIPTION: Record<string, [string, string]> = {
   'bart-cassidy': ['Mỗi khi mất 1 máu, rút 1 lá.', 'Draw 1 card whenever you lose 1 health.'],
   'black-jack': ['Ở lượt rút, rút thêm 1 lá; nếu lá thứ hai đỏ, rút thêm 1 lá nữa.', 'During your draw, reveal the second card; if it is red, draw one more card.'],
@@ -126,6 +128,21 @@ const CHARACTER_DESCRIPTION: Record<string, [string, string]> = {
   'suzy-lafayette': ['Khi không còn bài trên tay, rút 1 lá.', 'Draw 1 card whenever your hand becomes empty.'],
   'vulture-sam': ['Khi người chơi khác bị loại, lấy bài trên tay và trên bàn của họ.', 'When another player is eliminated, take their hand and table cards.'],
   'willy-the-kid': ['Không giới hạn số Bang! bạn có thể dùng mỗi lượt.', 'You may play any number of Bang! cards each turn.'],
+  'apache-kid': ['Miễn nhiễm lá Rô của người khác nhắm vào bạn; không có tác dụng trong Duel.', 'You are unaffected by opponents’ Diamond cards played against you; this ability does not work during a Duel.'],
+  'belle-star': ['Trong lượt của bạn, các lá đang đặt trước mặt người chơi khác không có tác dụng.', 'During your turn, cards in front of other players have no effect.'],
+  'bill-noface': ['Ở lượt rút, rút 1 lá cộng thêm 1 lá cho mỗi máu đã mất.', 'During your draw phase, draw 1 card plus 1 for each missing life point.'],
+  'chuck-wengam': ['Trong lượt, có thể mất 1 máu để rút 2 lá; không thể mất máu cuối cùng theo cách này.', 'During your turn, lose 1 life to draw 2 cards; you cannot lose your last life this way.'],
+  'doc-holiday': ['Một lần mỗi lượt, bỏ 2 lá trên tay để tạo hiệu ứng BANG! lên người chơi trong tầm.', 'Once per turn, discard 2 cards from hand to cause a BANG! effect on a player in range.'],
+  'elena-fuente': ['Có thể dùng bất kỳ lá bài nào trên tay thay cho Missed!.', 'You may use any card in hand as Missed!.'],
+  'greg-digger': ['Mỗi khi người chơi khác bị loại, hồi 2 máu.', 'Whenever another player is eliminated, recover 2 life points.'],
+  'herb-hunter': ['Mỗi khi người chơi khác bị loại, rút 2 lá.', 'Whenever another player is eliminated, draw 2 cards.'],
+  'jose-delgado': ['Trong lượt, tối đa 2 lần, bỏ 1 lá viền xanh trên tay để rút 2 lá.', 'During your turn, up to twice, discard a blue-bordered card from hand to draw 2 cards.'],
+  'molly-stark': ['Khi chơi hoặc tự nguyện bỏ bài trên tay ngoài lượt, rút 1 lá; trong Duel chỉ rút sau khi Duel kết thúc.', 'When you play or voluntarily discard a hand card out of turn, draw 1 card; in a Duel, draw only after it ends.'],
+  'pat-brennan': ['Ở lượt rút, chọn rút 2 lá hoặc lấy 1 lá đang đặt trước mặt bất kỳ người chơi nào.', 'During your draw phase, choose to draw 2 cards or take 1 card from in front of any player.'],
+  'pixie-pete': ['Ở lượt rút, rút 3 lá thay vì 2.', 'During your draw phase, draw 3 cards instead of 2.'],
+  'sean-mallory': ['Cuối lượt có thể giữ tối đa 10 lá trên tay.', 'At the end of your turn, you may hold up to 10 cards in hand.'],
+  'tequila-joe': ['Mỗi lần chơi Beer, hồi 2 máu; Saloon, Tequila, Canteen vẫn chỉ hồi 1.', 'Whenever you play Beer, regain 2 life points; Saloon, Tequila and Canteen still recover only 1.'],
+  'vera-custer': ['Đầu lượt trước khi rút, copy năng lực của một nhân vật khác còn sống tới lượt sau.', 'At the start of your turn before drawing, copy another living character’s ability until your next turn.'],
 };
 
 export const SUIT_SYMBOLS = { spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' } as const;
@@ -134,8 +151,12 @@ export interface PlayerRange { min: number; max: number }
 
 export function basicStartRange(mode: ModeId, selectedPacks: readonly PackId[] = ['basic']): PlayerRange {
   const config = MODE_CONFIGS[mode];
-  const draftLimitedMax = Math.floor(BASE_CHARACTERS.length / draftOptionsForPacks(selectedPacks));
-  return { min: config.minPlayers, max: Math.min(config.maxPlayers, draftLimitedMax) };
+  const poolSize = selectedPacks.includes('dodge-city') ? ALL_CHARACTERS.length : BASE_CHARACTERS.length;
+  const draftLimitedMax = Math.floor(poolSize / draftOptionsForPacks(selectedPacks));
+  return {
+    min: config.minPlayers,
+    max: Math.min(maxPlayersForMode(mode, selectedPacks), draftLimitedMax),
+  };
 }
 
 export function canStartWithBasicPool(mode: ModeId, playerCount: number, selectedPacks: readonly PackId[] = ['basic']): boolean {
