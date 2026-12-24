@@ -122,7 +122,7 @@ describe('RoomManager', () => {
     expect(() => mgr.applyGameAction('u1', { type: 'end_turn' })).toThrow();
   });
 
-  it('starts Dodge City ffa for 7 players with 3 draft options from the 34-character pool', () => {
+  it('starts Dodge City ffa for 7 players with 3 draft options from the 31-character pool', () => {
     const mgr = new RoomManager();
     mgr.createRoom(an, 'ffa', ['basic', 'dodge-city']);
     const code = mgr.listOpenRooms()[0]!.code;
@@ -134,7 +134,7 @@ describe('RoomManager', () => {
     const started = mgr.startMatch('u1');
     const game = mgr.getGameState(started.id)!;
     expect(game.phase).toBe('draft');
-    expect(Object.keys(game.characters)).toHaveLength(34);
+    expect(Object.keys(game.characters)).toHaveLength(31);
     expect(game.players.every((player) => player.draftOptions.length === 3)).toBe(true);
   });
 

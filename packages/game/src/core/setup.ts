@@ -1,5 +1,5 @@
 import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
-import { BASE_CHARACTERS, DODGE_CITY_CHARACTERS, LATER_CHARACTERS } from './characters';
+import { characterPoolForPacks } from './characters';
 import { createDeckForPacks } from './cards';
 import { addEvent } from './events';
 import { shuffleInPlace } from './rng';
@@ -33,9 +33,7 @@ export function createGame(options: GameOptions): GameState {
   if (playerIds.size !== count) throw new GameError('INVALID_PLAYER_COUNT');
 
   const draftOptions = draftOptionsForPacks(selectedPacks);
-  const defaultPool = selectedPacks.includes('dodge-city')
-    ? [...BASE_CHARACTERS, ...DODGE_CITY_CHARACTERS, ...LATER_CHARACTERS]
-    : BASE_CHARACTERS;
+  const defaultPool = characterPoolForPacks(selectedPacks);
   const pool = (options.characterPool ?? defaultPool).map((c) => ({ ...c }));
   if (pool.length < count * draftOptions) {
     throw new GameError('INSUFFICIENT_CHARACTERS');

@@ -20,7 +20,7 @@ function expectGameError(fn: () => unknown, code?: string): void {
 }
 
 describe('Dodge City character draft and pool', () => {
-  it('uses the 34-character Basic + Dodge City + later expansion pool and 3 draft options', () => {
+  it('uses the 31-character Basic + Dodge City pool and 3 draft options', () => {
     const players = Array.from({ length: 8 }, (_, i) => ({
       userId: `p${i}`,
       username: `player${i}`,
@@ -32,10 +32,10 @@ describe('Dodge City character draft and pool', () => {
       seed: 42,
     });
     expect(state.selectedPacks).toEqual(['basic', 'dodge-city']);
-    expect(Object.keys(state.characters)).toHaveLength(34);
-    expect(state.characters['tuco-franziskaner']?.hp).toBe(4);
-    expect(state.characters['greygory-deck']?.hp).toBe(3);
-    expect(state.characters['flint-westwood']?.hp).toBe(4);
+    expect(Object.keys(state.characters)).toHaveLength(31);
+    expect(state.characters['tuco-franziskaner']).toBeUndefined();
+    expect(state.characters['greygory-deck']).toBeUndefined();
+    expect(state.characters['flint-westwood']).toBeUndefined();
     expect(state.characters['apache-kid']?.hp).toBe(3);
     expect(state.characters['belle-star']?.hp).toBe(4);
     expect(state.players.every((p) => p.draftOptions.length === 3)).toBe(true);

@@ -37,6 +37,9 @@ import pixiePete from '../../../../assets/web/characters/pixie-pete.webp';
 import seanMallory from '../../../../assets/web/characters/sean-mallory.webp';
 import tequilaJoe from '../../../../assets/web/characters/tequila-joe.webp';
 import veraCuster from '../../../../assets/web/characters/vera-custer.webp';
+import tucoFranziskaner from '../../../../assets/web/characters/tuco-franziskaner.webp';
+import greygoryDeck from '../../../../assets/web/characters/greygory-deck.webp';
+import flintWestwood from '../../../../assets/web/characters/flint-westwood.webp';
 
 import apacheKidPortrait from '../../../../assets/web/portraits/apache-kid.webp';
 import bartCassidyPortrait from '../../../../assets/web/portraits/bart-cassidy.webp';
@@ -69,6 +72,9 @@ import tequilaJoePortrait from '../../../../assets/web/portraits/tequila-joe.web
 import veraCusterPortrait from '../../../../assets/web/portraits/vera-custer.webp';
 import vultureSamPortrait from '../../../../assets/web/portraits/vulture-sam.webp';
 import willyTheKidPortrait from '../../../../assets/web/portraits/willy-the-kid.webp';
+import tucoFranziskanerPortrait from '../../../../assets/web/portraits/tuco-franziskaner.webp';
+import greygoryDeckPortrait from '../../../../assets/web/portraits/greygory-deck.webp';
+import flintWestwoodPortrait from '../../../../assets/web/portraits/flint-westwood.webp';
 
 import bang10DiamondsFace from '../../../../assets/web/cards/bang-10-diamonds.webp';
 import bang2ClubsFace from '../../../../assets/web/cards/bang-2-clubs.webp';
@@ -262,6 +268,9 @@ export const CHARACTER_ASSETS: Record<string, string> = {
   'sean-mallory': seanMallory,
   'tequila-joe': tequilaJoe,
   'vera-custer': veraCuster,
+  'tuco-franziskaner': tucoFranziskaner,
+  'greygory-deck': greygoryDeck,
+  'flint-westwood': flintWestwood,
 };
 
 export const CHARACTER_PORTRAIT_ASSETS: Record<string, string> = {
@@ -296,6 +305,9 @@ export const CHARACTER_PORTRAIT_ASSETS: Record<string, string> = {
   'vera-custer': veraCusterPortrait,
   'vulture-sam': vultureSamPortrait,
   'willy-the-kid': willyTheKidPortrait,
+  'tuco-franziskaner': tucoFranziskanerPortrait,
+  'greygory-deck': greygoryDeckPortrait,
+  'flint-westwood': flintWestwoodPortrait,
 };
 
 export const CARD_BACK = cardBackUrl;

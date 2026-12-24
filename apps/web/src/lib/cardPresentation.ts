@@ -4,6 +4,7 @@ import {
   CARD_DEFINITIONS,
   MODE_CONFIGS,
   canStartMode,
+  characterPoolForPacks,
   draftOptionsForPacks,
   maxPlayersForMode,
   type ModeId,
@@ -154,7 +155,7 @@ export interface PlayerRange { min: number; max: number }
 
 export function basicStartRange(mode: ModeId, selectedPacks: readonly PackId[] = ['basic']): PlayerRange {
   const config = MODE_CONFIGS[mode];
-  const poolSize = selectedPacks.includes('dodge-city') ? ALL_CHARACTERS.length : BASE_CHARACTERS.length;
+  const poolSize = characterPoolForPacks(selectedPacks).length;
   const draftLimitedMax = Math.floor(poolSize / draftOptionsForPacks(selectedPacks));
   return {
     min: config.minPlayers,

@@ -37,14 +37,8 @@ describe('cardPresentation', () => {
     expect(canJoinWithBasicPool('bang-classic', 8, ['basic', 'dodge-city'])).toBe(false);
   });
 
-  it('maps each Basic and Dodge City character and role to a bundled art file', () => {
-    const laterIds = new Set(LATER_CHARACTERS.map((character) => character.id));
+  it('maps every Basic, Dodge City and later-expansion character and role to a bundled art file', () => {
     for (const character of ALL_CHARACTERS) {
-      if (laterIds.has(character.id)) {
-        expect(CHARACTER_ASSETS[character.id], character.id).toBeUndefined();
-        expect(CHARACTER_PORTRAIT_ASSETS[character.id], character.id).toBeUndefined();
-        continue;
-      }
       expect(CHARACTER_ASSETS[character.id], character.id).toBeTruthy();
       expect(CHARACTER_ASSETS[character.id]).toMatch(/\.(png|webp)$/);
       expect(CHARACTER_PORTRAIT_ASSETS[character.id], character.id).toBeTruthy();
@@ -52,10 +46,9 @@ describe('cardPresentation', () => {
     }
     expect(ALL_CHARACTERS).toHaveLength(34);
     expect(LATER_CHARACTERS.map((character) => character.id).sort()).toEqual(['flint-westwood', 'greygory-deck', 'tuco-franziskaner']);
-    expect(Object.keys(CHARACTER_PORTRAIT_ASSETS)).toHaveLength(31);
+    expect(Object.keys(CHARACTER_PORTRAIT_ASSETS)).toHaveLength(34);
     expect(Object.keys(ROLE_ASSETS).sort()).toEqual(['deputy', 'outlaw', 'renegade', 'sheriff']);
   });
-
   it('keeps base mode configs intact', () => {
     expect(Object.keys(MODE_CONFIGS).sort()).toEqual(['bang-classic', 'ffa', 'ffa-turbo']);
     expect(canStartMode('ffa', 2)).toBe(true);
