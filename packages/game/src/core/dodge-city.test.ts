@@ -322,7 +322,8 @@ describe('Dodge City cards', () => {
       expect(blocked.state.pending).toBeNull();
       expect(blocked.state.players[1]!.hp).toBe(blocked.state.players[1]!.maxHp);
     }
-  
+  });
+
   it('Rag Time, Conestoga and Can Can may target the user themselves', () => {
     const state = createPlayState({ mode: 'ffa', playerCount: 2 });
     resetTurn(state);
@@ -340,4 +341,4 @@ describe('Dodge City cards', () => {
     expect(s.state.players[0]!.hand.some((c) => c.id === 'selfThird')).toBe(true);
     expect(p1).toBeDefined();
   });
-})
+});
