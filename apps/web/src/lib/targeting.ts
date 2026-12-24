@@ -163,3 +163,8 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
 
   return [];
 }
+
+export function initialPlayTarget(view: GameView, card: CardInstance): string | undefined {
+  const candidates = getPlayTargetCandidates(view, card);
+  return candidates.length === 1 ? candidates[0]?.userId : undefined;
+}
