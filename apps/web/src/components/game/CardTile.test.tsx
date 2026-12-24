@@ -41,11 +41,11 @@ describe('CardTile scanned faces and artwork', () => {
   });
 
   it('keeps the generated data face for a card without scan or artwork', () => {
-    const html = renderTile(card('saloon', 'hearts', '5'));
+    const html = renderTile(card('scope', 'spades', 'A'));
     expect(html).not.toContain('card-scan-face');
     expect(html).not.toContain('card-artwork');
     expect(html).toContain('card-corner');
-    expect(html).toContain('Quán rượu');
+    expect(html).toContain('Ống ngắm');
   });
 
   it('keeps scanned faces selectable with accessible pressed state', () => {
