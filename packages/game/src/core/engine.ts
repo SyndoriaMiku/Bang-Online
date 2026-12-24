@@ -1283,11 +1283,6 @@ function hasDuplicateInPlay(target: PlayerState, key: string): boolean {
   return target.inPlay.some((c) => c.key === key);
 }
 
-function blueSlotOccupied(target: PlayerState, key: string): boolean {
-  const slot = blueSlotForCard(key);
-  return slot !== null && target.inPlay.some((c) => blueSlotForCard(c.key) === slot);
-}
-
 function isGreenCardUsable(state: GameState, card: CardInstance): boolean {
   return card.placedTurnId !== undefined && state.turnId > card.placedTurnId;
 }
@@ -1562,7 +1557,13 @@ function handlePlayCard(
     if (action.targetId && action.targetId !== actor.userId) {
       throw new GameError('INVALID_TARGET');
     }
-    if (blueSlotOccupied(actor, card.key) || hasDuplicateInPlay(actor, card.key)) {
+    const slot = blueSlotForCard(card.key);
+    if (slot !== null) {
+      const replaced = actor.inPlay.filter((c) => blueSlotForCard(c.key) === slot);
+      for (const old of replaced) {
+        discardFromInPlay(state, events, actor, old, 'replaced_blue_slot');
+      }
+    } else if (hasDuplicateInPlay(actor, card.key)) {
       throw new GameError('DUPLICATE_CARD_IN_PLAY');
     }
     actor.hand.splice(handIndex, 1);

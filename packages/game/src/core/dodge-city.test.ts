@@ -55,11 +55,17 @@ describe('Dodge City cards', () => {
     ];
     expect(() => applyAction(fresh, q0.userId, { type: 'play_card', cardId: 'sc' })).not.toThrow();
     let f = execute(fresh, q0.userId, { type: 'play_card', cardId: 'sc' });
-    expect(() => applyAction(f, q0.userId, { type: 'play_card', cardId: 'sv' })).toThrow('DUPLICATE_CARD_IN_PLAY');
+    f = execute(f, q0.userId, { type: 'play_card', cardId: 'sv' });
+    expect(f.players[0]!.inPlay.map((c) => c.key)).toEqual(['silver']);
+    expect(f.discard.some((c) => c.id === 'sc')).toBe(true);
     f = execute(f, q0.userId, { type: 'play_card', cardId: 'mu' });
-    expect(() => applyAction(f, q0.userId, { type: 'play_card', cardId: 'hi' })).toThrow('DUPLICATE_CARD_IN_PLAY');
+    f = execute(f, q0.userId, { type: 'play_card', cardId: 'hi' });
+    expect(f.players[0]!.inPlay.map((c) => c.key)).toEqual(['silver', 'hideout']);
+    expect(f.discard.some((c) => c.id === 'mu')).toBe(true);
     f = execute(f, q0.userId, { type: 'play_card', cardId: 'rm' });
-    expect(() => applyAction(f, q0.userId, { type: 'play_card', cardId: 'wn' })).toThrow('DUPLICATE_CARD_IN_PLAY');
+    f = execute(f, q0.userId, { type: 'play_card', cardId: 'wn' });
+    expect(f.players[0]!.inPlay.map((c) => c.key)).toEqual(['silver', 'hideout', 'winchester']);
+    expect(f.discard.some((c) => c.id === 'rm')).toBe(true);
 
     // Silver lets seat 0 reach seat 2 at distance 1 with range 1.
     const silverState = createPlayState({ mode: 'ffa', playerCount: 4 });
