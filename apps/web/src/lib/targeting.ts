@@ -127,7 +127,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
 
   if (card.key === 'springfield') return others;
   if (card.key === 'rag_time' || card.key === 'conestoga') {
-    return others
+    return targetable
       .filter((player) => player.handCount > 0 || player.inPlay.length > 0)
       .map((player) => ({
         ...player,
@@ -138,7 +138,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
       }));
   }
   if (card.key === 'can_can') {
-    return others
+    return targetable
       .filter((player) => player.handCount > 0 || player.inPlay.length > 0)
       .map((player) => ({
         ...player,

@@ -1411,7 +1411,7 @@ function handleUseGreenCard(
       drawCards(state, events, actor, 3, 'pony_express');
       return;
     case 'can_can': {
-      if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
       const targetMode = action.targetMode ?? 'hand';
       if (targetMode === 'hand') {
         if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
@@ -1428,7 +1428,7 @@ function handleUseGreenCard(
       throw new GameError('INVALID_ACTION');
     }
     case 'conestoga': {
-      if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
       const targetMode = action.targetMode ?? 'hand';
       if (targetMode === 'hand') {
         if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
@@ -1855,7 +1855,7 @@ function handlePlayCard(
       return;
     }
     if (card.key === 'rag_time') {
-      if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
       const targetMode = action.targetMode ?? 'hand';
       if (targetMode === 'hand') {
         if (target.hand.length === 0) throw new GameError('INVALID_TARGET');

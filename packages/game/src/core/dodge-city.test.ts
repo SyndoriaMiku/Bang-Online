@@ -322,5 +322,22 @@ describe('Dodge City cards', () => {
       expect(blocked.state.pending).toBeNull();
       expect(blocked.state.players[1]!.hp).toBe(blocked.state.players[1]!.maxHp);
     }
+  
+  it('Rag Time, Conestoga and Can Can may target the user themselves', () => {
+    const state = createPlayState({ mode: 'ffa', playerCount: 2 });
+    resetTurn(state);
+    state.turnId = 8;
+    const [p0, p1] = state.players;
+    p0!.inPlay = [
+      { ...card('can_can', 'J', 'clubs', 'selfCan'), placedTurnId: 7 },
+      card('barrel', 'Q', 'spades', 'ownBarrel'),
+    ];
+    p0!.hand = [card('rag_time', '9', 'hearts', 'selfRag'), card('beer', '6', 'hearts', 'selfCost'), card('missed', '2', 'spades', 'selfThird')];
+    let s = applyAction(state, p0!.userId, { type: 'play_card', cardId: 'selfCan', targetId: p0!.userId, targetMode: 'inPlay', targetCardId: 'ownBarrel' });
+    expect(s.state.players[0]!.inPlay).toHaveLength(0);
+    expect(s.state.discard.some((c) => c.id === 'ownBarrel')).toBe(true);
+    s = applyAction(s.state, p0!.userId, { type: 'play_card', cardId: 'selfRag', discardCardId: 'selfCost', targetId: p0!.userId, targetMode: 'hand' });
+    expect(s.state.players[0]!.hand.some((c) => c.id === 'selfThird')).toBe(true);
+    expect(p1).toBeDefined();
   });
 })
