@@ -23,18 +23,18 @@ describe('CardTile scanned faces and artwork', () => {
   });
 
   it('uses reusable key artwork for another rank/suit of the same card', () => {
-    const html = renderTile(card('beer', 'spades', '6'));
+    const html = renderTile(card('beer', 'spades', '2'));
     expect(html).not.toContain('card-scan-face');
     expect(html).toContain('card-artwork');
     expect(html).toContain('card-artwork-image');
     expect(html).toContain('card-title');
     expect(html).toContain('card-description');
     expect(html).toContain('Bia');
-    expect(html).toContain('6');
+    expect(html).toContain('2');
   });
 
   it('hides long description in compact artwork cards but keeps it accessible', () => {
-    const html = renderTile(card('beer', 'spades', '6'), undefined, true);
+    const html = renderTile(card('beer', 'spades', '2'), undefined, true);
     expect(html).toContain('card-artwork-compact');
     expect(html).not.toContain('<span class="card-description"');
     expect(html).toContain('title="Hồi 1 máu');

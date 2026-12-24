@@ -117,6 +117,42 @@ import volcanic10ClubsFace from '../../../../assets/web/cards/volcanic-10-clubs.
 import volcanic10SpadesFace from '../../../../assets/web/cards/volcanic-10-spades.webp';
 import wellsFargo3HeartsFace from '../../../../assets/web/cards/wells_fargo-3-hearts.webp';
 import winchester8SpadesFace from '../../../../assets/web/cards/winchester-8-spades.webp';
+import bang8SpadesFace from '../../../../assets/web/cards/bang-8-spades.webp';
+import bangKClubsFace from '../../../../assets/web/cards/bang-K-clubs.webp';
+import barrelAClubsFace from '../../../../assets/web/cards/barrel-A-clubs.webp';
+import beer6SpadesFace from '../../../../assets/web/cards/beer-6-spades.webp';
+import bible10HeartsFace from '../../../../assets/web/cards/bible-10-hearts.webp';
+import brawlJSpadesFace from '../../../../assets/web/cards/brawl-J-spades.webp';
+import buffaloRifleQClubsFace from '../../../../assets/web/cards/buffalo_rifle-Q-clubs.webp';
+import canCanJClubsFace from '../../../../assets/web/cards/can_can-J-clubs.webp';
+import canteen7HeartsFace from '../../../../assets/web/cards/canteen-7-hearts.webp';
+import catBalou8ClubsFace from '../../../../assets/web/cards/cat_balou-8-clubs.webp';
+import conestoga9DiamondsFace from '../../../../assets/web/cards/conestoga-9-diamonds.webp';
+import derringer7SpadesFace from '../../../../assets/web/cards/derringer-7-spades.webp';
+import dodge7DiamondsFace from '../../../../assets/web/cards/dodge-7-diamonds.webp';
+import dodgeKHeartsFace from '../../../../assets/web/cards/dodge-K-hearts.webp';
+import dynamite10ClubsFace from '../../../../assets/web/cards/dynamite-10-clubs.webp';
+import generalStoreASpadesFace from '../../../../assets/web/cards/general_store-A-spades.webp';
+import hideoutKDiamondsFace from '../../../../assets/web/cards/hideout-K-diamonds.webp';
+import howitzer9SpadesFace from '../../../../assets/web/cards/howitzer-9-spades.webp';
+import indians5DiamondsFace from '../../../../assets/web/cards/indians-5-diamonds.webp';
+import ironPlateADiamondsFace from '../../../../assets/web/cards/iron_plate-A-diamonds.webp';
+import ironPlateQSpadesFace from '../../../../assets/web/cards/iron_plate-Q-spades.webp';
+import knife8HeartsFace from '../../../../assets/web/cards/knife-8-hearts.webp';
+import missed8DiamondsFace from '../../../../assets/web/cards/missed-8-diamonds.webp';
+import mustang5HeartsFace from '../../../../assets/web/cards/mustang-5-hearts.webp';
+import pepperboxAHeartsFace from '../../../../assets/web/cards/pepperbox-A-hearts.webp';
+import ponyExpressQDiamondsFace from '../../../../assets/web/cards/pony_express-Q-diamonds.webp';
+import punch10SpadesFace from '../../../../assets/web/cards/punch-10-spades.webp';
+import ragTime9HeartsFace from '../../../../assets/web/cards/rag_time-9-hearts.webp';
+import remington6DiamondsFace from '../../../../assets/web/cards/remington-6-diamonds.webp';
+import revCarabine5SpadesFace from '../../../../assets/web/cards/rev_carabine-5-spades.webp';
+import silver10DiamondsFace from '../../../../assets/web/cards/silver-10-diamonds.webp';
+import sombrero7ClubsFace from '../../../../assets/web/cards/sombrero-7-clubs.webp';
+import springfieldKSpadesFace from '../../../../assets/web/cards/springfield-K-spades.webp';
+import tenGallonHatJDiamondsFace from '../../../../assets/web/cards/ten_gallon_hat-J-diamonds.webp';
+import tequila9ClubsFace from '../../../../assets/web/cards/tequila-9-clubs.webp';
+import whiskyQHeartsFace from '../../../../assets/web/cards/whisky-Q-hearts.webp';
 import bangArtwork from '../../../../assets/web/artwork/bang.webp';
 import barrelArtwork from '../../../../assets/web/artwork/barrel.webp';
 import beerArtwork from '../../../../assets/web/artwork/beer.webp';
@@ -139,6 +175,28 @@ import stagecoachArtwork from '../../../../assets/web/artwork/stagecoach.webp';
 import volcanicArtwork from '../../../../assets/web/artwork/volcanic.webp';
 import wellsFargoArtwork from '../../../../assets/web/artwork/wells_fargo.webp';
 import winchesterArtwork from '../../../../assets/web/artwork/winchester.webp';
+import bibleArtwork from '../../../../assets/web/artwork/bible.webp';
+import brawlArtwork from '../../../../assets/web/artwork/brawl.webp';
+import buffaloRifleArtwork from '../../../../assets/web/artwork/buffalo_rifle.webp';
+import canCanArtwork from '../../../../assets/web/artwork/can_can.webp';
+import canteenArtwork from '../../../../assets/web/artwork/canteen.webp';
+import conestogaArtwork from '../../../../assets/web/artwork/conestoga.webp';
+import derringerArtwork from '../../../../assets/web/artwork/derringer.webp';
+import dodgeArtwork from '../../../../assets/web/artwork/dodge.webp';
+import hideoutArtwork from '../../../../assets/web/artwork/hideout.webp';
+import howitzerArtwork from '../../../../assets/web/artwork/howitzer.webp';
+import ironPlateArtwork from '../../../../assets/web/artwork/iron_plate.webp';
+import knifeArtwork from '../../../../assets/web/artwork/knife.webp';
+import pepperboxArtwork from '../../../../assets/web/artwork/pepperbox.webp';
+import ponyExpressArtwork from '../../../../assets/web/artwork/pony_express.webp';
+import punchArtwork from '../../../../assets/web/artwork/punch.webp';
+import ragTimeArtwork from '../../../../assets/web/artwork/rag_time.webp';
+import silverArtwork from '../../../../assets/web/artwork/silver.webp';
+import sombreroArtwork from '../../../../assets/web/artwork/sombrero.webp';
+import springfieldArtwork from '../../../../assets/web/artwork/springfield.webp';
+import tenGallonHatArtwork from '../../../../assets/web/artwork/ten_gallon_hat.webp';
+import tequilaArtwork from '../../../../assets/web/artwork/tequila.webp';
+import whiskyArtwork from '../../../../assets/web/artwork/whisky.webp';
 
 export const CHARACTER_ASSETS: Record<string, string> = {
   'bart-cassidy': bartCassidy,
@@ -256,6 +314,42 @@ export const CARD_FACE_ASSETS: Record<string, string> = {
   'volcanic-10-spades': volcanic10SpadesFace,
   'wells_fargo-3-hearts': wellsFargo3HeartsFace,
   'winchester-8-spades': winchester8SpadesFace,
+  'bang-8-spades': bang8SpadesFace,
+  'bang-K-clubs': bangKClubsFace,
+  'barrel-A-clubs': barrelAClubsFace,
+  'beer-6-spades': beer6SpadesFace,
+  'bible-10-hearts': bible10HeartsFace,
+  'brawl-J-spades': brawlJSpadesFace,
+  'buffalo_rifle-Q-clubs': buffaloRifleQClubsFace,
+  'can_can-J-clubs': canCanJClubsFace,
+  'canteen-7-hearts': canteen7HeartsFace,
+  'cat_balou-8-clubs': catBalou8ClubsFace,
+  'conestoga-9-diamonds': conestoga9DiamondsFace,
+  'derringer-7-spades': derringer7SpadesFace,
+  'dodge-7-diamonds': dodge7DiamondsFace,
+  'dodge-K-hearts': dodgeKHeartsFace,
+  'dynamite-10-clubs': dynamite10ClubsFace,
+  'general_store-A-spades': generalStoreASpadesFace,
+  'hideout-K-diamonds': hideoutKDiamondsFace,
+  'howitzer-9-spades': howitzer9SpadesFace,
+  'indians-5-diamonds': indians5DiamondsFace,
+  'iron_plate-A-diamonds': ironPlateADiamondsFace,
+  'iron_plate-Q-spades': ironPlateQSpadesFace,
+  'knife-8-hearts': knife8HeartsFace,
+  'missed-8-diamonds': missed8DiamondsFace,
+  'mustang-5-hearts': mustang5HeartsFace,
+  'pepperbox-A-hearts': pepperboxAHeartsFace,
+  'pony_express-Q-diamonds': ponyExpressQDiamondsFace,
+  'punch-10-spades': punch10SpadesFace,
+  'rag_time-9-hearts': ragTime9HeartsFace,
+  'remington-6-diamonds': remington6DiamondsFace,
+  'rev_carabine-5-spades': revCarabine5SpadesFace,
+  'silver-10-diamonds': silver10DiamondsFace,
+  'sombrero-7-clubs': sombrero7ClubsFace,
+  'springfield-K-spades': springfieldKSpadesFace,
+  'ten_gallon_hat-J-diamonds': tenGallonHatJDiamondsFace,
+  'tequila-9-clubs': tequila9ClubsFace,
+  'whisky-Q-hearts': whiskyQHeartsFace,
 };
 
 export function getCardFaceAsset(card: Pick<CardInstance, 'key' | 'rank' | 'suit'>): string | undefined {
@@ -285,6 +379,28 @@ export const CARD_ARTWORK_ASSETS: Record<string, string> = {
   volcanic: volcanicArtwork,
   wells_fargo: wellsFargoArtwork,
   winchester: winchesterArtwork,
+  bible: bibleArtwork,
+  brawl: brawlArtwork,
+  buffalo_rifle: buffaloRifleArtwork,
+  can_can: canCanArtwork,
+  canteen: canteenArtwork,
+  conestoga: conestogaArtwork,
+  derringer: derringerArtwork,
+  dodge: dodgeArtwork,
+  hideout: hideoutArtwork,
+  howitzer: howitzerArtwork,
+  iron_plate: ironPlateArtwork,
+  knife: knifeArtwork,
+  pepperbox: pepperboxArtwork,
+  pony_express: ponyExpressArtwork,
+  punch: punchArtwork,
+  rag_time: ragTimeArtwork,
+  silver: silverArtwork,
+  sombrero: sombreroArtwork,
+  springfield: springfieldArtwork,
+  ten_gallon_hat: tenGallonHatArtwork,
+  tequila: tequilaArtwork,
+  whisky: whiskyArtwork,
 };
 
 export function getCardArtworkAsset(key: string): string | undefined {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createDeckForPacks } from '@bang/game';
 import { CARD_ARTWORK_ASSETS, CARD_FACE_ASSETS, getCardArtworkAsset, getCardFaceAsset } from './assets';
 import { card } from './testUtils';
 
@@ -6,11 +7,14 @@ const EXPECTED_ARTWORK_KEYS = [
   'bang', 'barrel', 'beer', 'cat_balou', 'duel', 'dynamite', 'gatling', 'general_store',
   'indians', 'jail', 'missed', 'mustang', 'panic', 'remington', 'rev_carabine', 'saloon',
   'schofield', 'scope', 'stagecoach', 'volcanic', 'wells_fargo', 'winchester',
+  'bible', 'brawl', 'buffalo_rifle', 'can_can', 'canteen', 'conestoga', 'derringer',
+  'dodge', 'hideout', 'howitzer', 'iron_plate', 'knife', 'pepperbox', 'pony_express',
+  'punch', 'rag_time', 'silver', 'sombrero', 'springfield', 'ten_gallon_hat', 'tequila', 'whisky',
 ].sort();
 
 describe('scanned card faces', () => {
-  it('exposes the scanned Basic deck faces keyed by card id', () => {
-    expect(Object.keys(CARD_FACE_ASSETS)).toHaveLength(79);
+  it('exposes the scanned Basic and Dodge City deck faces keyed by card id', () => {
+    expect(Object.keys(CARD_FACE_ASSETS)).toHaveLength(115);
     for (const [id, url] of Object.entries(CARD_FACE_ASSETS)) {
       expect(id).toMatch(/^[a-z_]+-[A-Z0-9]+-(spades|hearts|diamonds|clubs)$/);
       expect(url).toMatch(/\.webp/);
@@ -22,6 +26,17 @@ describe('scanned card faces', () => {
     expect(CARD_FACE_ASSETS['saloon-5-hearts']).toMatch(/\.webp/);
     expect(CARD_FACE_ASSETS['appaloosa-A-spades']).toBeUndefined();
     expect(CARD_FACE_ASSETS['scope-A-spades']).toMatch(/\.webp/);
+    expect(CARD_FACE_ASSETS['bible-10-hearts']).toMatch(/\.webp/);
+    expect(CARD_FACE_ASSETS['silver-10-diamonds']).toMatch(/\.webp/);
+    expect(CARD_FACE_ASSETS['iron_plate-A-diamonds']).toMatch(/\.webp/);
+  });
+
+  it('covers every card in the Basic + Dodge City deck with a scan face', () => {
+    const deck = createDeckForPacks(['basic', 'dodge-city']);
+    expect(deck).toHaveLength(120);
+    for (const item of deck) {
+      expect(getCardFaceAsset(item), `${item.key} ${item.rank}${item.suit}`).toMatch(/\.webp/);
+    }
   });
 
   it('selects the scanned face by key, rank and suit and falls back otherwise', () => {
