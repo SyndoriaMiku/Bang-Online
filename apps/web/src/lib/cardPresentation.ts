@@ -3,7 +3,9 @@ import {
   CARD_DEFINITIONS,
   MODE_CONFIGS,
   canStartMode,
+  draftOptionsForPacks,
   type ModeId,
+  type PackId,
 } from '@bang/game';
 import type { Language } from './i18n';
 
@@ -130,19 +132,19 @@ export const SUIT_SYMBOLS = { spades: '♠', hearts: '♥', diamonds: '♦', clu
 
 export interface PlayerRange { min: number; max: number }
 
-export function basicStartRange(mode: ModeId): PlayerRange {
+export function basicStartRange(mode: ModeId, selectedPacks: readonly PackId[] = ['basic']): PlayerRange {
   const config = MODE_CONFIGS[mode];
-  const draftLimitedMax = Math.floor(BASE_CHARACTERS.length / config.draftOptions);
+  const draftLimitedMax = Math.floor(BASE_CHARACTERS.length / draftOptionsForPacks(selectedPacks));
   return { min: config.minPlayers, max: Math.min(config.maxPlayers, draftLimitedMax) };
 }
 
-export function canStartWithBasicPool(mode: ModeId, playerCount: number): boolean {
-  const range = basicStartRange(mode);
+export function canStartWithBasicPool(mode: ModeId, playerCount: number, selectedPacks: readonly PackId[] = ['basic']): boolean {
+  const range = basicStartRange(mode, selectedPacks);
   return canStartMode(mode, playerCount) && playerCount >= range.min && playerCount <= range.max;
 }
 
-export function canJoinWithBasicPool(mode: ModeId, playerCount: number): boolean {
-  return playerCount < basicStartRange(mode).max;
+export function canJoinWithBasicPool(mode: ModeId, playerCount: number, selectedPacks: readonly PackId[] = ['basic']): boolean {
+  return playerCount < basicStartRange(mode, selectedPacks).max;
 }
 
 export function cardLabel(key: string, language: Language = 'vi'): string {

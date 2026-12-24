@@ -1,4 +1,4 @@
-import { MODE_CONFIGS, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
+import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
 import { BASE_CHARACTERS } from './characters';
 import { createDeckForPacks } from './cards';
 import { addEvent } from './events';
@@ -32,8 +32,9 @@ export function createGame(options: GameOptions): GameState {
   const playerIds = new Set(options.players.map((p) => p.userId));
   if (playerIds.size !== count) throw new GameError('INVALID_PLAYER_COUNT');
 
+  const draftOptions = draftOptionsForPacks(selectedPacks);
   const pool = (options.characterPool ?? BASE_CHARACTERS).map((c) => ({ ...c }));
-  if (pool.length < count * config.draftOptions) {
+  if (pool.length < count * draftOptions) {
     throw new GameError('INSUFFICIENT_CHARACTERS');
   }
   const characters: Record<string, CharacterDefinition> = {};
@@ -68,7 +69,7 @@ export function createGame(options: GameOptions): GameState {
     alive: true,
     bangUsedThisTurn: 0,
     draftOptions: characterDeck
-      .slice(seat * config.draftOptions, (seat + 1) * config.draftOptions)
+      .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),
     draftChosen: null,
   }));

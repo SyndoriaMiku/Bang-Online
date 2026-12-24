@@ -16,19 +16,21 @@ describe('cardPresentation', () => {
   });
 
   it('records the supported Basic-only player ranges', () => {
-    expect(basicStartRange('bang-classic')).toEqual({ min: 4, max: 5 });
-    expect(basicStartRange('ffa')).toEqual({ min: 2, max: 3 });
-    expect(basicStartRange('ffa-turbo')).toEqual({ min: 2, max: 3 });
+    expect(basicStartRange('bang-classic')).toEqual({ min: 4, max: 7 });
+    expect(basicStartRange('ffa')).toEqual({ min: 2, max: 7 });
+    expect(basicStartRange('ffa-turbo')).toEqual({ min: 2, max: 7 });
+    expect(basicStartRange('bang-classic', ['basic', 'dodge-city'])).toEqual({ min: 4, max: 5 });
     expect(canStartWithBasicPool('bang-classic', 4)).toBe(true);
     expect(canStartWithBasicPool('bang-classic', 3)).toBe(false);
-    expect(canStartWithBasicPool('bang-classic', 6)).toBe(false);
-    expect(canStartWithBasicPool('ffa', 3)).toBe(true);
-    expect(canStartWithBasicPool('ffa', 4)).toBe(false);
-    expect(canStartWithBasicPool('ffa-turbo', 2)).toBe(true);
-    expect(canJoinWithBasicPool('bang-classic', 4)).toBe(true);
-    expect(canJoinWithBasicPool('bang-classic', 5)).toBe(false);
-    expect(canJoinWithBasicPool('ffa', 2)).toBe(true);
-    expect(canJoinWithBasicPool('ffa', 3)).toBe(false);
+    expect(canStartWithBasicPool('bang-classic', 7)).toBe(true);
+    expect(canStartWithBasicPool('ffa', 7)).toBe(true);
+    expect(canStartWithBasicPool('ffa', 8)).toBe(false);
+    expect(canStartWithBasicPool('ffa-turbo', 7)).toBe(true);
+    expect(canStartWithBasicPool('ffa-turbo', 8)).toBe(false);
+    expect(canJoinWithBasicPool('bang-classic', 6)).toBe(true);
+    expect(canJoinWithBasicPool('bang-classic', 7)).toBe(false);
+    expect(canJoinWithBasicPool('ffa', 6)).toBe(true);
+    expect(canJoinWithBasicPool('ffa', 7)).toBe(false);
   });
 
   it('maps each Basic character and role to a bundled art file', () => {

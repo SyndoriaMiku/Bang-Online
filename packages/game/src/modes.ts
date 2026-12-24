@@ -2,6 +2,15 @@ export type ModeId = 'bang-classic' | 'ffa' | 'ffa-turbo';
 export type PackId = 'basic' | 'dodge-city' | 'tvos' | 'wws' | 'high-noon';
 
 export const READY_PACKS: PackId[] = ['basic', 'dodge-city'];
+export const EXPANSIONS_WITH_CHARACTERS: PackId[] = ['dodge-city'];
+
+export function draftOptionsForPacks(selectedPacks?: readonly string[] | null): number {
+  const selected = normalizeSelectedPacks(selectedPacks);
+  const expansionsWithCharacters = selected.filter(
+    (pack) => pack !== 'basic' && EXPANSIONS_WITH_CHARACTERS.includes(pack),
+  ).length;
+  return 2 + expansionsWithCharacters;
+}
 
 /** Basic is always included; currently Dodge City is the only toggleable ready pack. */
 export function normalizeSelectedPacks(packs?: readonly string[] | null): PackId[] {
@@ -37,7 +46,7 @@ export const MODE_CONFIGS: Record<ModeId, ModeConfig> = {
     minPlayers: 4,
     maxPlayers: 7,
     hasRoles: true,
-    draftOptions: 3,
+    draftOptions: 2,
     draftPick: 1,
     hpRule: 'classic',
     eliminationReward: 'classic',
@@ -48,7 +57,7 @@ export const MODE_CONFIGS: Record<ModeId, ModeConfig> = {
     minPlayers: 2,
     maxPlayers: 7,
     hasRoles: false,
-    draftOptions: 5,
+    draftOptions: 2,
     draftPick: 1,
     hpRule: 'ffa-single',
     eliminationReward: 'ffa',
@@ -59,7 +68,7 @@ export const MODE_CONFIGS: Record<ModeId, ModeConfig> = {
     minPlayers: 2,
     maxPlayers: 7,
     hasRoles: false,
-    draftOptions: 5,
+    draftOptions: 2,
     draftPick: 2,
     hpRule: 'ffa-turbo',
     eliminationReward: 'ffa',

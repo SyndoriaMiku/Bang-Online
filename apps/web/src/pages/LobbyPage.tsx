@@ -23,15 +23,15 @@ export function LobbyPage() {
   const [joinCode, setJoinCode] = useState('');
   const [errorCode, setErrorCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const range = basicStartRange(mode);
+  const selectedPacks: PackId[] = ['basic', ...(dodgeCity ? (['dodge-city'] as PackId[]) : [])];
+  const range = basicStartRange(mode, selectedPacks);
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
     setErrorCode('');
     setBusy(true);
     try {
-      const packs: PackId[] = ['basic', ...(dodgeCity ? (['dodge-city'] as PackId[]) : [])];
-      const result = await createRoom(mode, packs);
+      const result = await createRoom(mode, selectedPacks);
       if (result.ok) navigate('/room');
       else setErrorCode(result.error);
     } finally {
@@ -87,7 +87,7 @@ export function LobbyPage() {
               {t('lobby.mode')}
               <select value={mode} onChange={(event) => setMode(event.target.value as ModeId)}>
                 {Object.values(MODE_CONFIGS).map((config) => {
-                  const limits = basicStartRange(config.id);
+                  const limits = basicStartRange(config.id, selectedPacks);
                   return <option key={config.id} value={config.id}>{getModeLabel(config.id, language)} · {t('lobby.optionPlayers', { min: limits.min, max: limits.max })}</option>;
                 })}
               </select>
@@ -120,8 +120,8 @@ export function LobbyPage() {
           : !connected && rooms.length === 0 ? <div className="rooms-empty">{t('lobby.disconnected')}</div>
           : rooms.length === 0 ? <div className="rooms-empty">{t('lobby.empty')}</div>
           : <div className="room-list">{rooms.map((item) => {
-            const limits = basicStartRange(item.mode);
-            const joinable = canJoinWithBasicPool(item.mode, item.playerCount);
+            const limits = basicStartRange(item.mode, item.selectedPacks);
+            const joinable = canJoinWithBasicPool(item.mode, item.playerCount, item.selectedPacks);
             return <motion.article className="room-card" key={item.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <div className="room-card-main"><span className="room-glyph" aria-hidden="true">♠</span><div><div className="room-card-title"><strong>{getModeLabel(item.mode, language)}</strong><span className="mono room-code">{item.code}</span></div><div className="room-meta">{t('lobby.host')} <b>{item.hostUsername}</b><span className="meta-divider">·</span>{t('lobby.people', { count: item.playerCount, max: limits.max })}</div></div></div>
               <button className="btn btn-primary btn-small" disabled={busy || !connected || !joinable} title={!joinable ? t('lobby.fullBasic', { max: limits.max }) : undefined} onClick={() => void join(item.code)}>{joinable ? <>{t('lobby.enter')} <span aria-hidden="true">→</span></> : t('lobby.full')}</button>

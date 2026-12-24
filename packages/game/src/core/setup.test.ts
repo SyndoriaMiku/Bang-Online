@@ -43,7 +43,7 @@ function draftAll(
 }
 
 describe('createGame draft', () => {
-  it('classic: 4 players, roles 1 sheriff/1 renegade/2 outlaws, 3-choose-1 private draft, sheriff starts', () => {
+  it('classic: 4 players, roles 1 sheriff/1 renegade/2 outlaws, 2-choose-1 private draft, sheriff starts', () => {
     const state = createGame({
       mode: 'bang-classic',
       players,
@@ -61,8 +61,8 @@ describe('createGame draft', () => {
     expect(roles.filter((r) => r === 'outlaw')).toHaveLength(2);
 
     const options = state.players.flatMap((p) => p.draftOptions);
-    expect(options).toHaveLength(12);
-    expect(new Set(options).size).toBe(12);
+    expect(options).toHaveLength(8);
+    expect(new Set(options).size).toBe(8);
     expect(state.players.every((p) => p.characterIds.length === 0 && p.hp === 0)).toBe(true);
 
     // privacy: own options only, other players' options not exposed
@@ -85,7 +85,7 @@ describe('createGame draft', () => {
     expect(after.currentSeat).toBe(sheriff.seat);
   });
 
-  it('ffa: no roles, 5 options, hp = base + 1, seat 0 starts', () => {
+  it('ffa: no roles, 2 options, hp = base + 1, seat 0 starts', () => {
     const state = createGame({
       mode: 'ffa',
       players: players.slice(0, 2),
@@ -94,7 +94,7 @@ describe('createGame draft', () => {
       preserveCharacterOrder: true,
     });
     expect(state.players.every((p) => p.role === null)).toBe(true);
-    expect(state.players.every((p) => p.draftOptions.length === 5)).toBe(true);
+    expect(state.players.every((p) => p.draftOptions.length === 2)).toBe(true);
     const { state: after } = draftAll(state, (_i, opts) => [opts[1]!]);
     expect(after.phase).toBe('playing');
     for (const player of after.players) {
@@ -106,7 +106,7 @@ describe('createGame draft', () => {
     expect(after.currentSeat).toBe(0);
   });
 
-  it('ffa-turbo: choose 2 of 5, hp = lower base hp + 1', () => {
+  it('ffa-turbo: choose both of 2 options, hp = lower base hp + 1', () => {
     const state = createGame({
       mode: 'ffa-turbo',
       players: players.slice(0, 2),
@@ -114,21 +114,21 @@ describe('createGame draft', () => {
       characterPool: testPool(10),
       preserveCharacterOrder: true,
     });
-    const { state: after } = draftAll(state, (i) => (i === 0 ? ['c1', 'c2'] : ['c6', 'c7']));
+    const { state: after } = draftAll(state, (_i, opts) => opts.slice(0, 2));
     expect(after.phase).toBe('playing');
-    const p0 = after.players.find((p) => p.characterIds.includes('c1'))!;
-    expect(p0.characterIds).toEqual(['c1', 'c2']);
-    // c1 hp 3, c2 hp 4 -> min 3 + 1 = 4
-    expect(p0.maxHp).toBe(4);
     expect(after.players.every((p) => p.characterIds.length === 2)).toBe(true);
+    for (const player of after.players) {
+      const minHp = Math.min(...player.characterIds.map((id) => after.characters[id]!.hp));
+      expect(player.maxHp).toBe(minHp + 1);
+    }
   });
 
   it('rejects insufficient character pool and invalid draft picks', () => {
     expect(() =>
-      createGame({ mode: 'ffa', players: players.concat(...players.slice(0, 3).map((p, i) => ({ ...p, userId: `x${i}` }))), seed: 1 }),
+      createGame({ mode: 'ffa', players: players.slice(0, 4), seed: 1, characterPool: testPool(7) }),
     ).toThrow(GameError);
     try {
-      createGame({ mode: 'ffa', players: players.slice(0, 4), seed: 1 });
+      createGame({ mode: 'ffa', players: players.slice(0, 4), seed: 1, characterPool: testPool(7) });
       expect.unreachable();
     } catch (error) {
       expect((error as GameError).code).toBe('INSUFFICIENT_CHARACTERS');
