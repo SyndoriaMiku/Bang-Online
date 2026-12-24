@@ -231,6 +231,9 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
   const [preview, setPreview] = useState<TablePreview | null>(null);
   const [previewAnchor, setPreviewAnchor] = useState<PreviewAnchor>(null);
   const previewPinned = useRef(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const [discardAnchor, setDiscardAnchor] = useState<{ x: number; y: number } | null>(null);
+  const discardCloseTimer = useRef<number | null>(null);
   const [animQueue, setAnimQueue] = useState<GameAnimation[]>([]);
   const lastAnimVersion = useRef<number | null>(null);
   const checkCardsCache = useRef(new Map<string, CardInstance[]>());
@@ -405,6 +408,36 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     setPreviewAnchor(clampPreviewAnchor(anchor ?? null));
   }
   const closePreview = () => { previewPinned.current = false; setPreview(null); setPreviewAnchor(null); };
+  function clearDiscardCloseTimer() {
+    if (discardCloseTimer.current !== null) {
+      window.clearTimeout(discardCloseTimer.current);
+      discardCloseTimer.current = null;
+    }
+  }
+  function openDiscardPile(anchor?: PreviewAnchor) {
+    clearDiscardCloseTimer();
+    setDiscardOpen(true);
+    if (anchor && typeof window !== 'undefined') {
+      setDiscardAnchor({
+        x: Math.max(12, Math.min(anchor.x + 18, window.innerWidth - 452)),
+        y: Math.max(12, Math.min(anchor.y - 80, window.innerHeight - 520)),
+      });
+    }
+  }
+  function scheduleDiscardClose() {
+    clearDiscardCloseTimer();
+    discardCloseTimer.current = window.setTimeout(() => {
+      setDiscardOpen(false);
+      discardCloseTimer.current = null;
+    }, 220);
+  }
+  function closeDiscardPile() {
+    clearDiscardCloseTimer();
+    setDiscardOpen(false);
+  }
+  useEffect(() => () => {
+    if (discardCloseTimer.current !== null) window.clearTimeout(discardCloseTimer.current);
+  }, []);
   const targetPlayer = intent?.targetId ? view.players.find((p) => p.userId === intent.targetId) : null;
   const targetMode = intent?.targetMode;
   useEffect(() => {
@@ -467,7 +500,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     <div className="table-layout">
       <main className="felt-table">
         <div className="table-pattern" aria-hidden="true" />
-        <div className="table-center"><div className="table-deck"><CardBack count={view.deckCount} /><span>{t('game.draw', { count: view.deckCount })}</span></div><div className="table-deck"><span>{t('game.discard', { count: view.discard.length })}</span>{view.discard.length > 0 ? (() => { const top = view.discard[view.discard.length - 1]!; return <button type="button" className="discard-card" onMouseEnter={(event) => showCardPreview(top, anchorOf(event), false)} onMouseLeave={() => showCardPreview(null)} onClick={(event) => { event.stopPropagation(); showCardPreview(top, anchorOf(event), true); }}><CardTile card={top} compact /></button>; })() : <div className="discard-empty">∅</div>}</div></div>
+        <div className="table-center"><div className="table-deck"><CardBack count={view.deckCount} /><span>{t('game.draw', { count: view.deckCount })}</span></div><div className="table-deck discard-pile-trigger" onMouseEnter={(event) => openDiscardPile(anchorOf(event))} onMouseLeave={scheduleDiscardClose}><span>{t('game.discard', { count: view.discard.length })}</span>{view.discard.length > 0 ? <button type="button" className="discard-card" onClick={(event) => { event.stopPropagation(); openDiscardPile(anchorOf(event)); }}><CardTile card={view.discard[view.discard.length - 1]!} compact /></button> : <div className="discard-empty">∅</div>}</div></div>
         <div className="seat-ring">{opponents.map((player) => {
           const distance = player.alive ? getSeatDistance(view, player) : undefined;
           const inBangRange = distance !== undefined && distance <= bangRange;
@@ -500,6 +533,12 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
       </main>
       <aside className={`log-drawer ${showLog ? 'is-open' : ''}`}><EventLog events={payload.events} view={view} /><div className="log-help"><h3>{t('game.status')}</h3><p className="hint">{t('game.deckStatus', { deck: view.deckCount, discard: view.discard.length })}</p>{view.you.characterIds.length > 0 && <p className="hint">{t('game.character', { names: view.you.characterIds.map((id) => characterName(id, language)).join(' · ') })}</p>}</div></aside>
     </div>
+    {discardOpen && view.discard.length > 0 && <div className="discard-pile-layer" onClick={closeDiscardPile}>
+      <div className="discard-pile-panel" role="dialog" aria-label={t('game.discardPile')} onClick={(event) => event.stopPropagation()} onMouseEnter={clearDiscardCloseTimer} onMouseLeave={scheduleDiscardClose} style={discardAnchor ? { '--discard-x': `${discardAnchor.x}px`, '--discard-y': `${discardAnchor.y}px` } as CSSProperties : undefined}>
+        <div className="discard-pile-head"><span className="eyebrow">{t('game.discardPile')} · {view.discard.length}</span><button type="button" className="discard-pile-close" aria-label={t('game.closePreview')} onClick={closeDiscardPile}>×</button></div>
+        <div className="discard-pile-grid">{[...view.discard].reverse().map((card) => <CardTile key={card.id} card={card} />)}</div>
+      </div>
+    </div>}
     {preview && <div className="table-preview-layer" onClick={closePreview}>
       <div className={`table-preview-panel table-preview-${preview.kind}`} role="tooltip" onClick={(event) => event.stopPropagation()} style={previewAnchor ? { '--preview-x': `${previewAnchor.x}px`, '--preview-y': `${previewAnchor.y}px` } as CSSProperties : undefined}>
         {preview.kind === 'card'
