@@ -49,6 +49,10 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   const socketRef = useRef<Socket | null>(null);
   const mountedRef = useRef(true);
   const roomIdRef = useRef<string | null>(null);
+  const navigateRef = useRef(navigate);
+  const logoutRef = useRef(logout);
+  navigateRef.current = navigate;
+  logoutRef.current = logout;
   const [connected, setConnected] = useState(false);
   const [lobbyLoaded, setLobbyLoaded] = useState(false);
   const [rooms, setRooms] = useState<RoomSummaryView[]>([]);
@@ -72,9 +76,9 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       if (!mountedRef.current) return;
       setConnected(false);
       if (error.message === 'UNAUTHORIZED') {
-        void logout()
+        void logoutRef.current()
           .catch(() => undefined)
-          .finally(() => navigate('/login', { replace: true }));
+          .finally(() => navigateRef.current('/login', { replace: true }));
       }
     });
     socket.on('lobby:update', (payload: { rooms: RoomSummaryView[] }) => {
@@ -106,7 +110,7 @@ export function SocketProvider({ children }: { children: ReactNode }) {
       socket.close();
       socketRef.current = null;
     };
-  }, [logout, navigate]);
+  }, []);
 
   const emitAck = useCallback(<T,>(event: string, payload: unknown): Promise<Ack<T>> => {
     return new Promise((resolve) => {

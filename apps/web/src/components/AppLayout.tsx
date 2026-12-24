@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useLanguage } from '../lib/i18n';
@@ -47,7 +48,9 @@ function LayoutContent() {
         </div>
       </header>
       <main className="page">
-        <Outlet />
+        <Suspense fallback={<div className="screen-center">{t('app.opening')}</div>}>
+          <Outlet />
+        </Suspense>
       </main>
       <footer className="app-footer">
         <span>Bang! Online</span>
