@@ -313,24 +313,18 @@ describe('base character abilities', () => {
     });
     resetTurn(withPaul);
     const [p0, , p2] = withPaul.players;
-    p0!.hand = [
-      card('bang', '2', 'clubs', 'p-shot'),
-      card('schofield', 'J', 'clubs', 'p-sch'),
-      card('remington', 'K', 'clubs', 'p-rem'),
-    ];
+    p0!.hand = [card('bang', '2', 'clubs', 'p-shot')];
+    p0!.inPlay = [card('schofield', 'J', 'clubs', 'p-sch')];
     p2!.hand = [];
-    const withSchofield = execute(withPaul, p0!.userId, { type: 'play_card', cardId: 'p-sch' });
     expect(() =>
-      applyAction(withSchofield, p0!.userId, {
+      applyAction(withPaul, p0!.userId, {
         type: 'play_card',
         cardId: 'p-shot',
         targetId: p2!.userId,
       }),
     ).toThrow('OUT_OF_RANGE');
-    const withRemington = execute(withSchofield, p0!.userId, {
-      type: 'play_card',
-      cardId: 'p-rem',
-    });
+    p0!.inPlay = [card('remington', 'K', 'clubs', 'p-rem')];
+    const withRemington = withPaul;
     const reachable = applyAction(withRemington, p0!.userId, {
       type: 'play_card',
       cardId: 'p-shot',

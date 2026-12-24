@@ -207,4 +207,18 @@ describe('RoomManager', () => {
     expect(mgr.getGameState(room.id)?.phase).toBe('draft');
     expect(mgr.getGameState(room.id)?.players).toHaveLength(2);
   });
-});
+
+  it('stores selected packs on create, rejects unavailable packs, and passes them to the deck and rematch', () => {
+    const mgr = new RoomManager(() => 'DC2345');
+    expect(() => mgr.createRoom(an, 'ffa', ['tvos'])).toThrow('INVALID_PACKS');
+    let room = mgr.createRoom(an, 'ffa', ['dodge-city']);
+    expect(room.selectedPacks).toEqual(['basic', 'dodge-city']);
+    expect(mgr.listOpenRooms()[0]?.selectedPacks).toEqual(['basic', 'dodge-city']);
+    room = mgr.joinRoom(binh, 'dc2345');
+    mgr.setReady('u2', true);
+    mgr.startMatch('u1');
+    const started = mgr.getGameState(room.id)!;
+    expect(started.selectedPacks).toEqual(['basic', 'dodge-city']);
+    expect(started.deck).toHaveLength(120);
+  });
+})

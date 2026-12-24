@@ -1,5 +1,5 @@
 import { MODE_CONFIGS } from '../modes';
-import { CARD_DEFINITIONS } from './cards';
+import { CARD_DEFINITIONS, blueSlotForCard } from './cards';
 import { cloneJson } from './clone';
 import { addEvent, addPrivateEvent } from './events';
 import { pickRandomIndex, shuffleInPlace } from './rng';
@@ -41,6 +41,21 @@ const DRAW_MODIFIERS: DrawModifier[] = [
 
 const SPADE_DYNAMITE_RANKS = new Set<Rank>(['2', '3', '4', '5', '6', '7', '8', '9']);
 
+const GREEN_MISSED_KEYS = new Set(['bible', 'iron_plate', 'sombrero', 'ten_gallon_hat']);
+const GREEN_ACTIVE_KEYS = new Set([
+  'buffalo_rifle',
+  'can_can',
+  'canteen',
+  'conestoga',
+  'derringer',
+  'howitzer',
+  'knife',
+  'pepperbox',
+  'pony_express',
+]);
+const GREEN_ALL_KEYS = new Set([...GREEN_MISSED_KEYS, ...GREEN_ACTIVE_KEYS]);
+const COST_CARD_KEYS = new Set(['brawl', 'rag_time', 'springfield', 'tequila', 'whisky']);
+
 function playerById(state: GameState, userId: string): PlayerState | undefined {
   return state.players.find((p) => p.userId === userId);
 }
@@ -73,7 +88,11 @@ function isBangLikeCard(player: PlayerState, card: CardInstance): boolean {
 }
 
 function isMissedLikeCard(player: PlayerState, card: CardInstance): boolean {
-  return card.key === 'missed' || (isCalamityJanet(player) && card.key === 'bang');
+  return (
+    card.key === 'missed' ||
+    card.key === 'dodge' ||
+    (isCalamityJanet(player) && card.key === 'bang')
+  );
 }
 
 function isUnlimitedBang(state: GameState, player: PlayerState): boolean {
@@ -126,9 +145,9 @@ function distanceBetween(state: GameState, fromSeat: number, toSeat: number): nu
   const shooter = state.players[fromSeat]!;
   const target = state.players[toSeat]!;
   let rangeModifier = 0;
-  rangeModifier -= shooter.inPlay.filter((c) => c.key === 'scope').length;
+  rangeModifier -= shooter.inPlay.filter((c) => c.key === 'scope' || c.key === 'silver').length;
   if (hasCharacter(shooter, 'rose-doolan')) rangeModifier -= 1;
-  rangeModifier += target.inPlay.filter((c) => c.key === 'mustang').length;
+  rangeModifier += target.inPlay.filter((c) => c.key === 'mustang' || c.key === 'hideout').length;
   if (hasCharacter(target, 'paul-regret')) rangeModifier += 1;
 
   return Math.max(1, base + rangeModifier);
@@ -194,6 +213,7 @@ function discardFromInPlay(
 ): void {
   const index = player.inPlay.findIndex((c) => c.id === card.id);
   if (index >= 0) player.inPlay.splice(index, 1);
+  delete card.placedTurnId;
   state.discard.push(card);
   addEvent(events, 'card_discarded', { playerId: player.userId, card, reason });
 }
@@ -485,6 +505,7 @@ function transferStolenHandCard(
   const index = pickRandomIndex(state, from.hand.length);
   const [card] = from.hand.splice(index, 1);
   if (!card) return null;
+  delete card.placedTurnId;
   to.hand.push(card);
   addPrivateEvent(events, to.userId, 'card_stolen', {
     fromPlayerId: from.userId,
@@ -588,6 +609,7 @@ function applyElimination(
     const taken = [...victim.hand, ...victim.inPlay];
     victim.hand = [];
     victim.inPlay = [];
+    for (const card of taken) delete card.placedTurnId;
     vulture.hand.push(...taken);
     addEvent(events, 'vulture_sam', {
       playerId: vulture.userId,
@@ -705,11 +727,23 @@ function handleBangRespond(
 
   if (action.choice === 'play_missed') {
     if (!action.cardId) throw new GameError('INVALID_CARD_ID');
-    const index = actor.hand.findIndex((c) => c.id === action.cardId);
-    if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
-    const card = actor.hand[index]!;
-    if (!isMissedLikeCard(actor, card)) throw new GameError('CARD_UNPLAYABLE');
-    actor.hand.splice(index, 1);
+    const handIndex = actor.hand.findIndex((c) => c.id === action.cardId);
+    const inPlayIndex = actor.inPlay.findIndex((c) => c.id === action.cardId);
+    if (handIndex < 0 && inPlayIndex < 0) throw new GameError('CARD_NOT_IN_HAND');
+    let card: CardInstance;
+    const fromHand = handIndex >= 0;
+    if (fromHand) {
+      card = actor.hand[handIndex]!;
+      if (!isMissedLikeCard(actor, card)) throw new GameError('CARD_UNPLAYABLE');
+      actor.hand.splice(handIndex, 1);
+    } else {
+      card = actor.inPlay[inPlayIndex]!;
+      if (!GREEN_MISSED_KEYS.has(card.key) || !isGreenCardUsable(state, card)) {
+        throw new GameError('CARD_UNPLAYABLE');
+      }
+      actor.inPlay.splice(inPlayIndex, 1);
+      delete card.placedTurnId;
+    }
     state.discard.push(card);
     addEvent(events, 'card_played', {
       playerId: actor.userId,
@@ -717,9 +751,13 @@ function handleBangRespond(
       as: 'missed',
       reason: 'bang_respond',
       targetId: pending.sourcePlayerId,
+      ...(!fromHand ? { fromInPlay: true } : {}),
     });
-    checkSuzyLafayette(state, events, actor);
+    if (fromHand) checkSuzyLafayette(state, events, actor);
     resolveBangAttempt(state, events, pending, true);
+    if (card.key === 'dodge' || card.key === 'bible') {
+      drawCards(state, events, actor, 1, card.key);
+    }
     return;
   }
 
@@ -1152,6 +1190,32 @@ function handleGeneralStorePick(
   }
 }
 
+function handleBrawlChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'brawl_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'brawl_choice') throw new GameError('INVALID_ACTION');
+  const target = playerById(state, pending.targetId);
+  state.pending = null;
+  if (target && target.alive) {
+    if (action.targetMode === 'hand') {
+      if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+      discardRandomHandCard(state, events, target, 'brawl');
+    } else if (action.targetMode === 'inPlay') {
+      if (!action.targetCardId) throw new GameError('INVALID_TARGET');
+      const card = target.inPlay.find((c) => c.id === action.targetCardId);
+      if (!card) throw new GameError('INVALID_TARGET');
+      discardFromInPlay(state, events, target, card, 'brawl');
+    } else {
+      throw new GameError('INVALID_ACTION');
+    }
+  }
+  startBrawlQueue(state, events, actor, [...pending.remaining]);
+}
+
 function handlePendingAction(
   state: GameState,
   events: GameEvent[],
@@ -1206,6 +1270,10 @@ function handlePendingAction(
       if (pending.kind !== 'general_store_pick') throw new GameError('INVALID_ACTION');
       handleGeneralStorePick(state, events, actor, action);
       return;
+    case 'brawl_choice':
+      if (pending.kind !== 'brawl_choice') throw new GameError('INVALID_ACTION');
+      handleBrawlChoice(state, events, actor, action);
+      return;
     default:
       throw new GameError('INVALID_ACTION');
   }
@@ -1215,6 +1283,224 @@ function hasDuplicateInPlay(target: PlayerState, key: string): boolean {
   return target.inPlay.some((c) => c.key === key);
 }
 
+function blueSlotOccupied(target: PlayerState, key: string): boolean {
+  const slot = blueSlotForCard(key);
+  return slot !== null && target.inPlay.some((c) => blueSlotForCard(c.key) === slot);
+}
+
+function isGreenCardUsable(state: GameState, card: CardInstance): boolean {
+  return card.placedTurnId !== undefined && state.turnId > card.placedTurnId;
+}
+
+function startBangEffect(
+  state: GameState,
+  actor: PlayerState,
+  target: PlayerState,
+  card: CardInstance,
+): void {
+  state.pending = {
+    kind: 'bang_respond',
+    playerId: target.userId,
+    sourcePlayerId: actor.userId,
+    sourceCardId: card.id,
+    requiresMisses: hasCharacter(actor, 'slab-the-killer') ? 2 : 1,
+    missesSoFar: 0,
+    barrelsUsed: [],
+  };
+}
+
+function discardRandomHandCard(
+  state: GameState,
+  events: GameEvent[],
+  target: PlayerState,
+  reason: string,
+): CardInstance | null {
+  if (target.hand.length === 0) return null;
+  const index = pickRandomIndex(state, target.hand.length);
+  const [card] = target.hand.splice(index, 1);
+  if (!card) return null;
+  state.discard.push(card);
+  addEvent(events, 'card_discarded', { playerId: target.userId, card, reason });
+  checkSuzyLafayette(state, events, target);
+  return card;
+}
+
+function takeInPlayCardToHand(
+  state: GameState,
+  events: GameEvent[],
+  from: PlayerState,
+  to: PlayerState,
+  cardId: string,
+  reason: string,
+): CardInstance {
+  const index = from.inPlay.findIndex((c) => c.id === cardId);
+  if (index < 0) throw new GameError('INVALID_TARGET');
+  const [taken] = from.inPlay.splice(index, 1);
+  if (!taken) throw new GameError('INVALID_TARGET');
+  delete taken.placedTurnId;
+  to.hand.push(taken);
+  addPrivateEvent(events, to.userId, 'card_drawn', {
+    playerId: to.userId,
+    card: taken,
+    reason,
+  });
+  addEvent(events, 'card_stolen', {
+    fromPlayerId: from.userId,
+    toPlayerId: to.userId,
+    card: taken,
+    hidden: false,
+    reason,
+  });
+  return taken;
+}
+
+function startBrawlQueue(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  queue: string[],
+): void {
+  state.pending = null;
+  while (queue.length > 0) {
+    const targetId = queue.shift()!;
+    const target = playerById(state, targetId);
+    if (!target || !target.alive) continue;
+    if (target.hand.length === 0 && target.inPlay.length === 0) continue;
+    if (target.inPlay.length === 0) {
+      discardRandomHandCard(state, events, target, 'brawl');
+      continue;
+    }
+    state.pending = {
+      kind: 'brawl_choice',
+      playerId: actor.userId,
+      targetId: target.userId,
+      remaining: queue,
+    };
+    return;
+  }
+}
+
+function handleUseGreenCard(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  card: CardInstance,
+  action: Extract<GameAction, { type: 'play_card' }>,
+): void {
+  if (!GREEN_ACTIVE_KEYS.has(card.key) || !isGreenCardUsable(state, card)) {
+    throw new GameError('CARD_UNPLAYABLE');
+  }
+  const index = actor.inPlay.findIndex((c) => c.id === card.id);
+  if (index < 0) throw new GameError('CARD_UNPLAYABLE');
+  actor.inPlay.splice(index, 1);
+  delete card.placedTurnId;
+  state.discard.push(card);
+  const target = action.targetId ? playerById(state, action.targetId) : undefined;
+  const requireOtherTarget = (): PlayerState => {
+    if (!target || !target.alive || target.userId === actor.userId) {
+      throw new GameError('INVALID_TARGET');
+    }
+    return target;
+  };
+  addEvent(events, 'card_played', {
+    playerId: actor.userId,
+    card,
+    fromInPlay: true,
+    ...(action.targetId ? { targetId: action.targetId } : {}),
+  });
+  switch (card.key) {
+    case 'canteen':
+      addHeal(state, events, actor, 1, 'canteen');
+      return;
+    case 'pony_express':
+      drawCards(state, events, actor, 3, 'pony_express');
+      return;
+    case 'can_can': {
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+      if (!action.targetCardId) throw new GameError('INVALID_TARGET');
+      const chosen = target.inPlay.find((c) => c.id === action.targetCardId);
+      if (!chosen) throw new GameError('INVALID_TARGET');
+      discardFromInPlay(state, events, target, chosen, 'can_can');
+      return;
+    }
+    case 'conestoga': {
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+      const targetMode = action.targetMode ?? 'hand';
+      if (targetMode === 'hand') {
+        if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+        transferStolenHandCard(state, events, target, actor, 'conestoga', false);
+        return;
+      }
+      if (targetMode === 'inPlay') {
+        if (!action.targetCardId) throw new GameError('INVALID_TARGET');
+        takeInPlayCardToHand(state, events, target, actor, action.targetCardId, 'conestoga');
+        return;
+      }
+      throw new GameError('INVALID_ACTION');
+    }
+    case 'knife': {
+      const t = requireOtherTarget();
+      if (distanceBetween(state, actor.seat, t.seat) > 1) throw new GameError('OUT_OF_RANGE');
+      startBangEffect(state, actor, t, card);
+      return;
+    }
+    case 'derringer': {
+      const t = requireOtherTarget();
+      if (distanceBetween(state, actor.seat, t.seat) > 1) throw new GameError('OUT_OF_RANGE');
+      startBangEffect(state, actor, t, card);
+      drawCards(state, events, actor, 1, 'derringer');
+      return;
+    }
+    case 'pepperbox': {
+      const t = requireOtherTarget();
+      if (distanceBetween(state, actor.seat, t.seat) > weaponRange(actor)) {
+        throw new GameError('OUT_OF_RANGE');
+      }
+      startBangEffect(state, actor, t, card);
+      return;
+    }
+    case 'buffalo_rifle': {
+      const t = requireOtherTarget();
+      startBangEffect(state, actor, t, card);
+      return;
+    }
+    case 'howitzer':
+      state.stack.push({
+        kind: 'gatling',
+        sourcePlayerId: actor.userId,
+        sourceCardId: card.id,
+        queue: clockwiseAliveIds(state, actor.seat, true),
+        index: 0,
+      });
+      return;
+    default:
+      throw new GameError('CARD_UNPLAYABLE');
+  }
+}
+
+function payExtraCardCost(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  card: CardInstance,
+  action: Extract<GameAction, { type: 'play_card' }>,
+): void {
+  const extraId = action.discardCardId;
+  if (!extraId || extraId === card.id) throw new GameError('INVALID_CARDS');
+  const handIndex = actor.hand.findIndex((c) => c.id === card.id);
+  if (handIndex < 0) throw new GameError('CARD_NOT_IN_HAND');
+  if (!actor.hand.some((c) => c.id === extraId)) throw new GameError('CARD_NOT_IN_HAND');
+  actor.hand.splice(handIndex, 1);
+  state.discard.push(card);
+  addEvent(events, 'card_played', {
+    playerId: actor.userId,
+    card,
+    costCardId: extraId,
+  });
+  discardFromHand(state, events, actor, extraId, 'cost');
+  checkSuzyLafayette(state, events, actor);
+}
+
 function handlePlayCard(
   state: GameState,
   events: GameEvent[],
@@ -1222,12 +1508,38 @@ function handlePlayCard(
   action: Extract<GameAction, { type: 'play_card' }>,
   modeConfig: (typeof MODE_CONFIGS)[keyof typeof MODE_CONFIGS],
 ): void {
-  const index = actor.hand.findIndex((c) => c.id === action.cardId);
-  if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
-  const card = actor.hand[index]!;
+  const handIndex = actor.hand.findIndex((c) => c.id === action.cardId);
+  const inPlayIndex = actor.inPlay.findIndex((c) => c.id === action.cardId);
+  let card: CardInstance;
+  let fromInPlay = false;
+  if (handIndex >= 0) {
+    card = actor.hand[handIndex]!;
+  } else if (inPlayIndex >= 0) {
+    card = actor.inPlay[inPlayIndex]!;
+    fromInPlay = true;
+  } else {
+    throw new GameError('CARD_NOT_IN_HAND');
+  }
   const def = CARD_DEFINITIONS[card.key];
   if (!def) throw new GameError('CARD_UNPLAYABLE');
   const target = action.targetId ? playerById(state, action.targetId) : undefined;
+
+  if (fromInPlay) {
+    handleUseGreenCard(state, events, actor, card, action);
+    return;
+  }
+
+  if (def.color === 'green') {
+    if (!GREEN_ALL_KEYS.has(card.key)) throw new GameError('CARD_UNPLAYABLE');
+    if (action.targetId) throw new GameError('INVALID_TARGET');
+    if (hasDuplicateInPlay(actor, card.key)) throw new GameError('DUPLICATE_CARD_IN_PLAY');
+    actor.hand.splice(handIndex, 1);
+    card.placedTurnId = state.turnId;
+    actor.inPlay.push(card);
+    addEvent(events, 'card_played', { playerId: actor.userId, card, as: 'green' });
+    checkSuzyLafayette(state, events, actor);
+    return;
+  }
 
   if (def.equippable) {
     if (card.key === 'jail') {
@@ -1236,7 +1548,7 @@ function handlePlayCard(
         throw new GameError('CARD_UNPLAYABLE');
       }
       if (hasDuplicateInPlay(target, 'jail')) throw new GameError('DUPLICATE_CARD_IN_PLAY');
-      actor.hand.splice(index, 1);
+      actor.hand.splice(handIndex, 1);
       target.inPlay.push(card);
       addEvent(events, 'card_played', {
         playerId: actor.userId,
@@ -1250,17 +1562,10 @@ function handlePlayCard(
     if (action.targetId && action.targetId !== actor.userId) {
       throw new GameError('INVALID_TARGET');
     }
-    if (card.key === 'dynamite') {
-      if (hasDuplicateInPlay(actor, 'dynamite')) throw new GameError('DUPLICATE_CARD_IN_PLAY');
-    } else if (WEAPON_KEYS.has(card.key)) {
-      const oldWeapons = actor.inPlay.filter((c) => WEAPON_KEYS.has(c.key));
-      for (const old of oldWeapons) {
-        discardFromInPlay(state, events, actor, old, 'replaced_weapon');
-      }
-    } else if (hasDuplicateInPlay(actor, card.key)) {
+    if (blueSlotOccupied(actor, card.key) || hasDuplicateInPlay(actor, card.key)) {
       throw new GameError('DUPLICATE_CARD_IN_PLAY');
     }
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     actor.inPlay.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card });
     checkSuzyLafayette(state, events, actor);
@@ -1278,7 +1583,7 @@ function handlePlayCard(
       if (actor.bangUsedThisTurn >= 1) throw new GameError('BANG_LIMIT');
     }
     actor.bangUsedThisTurn += 1;
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', {
       playerId: actor.userId,
@@ -1287,15 +1592,7 @@ function handlePlayCard(
       targetId: target.userId,
     });
     checkSuzyLafayette(state, events, actor);
-    state.pending = {
-      kind: 'bang_respond',
-      playerId: target.userId,
-      sourcePlayerId: actor.userId,
-      sourceCardId: card.id,
-      requiresMisses: hasCharacter(actor, 'slab-the-killer') ? 2 : 1,
-      missesSoFar: 0,
-      barrelsUsed: [],
-    };
+    startBangEffect(state, actor, target, card);
     return;
   }
 
@@ -1304,7 +1601,7 @@ function handlePlayCard(
   }
 
   if (card.key === 'beer') {
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card, as: 'beer' });
     if (alivePlayers(state).length > 2) {
@@ -1315,7 +1612,7 @@ function handlePlayCard(
   }
 
   if (card.key === 'saloon') {
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card });
     for (const player of alivePlayers(state)) {
@@ -1326,7 +1623,7 @@ function handlePlayCard(
   }
 
   if (card.key === 'stagecoach' || card.key === 'wells_fargo') {
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card });
     checkSuzyLafayette(state, events, actor);
@@ -1335,7 +1632,7 @@ function handlePlayCard(
   }
 
   if (card.key === 'general_store') {
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card });
     const n = alivePlayers(state).length;
@@ -1364,7 +1661,7 @@ function handlePlayCard(
     const targetMode = action.targetMode ?? 'hand';
     if (targetMode === 'hand') {
       if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
-      actor.hand.splice(index, 1);
+      actor.hand.splice(handIndex, 1);
       state.discard.push(card);
       addEvent(events, 'card_played', {
         playerId: actor.userId,
@@ -1381,10 +1678,12 @@ function handlePlayCard(
       const targetCardIndex = target.inPlay.findIndex((c) => c.id === action.targetCardId);
       if (targetCardIndex < 0) throw new GameError('INVALID_TARGET');
       const [stolenCard] = target.inPlay.splice(targetCardIndex, 1);
-      actor.hand.splice(index, 1);
+      if (!stolenCard) throw new GameError('INVALID_TARGET');
+      delete stolenCard.placedTurnId;
+      actor.hand.splice(handIndex, 1);
       state.discard.push(card);
       checkSuzyLafayette(state, events, actor);
-      actor.hand.push(stolenCard!);
+      actor.hand.push(stolenCard);
       addEvent(events, 'card_played', {
         playerId: actor.userId,
         card,
@@ -1409,7 +1708,7 @@ function handlePlayCard(
     const targetMode = action.targetMode ?? 'hand';
     if (targetMode === 'hand') {
       if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
-      actor.hand.splice(index, 1);
+      actor.hand.splice(handIndex, 1);
       state.discard.push(card);
       addEvent(events, 'card_played', {
         playerId: actor.userId,
@@ -1434,9 +1733,11 @@ function handlePlayCard(
       const targetCardIndex = target.inPlay.findIndex((c) => c.id === action.targetCardId);
       if (targetCardIndex < 0) throw new GameError('INVALID_TARGET');
       const [discarded] = target.inPlay.splice(targetCardIndex, 1);
-      actor.hand.splice(index, 1);
+      if (!discarded) throw new GameError('INVALID_TARGET');
+      delete discarded.placedTurnId;
+      actor.hand.splice(handIndex, 1);
       state.discard.push(card);
-      state.discard.push(discarded!);
+      state.discard.push(discarded);
       addEvent(events, 'card_played', {
         playerId: actor.userId,
         card,
@@ -1459,7 +1760,7 @@ function handlePlayCard(
     if (!target || !target.alive || target.userId === actor.userId) {
       throw new GameError('INVALID_TARGET');
     }
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', {
       playerId: actor.userId,
@@ -1477,7 +1778,7 @@ function handlePlayCard(
   }
 
   if (card.key === 'indians') {
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card });
     checkSuzyLafayette(state, events, actor);
@@ -1492,7 +1793,7 @@ function handlePlayCard(
   }
 
   if (card.key === 'gatling') {
-    actor.hand.splice(index, 1);
+    actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card });
     checkSuzyLafayette(state, events, actor);
@@ -1504,6 +1805,86 @@ function handlePlayCard(
       index: 0,
     });
     return;
+  }
+
+  if (card.key === 'punch') {
+    if (!target || !target.alive || target.userId === actor.userId) {
+      throw new GameError('INVALID_TARGET');
+    }
+    if (distanceBetween(state, actor.seat, target.seat) > 1) {
+      throw new GameError('OUT_OF_RANGE');
+    }
+    actor.hand.splice(handIndex, 1);
+    state.discard.push(card);
+    addEvent(events, 'card_played', {
+      playerId: actor.userId,
+      card,
+      as: 'bang',
+      targetId: target.userId,
+    });
+    checkSuzyLafayette(state, events, actor);
+    startBangEffect(state, actor, target, card);
+    return;
+  }
+
+  if (COST_CARD_KEYS.has(card.key)) {
+    if (card.key === 'brawl') {
+      payExtraCardCost(state, events, actor, card, action);
+      startBrawlQueue(state, events, actor, clockwiseAliveIds(state, actor.seat, true));
+      return;
+    }
+    if (card.key === 'tequila') {
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+      payExtraCardCost(state, events, actor, card, action);
+      addHeal(state, events, target, 1, 'tequila');
+      return;
+    }
+    if (card.key === 'whisky') {
+      payExtraCardCost(state, events, actor, card, action);
+      addHeal(state, events, actor, 2, 'whisky');
+      return;
+    }
+    if (card.key === 'rag_time') {
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+      const targetMode = action.targetMode ?? 'hand';
+      if (targetMode === 'hand') {
+        if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+      } else if (targetMode === 'inPlay') {
+        if (!action.targetCardId || !target.inPlay.some((c) => c.id === action.targetCardId)) {
+          throw new GameError('INVALID_TARGET');
+        }
+      } else {
+        throw new GameError('INVALID_ACTION');
+      }
+      payExtraCardCost(state, events, actor, card, action);
+      if (targetMode === 'hand') {
+        transferStolenHandCard(state, events, target, actor, 'rag_time', false);
+      } else {
+        takeInPlayCardToHand(state, events, target, actor, action.targetCardId!, 'rag_time');
+      }
+      return;
+    }
+    if (card.key === 'springfield') {
+      if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+      const targetMode = action.targetMode ?? 'hand';
+      if (targetMode === 'hand') {
+        if (target.hand.length === 0) throw new GameError('INVALID_TARGET');
+      } else if (targetMode === 'inPlay') {
+        if (!action.targetCardId || !target.inPlay.some((c) => c.id === action.targetCardId)) {
+          throw new GameError('INVALID_TARGET');
+        }
+      } else {
+        throw new GameError('INVALID_ACTION');
+      }
+      payExtraCardCost(state, events, actor, card, action);
+      if (targetMode === 'hand') {
+        discardRandomHandCard(state, events, target, 'springfield');
+      } else {
+        const chosen = target.inPlay.find((c) => c.id === action.targetCardId)!;
+        discardFromInPlay(state, events, target, chosen, 'springfield');
+      }
+      return;
+    }
   }
 
   throw new GameError('CARD_UNPLAYABLE');

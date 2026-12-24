@@ -199,7 +199,7 @@ describe('basic cards', () => {
     expect(wf.events.some((e) => e.type === 'deck_reshuffled')).toBe(true);
   });
 
-  it('equipment rules: duplicate in-play rejected, new weapon replaces old, Jail target rules', () => {
+  it('equipment rules: duplicate in-play rejected, second weapon/slot rejected, Jail target rules', () => {
     const state = setup('ffa', 4);
     const p0 = state.players[0]!;
     p0.hand = [
@@ -216,9 +216,11 @@ describe('basic cards', () => {
 
     withBarrel.players[0]!.hand = [card('remington', 'K', 'clubs', 'rem2'), card('winchester', '8', 'spades', 'win2')];
     const withRem = execute(withBarrel, p0.userId, { type: 'play_card', cardId: 'rem2' });
-    const withWin = execute(withRem, p0.userId, { type: 'play_card', cardId: 'win2' });
-    expect(withWin.players[0]!.inPlay.map((c) => c.key)).toEqual(['barrel', 'winchester']);
-    expect(withWin.discard.some((c) => c.id === 'rem2')).toBe(true);
+    expect(withRem.players[0]!.inPlay.map((c) => c.key)).toEqual(['barrel', 'remington']);
+    expect(() =>
+      applyAction(withRem, p0.userId, { type: 'play_card', cardId: 'win2' }),
+    ).toThrow('DUPLICATE_CARD_IN_PLAY');
+    const withWin = withRem;
 
     // Jail can be placed on others, duplicate rejected, cannot target sheriff in classic
     withWin.players[0]!.hand = [card('jail', 'J', 'spades', 'j1'), card('jail', '4', 'hearts', 'j2')];

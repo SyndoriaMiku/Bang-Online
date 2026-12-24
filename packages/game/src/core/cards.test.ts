@@ -33,7 +33,10 @@ describe('base deck', () => {
       volcanic: 2,
       winchester: 1,
     });
-    expect(Object.keys(counts).sort()).toEqual(Object.keys(CARD_DEFINITIONS).sort());
+    for (const key of Object.keys(counts)) {
+      expect(CARD_DEFINITIONS[key]).toBeDefined();
+    }
+    expect(Object.keys(CARD_DEFINITIONS)).toHaveLength(44);
   });
 
   it('keeps weapon ranges and exact suits/ranks', () => {

@@ -1,4 +1,4 @@
-import type { ModeId } from './modes';
+import type { ModeId, PackId } from './modes';
 import type { GameEvent, GamePhase, GameView, GameWinner } from './core/types';
 
 export interface AuthUser {
@@ -28,6 +28,7 @@ export interface RoomView {
   code: string;
   hostId: string;
   mode: ModeId;
+  selectedPacks: PackId[];
   status: RoomStatus;
   createdAt: string;
   players: RoomPlayerView[];
@@ -39,6 +40,7 @@ export interface RoomSummaryView {
   code: string;
   hostUsername: string;
   mode: ModeId;
+  selectedPacks: PackId[];
   playerCount: number;
   maxPlayers: number;
 }

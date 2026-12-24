@@ -17,6 +17,7 @@ import type {
   GameAction,
   GameUpdatePayload,
   ModeId,
+  PackId,
   RoomSummaryView,
   RoomView,
 } from '@bang/game';
@@ -30,7 +31,7 @@ interface SocketContextValue {
   rooms: RoomSummaryView[];
   room: RoomView | null;
   game: GameUpdatePayload | null;
-  createRoom(mode: ModeId): Promise<Ack<{ room: RoomView }>>;
+  createRoom(mode: ModeId, selectedPacks?: PackId[]): Promise<Ack<{ room: RoomView }>>;
   joinRoom(code: string): Promise<Ack<{ room: RoomView }>>;
   leaveRoom(): Promise<Ack<Record<string, never>>>;
   setReady(ready: boolean): Promise<Ack<{ room: RoomView }>>;
@@ -131,7 +132,8 @@ export function SocketProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const createRoom = useCallback(
-    (mode: ModeId) => emitAck<{ room: RoomView }>('room:create', { mode }),
+    (mode: ModeId, selectedPacks: PackId[] = ['basic']) =>
+      emitAck<{ room: RoomView }>('room:create', { mode, selectedPacks }),
     [emitAck],
   );
   const joinRoom = useCallback(

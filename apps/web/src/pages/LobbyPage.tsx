@@ -1,14 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { MODE_CONFIGS, type ModeId } from '@bang/game';
+import { MODE_CONFIGS, type ModeId, type PackId } from '@bang/game';
 import { basicStartRange, canJoinWithBasicPool, getModeLabel } from '../lib/cardPresentation';
 import { localizedErrorMessage } from '../lib/errors';
 import { useLanguage, type TranslationKey } from '../lib/i18n';
 import { useSocket } from '../lib/socket';
 
-const EXPANSIONS: { name: string; detail: TranslationKey }[] = [
-  { name: 'Dodge City', detail: 'lobby.expansion.dodge' },
+const EXPANSIONS: { name: string; detail: TranslationKey; ready?: boolean }[] = [
+  { name: 'Dodge City', detail: 'lobby.expansion.dodge', ready: true },
   { name: 'Valley of Shadows', detail: 'lobby.expansion.valley' },
   { name: 'Wild West Show', detail: 'lobby.expansion.wws' },
   { name: 'High Noon', detail: 'lobby.expansion.noon' },
@@ -19,6 +19,7 @@ export function LobbyPage() {
   const { rooms, room, connected, lobbyLoaded, createRoom, joinRoom } = useSocket();
   const { language, t } = useLanguage();
   const [mode, setMode] = useState<ModeId>('bang-classic');
+  const [dodgeCity, setDodgeCity] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [errorCode, setErrorCode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,7 +30,8 @@ export function LobbyPage() {
     setErrorCode('');
     setBusy(true);
     try {
-      const result = await createRoom(mode);
+      const packs: PackId[] = ['basic', ...(dodgeCity ? (['dodge-city'] as PackId[]) : [])];
+      const result = await createRoom(mode, packs);
       if (result.ok) navigate('/room');
       else setErrorCode(result.error);
     } finally {
@@ -90,6 +92,9 @@ export function LobbyPage() {
                 })}
               </select>
             </label>
+            <label className="field inline-check">
+              <span><input type="checkbox" checked={dodgeCity} onChange={(event) => setDodgeCity(event.target.checked)} /> {t('lobby.addDodge')}</span>
+            </label>
             <p className="mode-availability">{t('lobby.basicAvailable', { min: range.min, max: range.max })}</p>
             <button className="btn btn-primary btn-wide" type="submit" disabled={busy || !connected}>
               {busy ? t('lobby.creating') : t('lobby.create')}
@@ -126,7 +131,7 @@ export function LobbyPage() {
 
       <details className="expansion-details">
         <summary><span>{t('lobby.expansions')}</span><span className="expansion-summary-note">{t('lobby.expansionNote')}</span></summary>
-        <div className="expansion-list">{EXPANSIONS.map((pack) => <div className="expansion-row" key={pack.name}><div><strong>{pack.name}</strong><small>{t(pack.detail)}</small></div><span>{t('lobby.notReady')}</span></div>)}</div>
+        <div className="expansion-list">{EXPANSIONS.map((pack) => <div className="expansion-row" key={pack.name}><div><strong>{pack.name}</strong><small>{t(pack.detail)}</small></div><span>{pack.ready ? t('lobby.ready') : t('lobby.notReady')}</span></div>)}</div>
       </details>
     </motion.div>
   );
