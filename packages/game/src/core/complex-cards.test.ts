@@ -299,7 +299,8 @@ describe('complex action cards', () => {
     expect(escaped.currentSeat).toBe(1);
     expect(escaped.turnStep).toBe('play');
     expect(escaped.players[1]!.hand.map((c) => c.id)).toEqual(['jd1', 'jd2']);
-    expect(escaped.discard.some((c) => c.id === 'jail1')).toBe(true);
+    expect(escaped.players[1]!.inPlay).toHaveLength(0);
+    expect([...escaped.deck, ...escaped.discard].map((c) => c.id)).toContain('jail1');
 
     // Skip
     const state2 = setup();
@@ -318,7 +319,8 @@ describe('complex action cards', () => {
     expect(skipped.turnStep).toBe('play');
     expect(skipped.players[1]!.hand).toHaveLength(0);
     expect(skipped.players[2]!.hand.map((c) => c.id)).toEqual(['q2d1', 'q2d2']);
-    expect(skipped.discard.some((c) => c.id === 'jail2')).toBe(true);
+    expect(skipped.players[1]!.inPlay).toHaveLength(0);
+    expect([...skipped.deck, ...skipped.discard].map((c) => c.id)).toContain('jail2');
     void q2;
   });
 

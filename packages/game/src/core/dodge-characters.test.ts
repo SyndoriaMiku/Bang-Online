@@ -409,7 +409,7 @@ describe('Dodge City character abilities', () => {
     expect(chosen.state.pending).toBeNull();
     expect(chosen.state.players[1]!.hp).toBe(target!.hp);
     expect(chosen.state.players[1]!.inPlay.map((c) => c.id)).toEqual(['jl-real-barrel']);
-    expect(chosen.state.discard.map((c) => c.id)).toEqual(
+    expect([...chosen.state.deck, ...chosen.state.discard].map((c) => c.id)).toEqual(
       expect.arrayContaining(['jl-fail-1', 'jl-fail-2', 'jl-mixed-fail', 'jl-mixed-win']),
     );
   });

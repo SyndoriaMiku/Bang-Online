@@ -50,7 +50,9 @@ describe('edge rules', () => {
       source: 'deck',
     });
     expect(deckPick.state.players[0]!.hand.map((c) => c.id)).toEqual(['pd1', 'pd2']);
-    expect(deckPick.state.discard.map((c) => c.id)).toContain('pedro-keep-discard');
+    expect([...deckPick.state.deck, ...deckPick.state.discard].map((c) => c.id)).toContain(
+      'pedro-keep-discard',
+    );
   });
 
   it('Lucky Duke resolves Dynamite and Jail draw! checks by choosing between two flipped cards', () => {

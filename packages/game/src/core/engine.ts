@@ -240,18 +240,23 @@ function distanceBetween(state: GameState, fromSeat: number, toSeat: number): nu
   return Math.max(1, base + rangeModifier);
 }
 
+// Low-deck rule: keep the remaining draw pile on top and shuffle the discard pile underneath it.
+function reshuffleDiscardUnderDeck(state: GameState, events: GameEvent[]): void {
+  if (state.deck.length >= state.players.length || state.discard.length === 0) return;
+  const shuffled = shuffleInPlace(state, state.discard);
+  state.deck.push(...shuffled);
+  state.discard = [];
+  addEvent(events, 'deck_reshuffled', { deckCount: state.deck.length });
+}
+
 function drawTopRaw(state: GameState, events: GameEvent[], count: number): CardInstance[] {
   const cards: CardInstance[] = [];
+  reshuffleDiscardUnderDeck(state, events);
   for (let i = 0; i < count; i += 1) {
-    if (state.deck.length === 0) {
-      if (state.discard.length === 0) break;
-      state.deck = shuffleInPlace(state, state.discard);
-      state.discard = [];
-      addEvent(events, 'deck_reshuffled', { deckCount: state.deck.length });
-    }
     const card = state.deck.shift();
     if (!card) break;
     cards.push(card);
+    reshuffleDiscardUnderDeck(state, events);
   }
   return cards;
 }
@@ -2483,6 +2488,9 @@ export function advance(state: GameState, events: GameEvent[]): void {
   while (state.phase !== 'finished' && state.pending === null && state.stack.length > 0) {
     const frame = state.stack.pop()!;
     processFrame(state, events, frame);
+  }
+  if (state.phase !== 'finished' && state.pending === null) {
+    reshuffleDiscardUnderDeck(state, events);
   }
 }
 

@@ -300,9 +300,8 @@ describe('base character abilities', () => {
     });
     expect(chosen.state.pending).toBeNull();
     expect(chosen.state.players[1]!.hp).toBe(5);
-    expect(chosen.state.discard.map((c) => c.id)).toEqual(
-      expect.arrayContaining(['ld-fail', 'ld-win']),
-    );
+    const remainingCards = [...chosen.state.deck, ...chosen.state.discard].map((c) => c.id);
+    expect(remainingCards).toEqual(expect.arrayContaining(['ld-fail', 'ld-win']));
   });
 
   it('Paul Regret adds 1 distance and Rose Doolan reduces distance by 1', () => {
