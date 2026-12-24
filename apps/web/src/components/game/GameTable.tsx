@@ -304,8 +304,8 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     const offset = (player.seat - view.you.seat + playerCount) % playerCount;
     const angle = Math.PI / 2 + offset * (2 * Math.PI / playerCount);
     return {
-      '--seat-x': `${50 + 43 * Math.cos(angle)}%`,
-      '--seat-y': `${50 + 40 * Math.sin(angle)}%`,
+      '--seat-x': `${50 + 35 * Math.cos(angle)}%`,
+      '--seat-y': `${50 + 33 * Math.sin(angle)}%`,
     } as CSSProperties;
   };
   const cardCount = view.you.hand.length;
@@ -331,7 +331,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
           const targetable = myTurn && selectedCard && candidates.some((candidate) => candidate.userId === player.userId);
           return <SeatCard key={player.userId} player={player} isSelf={false} isTurn={player.seat === view.currentSeat} selectedTarget={intent?.targetId === player.userId} canTarget={Boolean(targetable)} distance={distance} bangRange={bangRange} inBangRange={inBangRange} style={seatPosition(player)} onSelect={() => { const candidate = candidates.find((c) => c.userId === player.userId); if (candidate) void chooseTarget(candidate); }} />;
         })}</div>
-        {hasPendingForMe && view.pending && <motion.div className="pending-overlay" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><PendingPanel pending={view.pending} view={view} choice={pendingChoice} setChoice={setPendingChoice} selectedCards={selectedPendingCards} setSelectedCards={setSelectedPendingCards} busy={busy} onSubmit={(action) => void onGameAction(action)} /></motion.div>}
+        {hasPendingForMe && view.pending && <div className="pending-overlay"><motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}><PendingPanel pending={view.pending} view={view} choice={pendingChoice} setChoice={setPendingChoice} selectedCards={selectedPendingCards} setSelectedCards={setSelectedPendingCards} busy={busy} onSubmit={(action) => void onGameAction(action)} /></motion.div></div>}
         {!hasPendingForMe && view.pending && <div className="pending-banner"><span className="spinner"/><span>{t('game.waiting', { name: view.players.find((p) => p.userId === view.pending!.playerId)?.username ?? t('game.otherPlayer') })}</span></div>}
         {intent && selectedCard && (() => {
           const targetCandidate = targetPlayer ? candidates.find((c) => c.userId === targetPlayer.userId) : undefined;
