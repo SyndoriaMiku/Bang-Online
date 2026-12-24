@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_CHARACTERS, BASE_CHARACTERS, CARD_DEFINITIONS, MODE_CONFIGS, canStartMode } from '@bang/game';
 import { CARD_LABELS, SUIT_SYMBOLS, basicStartRange, canJoinWithBasicPool, canStartWithBasicPool } from './cardPresentation';
-import { CHARACTER_ASSETS, ROLE_ASSETS } from './assets';
+import { CHARACTER_ASSETS, CHARACTER_PORTRAIT_ASSETS, ROLE_ASSETS } from './assets';
 
 describe('cardPresentation', () => {
   it('has a Vietnamese display name for every base card key', () => {
@@ -41,8 +41,11 @@ describe('cardPresentation', () => {
     for (const character of ALL_CHARACTERS) {
       expect(CHARACTER_ASSETS[character.id], character.id).toBeTruthy();
       expect(CHARACTER_ASSETS[character.id]).toMatch(/\.(png|webp)$/);
+      expect(CHARACTER_PORTRAIT_ASSETS[character.id], character.id).toBeTruthy();
+      expect(CHARACTER_PORTRAIT_ASSETS[character.id]).toMatch(/portraits\/.+\.webp$/);
     }
     expect(ALL_CHARACTERS).toHaveLength(31);
+    expect(Object.keys(CHARACTER_PORTRAIT_ASSETS)).toHaveLength(31);
     expect(Object.keys(ROLE_ASSETS).sort()).toEqual(['deputy', 'outlaw', 'renegade', 'sheriff']);
   });
 

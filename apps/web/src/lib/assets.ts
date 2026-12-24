@@ -38,6 +38,38 @@ import seanMallory from '../../../../assets/web/characters/sean-mallory.webp';
 import tequilaJoe from '../../../../assets/web/characters/tequila-joe.webp';
 import veraCuster from '../../../../assets/web/characters/vera-custer.webp';
 
+import apacheKidPortrait from '../../../../assets/web/portraits/apache-kid.webp';
+import bartCassidyPortrait from '../../../../assets/web/portraits/bart-cassidy.webp';
+import belleStarPortrait from '../../../../assets/web/portraits/belle-star.webp';
+import billNofacePortrait from '../../../../assets/web/portraits/bill-noface.webp';
+import blackJackPortrait from '../../../../assets/web/portraits/black-jack.webp';
+import calamityJanetPortrait from '../../../../assets/web/portraits/calamity-janet.webp';
+import chuckWengamPortrait from '../../../../assets/web/portraits/chuck-wengam.webp';
+import docHolidayPortrait from '../../../../assets/web/portraits/doc-holiday.webp';
+import elGringoPortrait from '../../../../assets/web/portraits/el-gringo.webp';
+import elenaFuentePortrait from '../../../../assets/web/portraits/elena-fuente.webp';
+import gregDiggerPortrait from '../../../../assets/web/portraits/greg-digger.webp';
+import herbHunterPortrait from '../../../../assets/web/portraits/herb-hunter.webp';
+import jesseJonesPortrait from '../../../../assets/web/portraits/jesse-jones.webp';
+import joseDelgadoPortrait from '../../../../assets/web/portraits/jose-delgado.webp';
+import jourdonnaisPortrait from '../../../../assets/web/portraits/jourdonnais.webp';
+import kitCarlsonPortrait from '../../../../assets/web/portraits/kit-carlson.webp';
+import luckyDukePortrait from '../../../../assets/web/portraits/lucky-duke.webp';
+import mollyStarkPortrait from '../../../../assets/web/portraits/molly-stark.webp';
+import patBrennanPortrait from '../../../../assets/web/portraits/pat-brennan.webp';
+import paulRegretPortrait from '../../../../assets/web/portraits/paul-regret.webp';
+import pedroRamirezPortrait from '../../../../assets/web/portraits/pedro-ramirez.webp';
+import pixiePetePortrait from '../../../../assets/web/portraits/pixie-pete.webp';
+import roseDoolanPortrait from '../../../../assets/web/portraits/rose-doolan.webp';
+import seanMalloryPortrait from '../../../../assets/web/portraits/sean-mallory.webp';
+import sidKetchumPortrait from '../../../../assets/web/portraits/sid-ketchum.webp';
+import slabTheKillerPortrait from '../../../../assets/web/portraits/slab-the-killer.webp';
+import suzyLafayettePortrait from '../../../../assets/web/portraits/suzy-lafayette.webp';
+import tequilaJoePortrait from '../../../../assets/web/portraits/tequila-joe.webp';
+import veraCusterPortrait from '../../../../assets/web/portraits/vera-custer.webp';
+import vultureSamPortrait from '../../../../assets/web/portraits/vulture-sam.webp';
+import willyTheKidPortrait from '../../../../assets/web/portraits/willy-the-kid.webp';
+
 import bang10DiamondsFace from '../../../../assets/web/cards/bang-10-diamonds.webp';
 import bang2ClubsFace from '../../../../assets/web/cards/bang-2-clubs.webp';
 import bang2DiamondsFace from '../../../../assets/web/cards/bang-2-diamonds.webp';
@@ -230,6 +262,40 @@ export const CHARACTER_ASSETS: Record<string, string> = {
   'sean-mallory': seanMallory,
   'tequila-joe': tequilaJoe,
   'vera-custer': veraCuster,
+};
+
+export const CHARACTER_PORTRAIT_ASSETS: Record<string, string> = {
+  'apache-kid': apacheKidPortrait,
+  'bart-cassidy': bartCassidyPortrait,
+  'belle-star': belleStarPortrait,
+  'bill-noface': billNofacePortrait,
+  'black-jack': blackJackPortrait,
+  'calamity-janet': calamityJanetPortrait,
+  'chuck-wengam': chuckWengamPortrait,
+  'doc-holiday': docHolidayPortrait,
+  'el-gringo': elGringoPortrait,
+  'elena-fuente': elenaFuentePortrait,
+  'greg-digger': gregDiggerPortrait,
+  'herb-hunter': herbHunterPortrait,
+  'jesse-jones': jesseJonesPortrait,
+  'jose-delgado': joseDelgadoPortrait,
+  'jourdonnais': jourdonnaisPortrait,
+  'kit-carlson': kitCarlsonPortrait,
+  'lucky-duke': luckyDukePortrait,
+  'molly-stark': mollyStarkPortrait,
+  'pat-brennan': patBrennanPortrait,
+  'paul-regret': paulRegretPortrait,
+  'pedro-ramirez': pedroRamirezPortrait,
+  'pixie-pete': pixiePetePortrait,
+  'rose-doolan': roseDoolanPortrait,
+  'sean-mallory': seanMalloryPortrait,
+  'sid-ketchum': sidKetchumPortrait,
+  'slab-the-killer': slabTheKillerPortrait,
+  'suzy-lafayette': suzyLafayettePortrait,
+  'tequila-joe': tequilaJoePortrait,
+  'vera-custer': veraCusterPortrait,
+  'vulture-sam': vultureSamPortrait,
+  'willy-the-kid': willyTheKidPortrait,
 };
 
 export const CARD_BACK = cardBackUrl;
