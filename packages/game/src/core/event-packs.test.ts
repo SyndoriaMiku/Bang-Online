@@ -47,20 +47,22 @@ function eventsByType(events: GameEvent[], type: string): GameEvent[] {
 }
 
 describe('Event pack pile setup', () => {
-  it('builds WWS as its own pile with Wild West Show at the bottom and keeps High Noon/Fistful separate', () => {
+  it('builds WWS as its own online pile with Wild West Show last and keeps High Noon/Fistful separate', () => {
     const players = Array.from({ length: 4 }, (_, i) => ({ userId: `u${i + 1}`, username: `p${i + 1}` }));
     const onlyWws = createGame({ mode: 'ffa', players, selectedPacks: ['basic', 'wws'], seed: 12 });
     expect(onlyWws.eventDeck).toEqual([]);
-    expect(onlyWws.wwsDeck).toHaveLength(10);
-    expect(onlyWws.wwsDeck[9]).toBe('wild-west-show');
-    expect(new Set(onlyWws.wwsDeck).size).toBe(10);
+    expect(onlyWws.wwsDeck).toHaveLength(3);
+    expect(onlyWws.wwsDeck[2]).toBe('wild-west-show');
+    expect(new Set(onlyWws.wwsDeck)).toEqual(new Set(['darling-valentine', 'helena-zontero', 'wild-west-show']));
 
     const all = createGame({ mode: 'ffa', players, selectedPacks: ['basic', 'high-noon', 'fistful-of-cards', 'wws'], seed: 12 });
-    expect(all.eventDeck).toHaveLength(28);
+    expect(all.eventDeck).toHaveLength(14);
+    expect(all.eventDeck[13]).toBe('high-noon');
     expect(all.eventDeck).not.toContain('showdown');
-    expect(all.wwsDeck).toHaveLength(10);
-    expect(all.wwsDeck).toContain('showdown');
-    expect(all.wwsDeck[9]).toBe('wild-west-show');
+    expect(all.wwsDeck).toHaveLength(3);
+    expect(all.wwsDeck).not.toContain('showdown');
+    expect(all.wwsDeck).not.toContain('dorothy-rage');
+    expect(all.wwsDeck[2]).toBe('wild-west-show');
 
     const none = createGame({ mode: 'ffa', players, selectedPacks: ['basic'], seed: 12 });
     expect(none.wwsDeck).toEqual([]);

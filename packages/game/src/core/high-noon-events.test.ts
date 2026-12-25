@@ -20,26 +20,36 @@ function expectError(fn: () => unknown, code: string): void {
 }
 
 describe('High Noon events', () => {
-  it('builds and shuffles the 13-card High Noon stack only when selected', () => {
+  it('builds and shuffles the online High Noon pool only when selected', () => {
     const state = createGame({
       mode: 'bang-classic',
       players: Array.from({ length: 4 }, (_, i) => ({ userId: `u${i}`, username: `u${i}` })),
       selectedPacks: ['basic', 'high-noon'],
       seed: 3,
     });
-    expect(state.eventDeck).toHaveLength(13);
-    expect(state.eventDeck[12]).toBe('high-noon');
-    expect(new Set(state.eventDeck).size).toBe(13);
+    expect(state.eventDeck).toHaveLength(10);
+    expect(state.eventDeck[9]).toBe('high-noon');
+    expect(new Set(state.eventDeck).size).toBe(10);
+    expect(state.eventDeck).not.toContain('ghost-town');
+    expect(state.eventDeck).not.toContain('gold-rush');
+    expect(state.eventDeck).not.toContain('the-daltons');
     expect(createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic'], seed: 1 }).eventDeck).toEqual([]);
   });
 
-  it('adds Fistful as its own pack and combines full decks without random 12-card subset', () => {
+  it('keeps only online-ready Fistful events and combines them with High Noon keeping High Noon final', () => {
     const ff = createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic', 'fistful-of-cards'], seed: 3 });
-    expect(ff.eventDeck).toHaveLength(15);
-    expect(ff.eventDeck).toContain('a-fistful-of-cards');
+    expect(ff.eventDeck).toHaveLength(4);
+    expect(new Set(ff.eventDeck)).toEqual(new Set(['vendetta', 'ambush', 'the-judge', 'hard-liquor']));
+    expect(ff.eventDeck).not.toContain('a-fistful-of-cards');
+    expect(ff.eventDeck).not.toContain('sniper');
+    expect(ff.eventDeck).not.toContain('ricochet');
     const both = createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic', 'high-noon', 'fistful-of-cards'], seed: 3 });
-    expect(both.eventDeck).toHaveLength(28);
-    expect(new Set(both.eventDeck).size).toBe(28);
+    expect(both.eventDeck).toHaveLength(14);
+    expect(both.eventDeck[13]).toBe('high-noon');
+    expect(new Set(both.eventDeck).size).toBe(14);
+    expect(both.eventDeck).toEqual(expect.arrayContaining(['vendetta', 'ambush', 'the-judge', 'hard-liquor']));
+    expect(both.eventDeck).not.toContain('law-of-the-west');
+    expect(both.eventDeck).not.toContain('a-fistful-of-cards');
   });
 
   it('reveals one event before the controller second turn, never on first', () => {

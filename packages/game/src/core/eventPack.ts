@@ -67,26 +67,32 @@ export const EVENT_DEFINITIONS: Record<string, EventDefinition> = Object.fromEnt
   [...HIGH_NOON_EVENTS, ...FISTFUL_EVENTS, ...WWS_EVENTS].map((event) => [event.key, event]),
 );
 
+/**
+ * Events currently allowed in the online pool: assessed green (✅) or green/yellow (✅🟡).
+ * Yellow (🟡) and red (🔴) events stay implemented but excluded from new event decks.
+ */
+export const ONLINE_EVENT_POOL = new Set<EventKey>([
+  'blessing', 'curse', 'hangover', 'shootout', 'the-doctor', 'the-reverend', 'the-sermon',
+  'thirst', 'train-arrival', 'high-noon',
+  'vendetta', 'ambush', 'the-judge', 'hard-liquor',
+  'darling-valentine', 'helena-zontero', 'wild-west-show',
+]);
+
+function poolKeysFor(events: readonly EventDefinition[]): EventKey[] {
+  const ready = events.filter((event) => ONLINE_EVENT_POOL.has(event.key));
+  return [...ready.filter((event) => !event.final), ...ready.filter((event) => event.final)].map((event) => event.key);
+}
+
 export function createWwsDeckForPacks(selectedPacks: readonly string[]): EventKey[] {
   if (!selectedPacks.includes('wws')) return [];
-  return WWS_EVENTS.map((event) => event.key);
+  return poolKeysFor(WWS_EVENTS);
 }
 
 export function createEventDeckForPacks(selectedPacks: readonly string[]): EventKey[] {
   const keys: EventKey[] = [];
-  const hn = selectedPacks.includes('high-noon');
-  const ff = selectedPacks.includes('fistful-of-cards');
-  if (hn && ff) {
-    keys.push(
-      ...HIGH_NOON_EVENTS.filter((event) => !event.final).map((event) => event.key),
-      ...FISTFUL_EVENTS.filter((event) => !event.final).map((event) => event.key),
-      'high-noon',
-      'a-fistful-of-cards',
-    );
-  } else if (hn) {
-    keys.push(...HIGH_NOON_EVENTS.map((event) => event.key));
-  } else if (ff) {
-    keys.push(...FISTFUL_EVENTS.map((event) => event.key));
-  }
-  return keys;
+  if (selectedPacks.includes('high-noon')) keys.push(...poolKeysFor(HIGH_NOON_EVENTS));
+  if (selectedPacks.includes('fistful-of-cards')) keys.push(...poolKeysFor(FISTFUL_EVENTS));
+  // Keep final cards (High Noon / Wild West Show) after all regular cards; setup places only a true final card last.
+  const finals = keys.filter((key) => EVENT_DEFINITIONS[key]?.final);
+  return [...keys.filter((key) => !EVENT_DEFINITIONS[key]?.final), ...finals];
 }

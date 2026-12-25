@@ -1,7 +1,7 @@
 import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
 import { characterPoolForPacks } from './characters';
 import { createDeckForPacks } from './cards';
-import { createEventDeckForPacks, createWwsDeckForPacks } from './eventPack';
+import { EVENT_DEFINITIONS, createEventDeckForPacks, createWwsDeckForPacks } from './eventPack';
 import { addEvent } from './events';
 import { shuffleInPlace } from './rng';
 import {
@@ -60,18 +60,20 @@ export function createGame(options: GameOptions): GameState {
   const rawEventDeck = createEventDeckForPacks(selectedPacks);
   let eventDeck: string[] = [];
   if (rawEventDeck.length > 0) {
-    const finalEvent = rawEventDeck[rawEventDeck.length - 1]!;
-    const earlier = rawEventDeck.slice(0, -1);
+    const last = rawEventDeck[rawEventDeck.length - 1]!;
+    const hasFinal = EVENT_DEFINITIONS[last]?.final === true;
+    const earlier = hasFinal ? rawEventDeck.slice(0, -1) : [...rawEventDeck];
     if (!options.preserveDeckOrder) shuffleInPlace(rng, earlier);
-    eventDeck = [...earlier, finalEvent];
+    eventDeck = hasFinal ? [...earlier, last] : earlier;
   }
   const rawWwsDeck = createWwsDeckForPacks(selectedPacks);
   let wwsDeck: string[] = [];
   if (rawWwsDeck.length > 0) {
-    const finalWws = rawWwsDeck[rawWwsDeck.length - 1]!;
-    const earlierWws = rawWwsDeck.slice(0, -1);
+    const lastWws = rawWwsDeck[rawWwsDeck.length - 1]!;
+    const hasFinalWws = EVENT_DEFINITIONS[lastWws]?.final === true;
+    const earlierWws = hasFinalWws ? rawWwsDeck.slice(0, -1) : [...rawWwsDeck];
     if (!options.preserveDeckOrder) shuffleInPlace(rng, earlierWws);
-    wwsDeck = [...earlierWws, finalWws];
+    wwsDeck = hasFinalWws ? [...earlierWws, lastWws] : earlierWws;
   }
   const controllerSeat = roles ? roles.indexOf('sheriff') : 0;
 
