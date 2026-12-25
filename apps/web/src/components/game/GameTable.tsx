@@ -128,9 +128,12 @@ function SeatCard({ player, isSelf, isTurn, selectedTarget, canTarget, distance,
   const handSelectable = Boolean(canSelectHand && onSelectHand);
   const hasSelectableGear = Boolean(selectableGearIds && selectableGearIds.size > 0);
   const roleClass = `seat-role-${player.role ?? 'none'}`;
-  const handMarker = player.handCount > 0 ? <>
+  const handMarkerInner = <>
     <span className="seat-hand-fan-cards"><span className="seat-hand-fan-card"><CardBack compact /></span></span><b>×{player.handCount}</b>
-  </> : null;
+  </>;
+  const handMarker = player.handCount > 0 ? (handSelectable
+    ? <button type="button" className="seat-hand-fan seat-hand-button is-targetable" aria-label={t('game.pickFromHand', { name: player.username })} onClick={(event) => { event.stopPropagation(); onSelectHand?.(); }} onFocus={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>{handMarkerInner}</button>
+    : <span className="seat-hand-fan" aria-label={t('game.handCount', { count: player.handCount })}>{handMarkerInner}</span>) : null;
   return <div className={`seat-card ${roleClass} ${isSelf ? 'seat-self' : ''} ${isTurn ? 'seat-turn' : ''} ${inBangRange ? 'seat-in-range' : ''} ${canTarget ? 'seat-targetable' : ''} ${selectedTarget ? 'seat-targeted' : ''} ${!player.alive ? 'seat-dead' : ''} ${handSelectable || hasSelectableGear ? 'seat-source-target' : ''}`} style={style} role="button" tabIndex={0} aria-pressed={selectedTarget} title={characterDescription || undefined}
     onMouseEnter={(event) => onPreviewCharacter?.(player, anchorOf(event))}
     onMouseLeave={() => onPreviewCard?.(null)}
@@ -139,7 +142,7 @@ function SeatCard({ player, isSelf, isTurn, selectedTarget, canTarget, distance,
     onClick={(event) => { if (canTarget && onSelect) { event.stopPropagation(); onSelect(); return; } event.stopPropagation(); onPreviewCharacter?.(player, anchorOf(event), true, false, event.currentTarget); }}
     onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (canTarget && onSelect) onSelect(); else onPreviewCharacter?.(player, null, true, false, event.currentTarget as HTMLElement); } }}>
     <div className="seat-topline"><span className="seat-number">{String(player.seat + 1).padStart(2, '0')}</span>{player.role ? <span className={`role-chip role-chip-${player.role}`}>{roleLabel(player.role, language, t)}</span> : isSelf ? <span className="role-chip role-chip-none">{t('game.noRole')}</span> : null}{isTurn && <span className="turn-chip">{t('game.turnChip')}</span>}</div>
-    <div className="seat-body"><div className="seat-portrait-frame">{portrait ? <img className="seat-portrait" src={portrait} alt={character} draggable={false} /> : <div className="portrait-fallback">♠</div>}</div><div className="seat-meta"><strong>{player.username}{isSelf ? ` (${t('room.you')})` : ''}</strong><small>{player.characterIds.map((id) => characterName(id, language)).join(' · ') || t('game.noCards')}{copiedCharacter}{player.drawnCharacterIds.length > 0 ? ` · ${player.drawnCharacterIds.map((id) => characterName(id, language)).join(' / ')}` : ''}</small><div className={`hp-row ${player.alive && player.hp * 2 <= player.maxHp ? 'is-low' : ''}`} aria-label={`${player.hp}/${player.maxHp}`}>{Array.from({ length: Math.max(player.maxHp, 0) }, (_, i) => <span key={i} className={`hp-bullet ${i < player.hp ? 'filled' : ''}`} />)}<b>{player.hp}/{player.maxHp}</b></div></div></div>
+    <div className="seat-body"><div className="seat-portrait-frame">{portrait ? <img className="seat-portrait" src={portrait} alt={character} draggable={false} /> : <div className="portrait-fallback">♠</div>}</div><div className="seat-meta"><strong>{player.username}{isSelf ? ` (${t('room.you')})` : ''}</strong><small>{player.characterIds.map((id) => characterName(id, language)).join(' · ') || t('game.noCards')}{copiedCharacter}{player.drawnCharacterIds.length > 0 ? ` · ${player.drawnCharacterIds.map((id) => characterName(id, language)).join(' / ')}` : ''}</small><div className="seat-vitals"><div className={`hp-row ${player.alive && player.hp * 2 <= player.maxHp ? 'is-low' : ''}`} aria-label={`${player.hp}/${player.maxHp}`}>{Array.from({ length: Math.max(player.maxHp, 0) }, (_, i) => <span key={i} className={`hp-bullet ${i < player.hp ? 'filled' : ''}`} />)}<b>{player.hp}/{player.maxHp}</b></div>{handMarker}</div></div></div>
     {!isSelf && player.alive && distance !== undefined && bangRange !== undefined && <span className={`seat-range ${inBangRange ? 'is-in-range' : 'is-out-of-range'}`} title={`${t('game.rangeDistance', { distance, range: bangRange })} · ${t(inBangRange ? 'game.rangeWithin' : 'game.rangeOutside')}`} aria-label={`${t('game.rangeDistance', { distance, range: bangRange })} · ${t(inBangRange ? 'game.rangeWithin' : 'game.rangeOutside')}`}><b>{distance}</b><small>/{bangRange}</small></span>}
     <div className="seat-gear-panel">
       <div className="seat-gear-head"><span className="eyebrow">{t('game.table')}</span>{player.inPlay.length > 0 && <small>{player.inPlay.length}</small>}</div>
@@ -148,9 +151,6 @@ function SeatCard({ player, isSelf, isTurn, selectedTarget, canTarget, distance,
     {canTarget && targetBadge && <span className="seat-target-badge">{targetBadge}</span>}
     {selectedTarget && <span className="seat-target-mark" aria-hidden="true">◎</span>}
     {!player.alive && <span className="seat-out">{t('game.out')}</span>}
-    {player.handCount > 0 && (handSelectable
-      ? <button type="button" className="seat-hand-fan seat-hand-button is-targetable" aria-label={t('game.pickFromHand', { name: player.username })} onClick={(event) => { event.stopPropagation(); onSelectHand?.(); }} onFocus={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>{handMarker}</button>
-      : <span className="seat-hand-fan" aria-label={t('game.handCount', { count: player.handCount })}>{handMarker}</span>)}
   </div>;
 }
 function PendingPanel({ pending, view, choice, setChoice, selectedCards, setSelectedCards, busy, onSubmit }: {

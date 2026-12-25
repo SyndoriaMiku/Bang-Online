@@ -1000,3 +1000,47 @@ a.user-name { text-decoration: none; }
   .hand-reveal-cards { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
   .hand-reveal-cards .playing-card { flex: none; width: 72px; height: 103px; }
 }
+
+/* Refinement: longer bullet HP, inline hand counter, slightly smaller in-play cards */
+.hp-bullet { position: relative; width: 10px; height: 22px; border: 1px solid #7e4528; border-radius: 50% 50% 22% 22% / 42% 42% 12% 12%; background: linear-gradient(180deg,#f8eed9 0,#dcbd84 100%); box-shadow: inset 0 1px 1px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.22); transform: rotate(-9deg); }
+.hp-bullet::after { position: absolute; right: 18%; bottom: 18%; left: 18%; height: 1px; border-radius: 1px; background: rgba(75,45,24,.34); content: ''; }
+.hp-bullet.filled { border-color: #7b301a; background: linear-gradient(180deg,#ffd47e 0 32%,#cf5b32 33% 100%); }
+.hp-bullet.filled::after { background: rgba(255,238,196,.4); }
+.seat-vitals { display: flex; flex-wrap: wrap; align-items: center; gap: .28rem .55rem; margin-top: .26rem; }
+.seat-vitals .hp-row { gap: .18rem; margin-top: 0; }
+.seat-vitals .seat-hand-fan { position: static; right: auto; bottom: auto; display: inline-flex; align-items: center; gap: .22rem; height: auto; margin: 0; padding: .12rem .34rem .12rem .14rem; border: 1px solid rgba(85,56,27,.48); border-radius: 6px; background: #f2e4bf; color: #352719; box-shadow: 0 2px 6px rgba(31,22,13,.22); font: 800 .72rem var(--sans); animation: none; }
+.seat-vitals .seat-hand-fan-cards { height: 28px; padding: 0; }
+.seat-vitals .seat-hand-fan-card,.seat-vitals .seat-hand-fan-card .playing-card { width: 20px; height: 28px; }
+.seat-vitals .seat-hand-fan>b { margin: 0; }
+.seat-vitals .seat-hand-fan.seat-hand-button.is-targetable { border-color: #f2cf86; background: #fbe9bb; box-shadow: 0 0 0 2px #f2cf86,0 0 16px rgba(241,202,114,.85); animation: target-pulse 1.4s ease-in-out infinite; cursor: pointer; }
+@media (min-width: 768px) {
+  .gear-card .playing-card { width: 68px; height: 96px; }
+}
+@media (min-width: 1600px) {
+  .hp-bullet { width: 12px; height: 26px; }
+  .seat-vitals { gap: .32rem .65rem; margin-top: .3rem; }
+  .seat-vitals .seat-hand-fan { padding: .14rem .4rem .14rem .16rem; font-size: .82rem; }
+  .seat-vitals .seat-hand-fan-cards { height: 34px; }
+  .seat-vitals .seat-hand-fan-card,.seat-vitals .seat-hand-fan-card .playing-card { width: 24px; height: 34px; }
+  .players-3 .gear-card .playing-card,.players-4 .gear-card .playing-card,.self-area .gear-card .playing-card { width: 78px; height: 112px; }
+  .players-5 .gear-card .playing-card { width: 70px; height: 100px; }
+  .players-6 .gear-card .playing-card { width: 60px; height: 86px; }
+  .players-7 .gear-card .playing-card { width: 52px; height: 75px; }
+  .players-5 .hp-bullet { width: 10px; height: 22px; }
+  .players-6 .hp-bullet,.players-7 .hp-bullet { width: 8px; height: 18px; }
+  .players-5 .seat-vitals .seat-hand-fan { font-size: .72rem; padding: .1rem .3rem .1rem .12rem; }
+  .players-5 .seat-vitals .seat-hand-fan-cards { height: 28px; }
+  .players-5 .seat-vitals .seat-hand-fan-card,.players-5 .seat-vitals .seat-hand-fan-card .playing-card { width: 20px; height: 28px; }
+  .players-6 .seat-vitals .seat-hand-fan,.players-7 .seat-vitals .seat-hand-fan { font-size: .64rem; padding: .08rem .24rem .08rem .1rem; gap: .14rem; }
+  .players-6 .seat-vitals .seat-hand-fan-cards,.players-7 .seat-vitals .seat-hand-fan-cards { height: 24px; }
+  .players-6 .seat-vitals .seat-hand-fan-card,.players-6 .seat-vitals .seat-hand-fan-card .playing-card,.players-7 .seat-vitals .seat-hand-fan-card,.players-7 .seat-vitals .seat-hand-fan-card .playing-card { width: 17px; height: 24px; }
+}
+@media (max-width: 767px) {
+  .hp-bullet { width: 9px; height: 19px; }
+  .seat-card .seat-vitals { gap: .2rem .4rem; margin-top: .2rem; }
+  .seat-card .seat-vitals .seat-hand-fan { display: inline-flex; position: static; right: auto; bottom: auto; padding: .1rem .26rem .1rem .12rem; gap: .16rem; font-size: .68rem; }
+  .seat-card .seat-vitals .seat-hand-fan-cards { height: 25px; }
+  .seat-card .seat-vitals .seat-hand-fan-card,.seat-card .seat-vitals .seat-hand-fan-card .playing-card { width: 18px; height: 25px; }
+  .gear-card .playing-card { width: 54px; height: 78px; }
+  .self-area .gear-card .playing-card { width: 60px; height: 86px; }
+}
