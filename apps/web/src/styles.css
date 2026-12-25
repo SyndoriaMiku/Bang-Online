@@ -1078,3 +1078,388 @@ a.user-name { text-decoration: none; }
   .seat-range { width: 28px; height: 28px; }
   .seat-range>b { font-size: .7rem; }
 }
+
+/* Sunlit Saloon light theme — scoped to the in-game table page */
+.app-shell:has(.game-shell) {
+  color-scheme: light;
+  background:
+    repeating-linear-gradient(90deg, rgba(115,78,43,.035) 0 2px, transparent 2px 11px),
+    radial-gradient(ellipse at 50% 0%, #f2e5cb 0, #e5d2af 45%, #cfb48a 100%);
+  color: #33261a;
+}
+.app-shell:has(.game-shell) :focus-visible { outline-color: #9a5f1f; }
+.app-shell:has(.game-shell) .topbar {
+  border-bottom: 1px solid rgba(91,61,32,.22);
+  background: rgba(251,244,230,.95);
+  box-shadow: 0 2px 12px rgba(74,49,25,.12);
+}
+.app-shell:has(.game-shell) .topbar-brand { color: #33261a; }
+.app-shell:has(.game-shell) .brand-mark { border-color: #a46e2f; color: #8c5620; }
+.app-shell:has(.game-shell) .brand-name em { color: #9a6328; }
+.app-shell:has(.game-shell) .topbar-nav a { color: #6b563f; }
+.app-shell:has(.game-shell) .topbar-nav a:hover,
+.app-shell:has(.game-shell) .topbar-nav a.active { color: #2f2419; background: rgba(183,121,47,.14); }
+.app-shell:has(.game-shell) .topbar-user { color: #6b563f; }
+.app-shell:has(.game-shell) .topbar-user .user-name { color: #2f2419; }
+.app-shell:has(.game-shell) .language-select {
+  border-color: rgba(91,61,32,.26);
+  background-color: #fff8e9;
+  color: #3a2c1e;
+}
+.app-shell:has(.game-shell) .connection-pill { border-color: rgba(91,61,32,.24); background: rgba(255,248,233,.6); }
+.app-shell:has(.game-shell) .connection-pill.is-online { color: #2e6038; border-color: rgba(60,116,72,.4); }
+.app-shell:has(.game-shell) .connection-pill.is-offline { color: #933f2d; border-color: rgba(157,62,45,.38); }
+.app-shell:has(.game-shell) .connection-pill.is-busy { color: #8a5b1f; }
+.app-shell:has(.game-shell) .app-footer {
+  border-top-color: rgba(91,61,32,.18);
+  background: rgba(240,226,200,.72);
+  color: #7a6146;
+}
+.app-shell:has(.game-shell) .page:has(.game-shell) { padding-top: .9rem; padding-bottom: 1.3rem; }
+.app-shell:has(.game-shell) .page-head h1,
+.app-shell:has(.game-shell) .admin-ui-test .page-head h1 { color: #2d2218; }
+.app-shell:has(.game-shell) .page-head .hint,
+.app-shell:has(.game-shell) .admin-ui-test .page-head .hint { color: #6f5a40; }
+.app-shell:has(.game-shell) .btn-primary {
+  border-color: #a8732d;
+  background: linear-gradient(#f1cb79,#c89242);
+  color: #2b1d0f;
+  box-shadow: inset 0 1px rgba(255,255,255,.4),0 3px 8px rgba(87,54,22,.2);
+}
+.app-shell:has(.game-shell) .admin-ui-test-controls .btn-secondary {
+  border-color: #163b30;
+  background: #1f4a3d;
+  color: #f8edda;
+}
+.app-shell:has(.game-shell) .admin-ui-test-table { border-color: rgba(91,61,32,.25); }
+
+.app-shell:has(.game-shell) .game-shell {
+  gap: .65rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.app-shell:has(.game-shell) .game-topbar {
+  gap: .7rem;
+  padding: .5rem .7rem;
+  border: 1px solid rgba(91,61,32,.25);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(253,247,235,.98), rgba(245,234,212,.98));
+  box-shadow: 0 4px 14px rgba(74,49,25,.14);
+  color: #33261a;
+}
+.app-shell:has(.game-shell) .game-title .eyebrow { color: #895a28; }
+.app-shell:has(.game-shell) .game-title strong { color: #2f2419; }
+.app-shell:has(.game-shell) .game-status .deck-pill {
+  border-color: rgba(91,61,32,.24);
+  background: rgba(255,250,239,.72);
+  color: #5f4b34;
+}
+.app-shell:has(.game-shell) .game-status .deck-pill b { color: #2f2419; }
+.app-shell:has(.game-shell) .game-topbar .btn-secondary,
+.app-shell:has(.game-shell) .game-topbar .btn-quiet {
+  border: 1px solid rgba(91,61,32,.26);
+  background: rgba(255,250,239,.72);
+  color: #3a2c1e;
+}
+.app-shell:has(.game-shell) .game-topbar .btn-secondary:hover:not(:disabled),
+.app-shell:has(.game-shell) .game-topbar .btn-quiet:hover:not(:disabled) {
+  background: #fff6e4;
+  border-color: rgba(154,99,40,.5);
+}
+.app-shell:has(.game-shell) .game-topbar .connection-pill { background: rgba(255,250,239,.72); }
+
+.app-shell:has(.game-shell) .table-layout {
+  gap: .85rem;
+  padding: .8rem;
+  border: 1px solid rgba(88,58,30,.3);
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(90deg, rgba(91,58,29,.06) 0 2px, transparent 2px 9px),
+    linear-gradient(135deg,#dab989,#c69f6d 55%,#bc9260);
+  box-shadow: inset 0 1px rgba(255,247,228,.36),0 16px 36px rgba(73,49,24,.24);
+  grid-template-columns: clamp(190px, 13vw, 248px) minmax(0,1fr);
+  align-items: stretch;
+}
+.app-shell:has(.game-shell) .table-preview-rail {
+  gap: .65rem;
+  padding: .65rem;
+  border: 1px solid rgba(91,61,32,.28);
+  border-radius: 10px;
+  background: linear-gradient(160deg,#fbf4e4,#efe1c8);
+  box-shadow: inset 0 1px rgba(255,255,255,.65),0 6px 18px rgba(70,45,20,.2);
+}
+.app-shell:has(.game-shell) .role-panel {
+  gap: .45rem;
+  padding: .6rem .65rem;
+  border: 1px solid rgba(145,101,48,.35);
+  border-radius: 8px;
+  background: rgba(255,250,239,.72);
+}
+.app-shell:has(.game-shell) .role-panel .eyebrow,
+.app-shell:has(.game-shell) .preview-panel .eyebrow { color: #8b5a26; font-size: .62rem; }
+.app-shell:has(.game-shell) .role-panel-body { grid-template-columns: 58px minmax(0,1fr); gap: .55rem; }
+.app-shell:has(.game-shell) .role-panel-art { width: 58px; height: 80px; border-color: rgba(124,84,38,.5); box-shadow: 0 3px 8px rgba(70,45,20,.22); }
+.app-shell:has(.game-shell) .role-panel-copy strong { color: #33261a; font-size: .92rem; }
+.app-shell:has(.game-shell) .role-panel-copy .hint { color: #6f5a40; font-size: .64rem; line-height: 1.35; }
+.app-shell:has(.game-shell) .preview-panel {
+  min-height: 230px;
+  padding: .55rem;
+  border: 1px solid rgba(145,101,48,.25);
+  background: rgba(255,251,241,.5);
+}
+.app-shell:has(.game-shell) .preview-panel>.playing-card,
+.app-shell:has(.game-shell) .preview-panel>.character-card { width: min(100%,188px); }
+.app-shell:has(.game-shell) .preview-panel>.hint { margin: .15rem auto; color: #6f5a40; font-size: .68rem; line-height: 1.45; }
+.app-shell:has(.game-shell) .preview-placeholder { width: min(100%,168px); border-color: rgba(139,98,47,.32); background: rgba(255,250,239,.35); color: rgba(139,98,47,.3); font-size: 2.6rem; }
+
+.app-shell:has(.game-shell) .felt-table {
+  border: 12px solid #4c301b;
+  background: radial-gradient(ellipse at 50% 45%, #2a5e50 0, #1e4b3f 48%, #12362d 100%);
+  box-shadow: inset 0 0 0 2px rgba(235,196,124,.2), inset 0 0 86px rgba(0,0,0,.36), 0 0 0 1px rgba(38,22,10,.55), 0 0 0 2px rgba(255,236,198,.16), 0 18px 42px rgba(58,38,18,.38);
+}
+.app-shell:has(.game-shell) .felt-table::after { border-color: rgba(241,202,114,.12); }
+.app-shell:has(.game-shell) .table-center {
+  border-color: rgba(241,202,114,.24);
+  background: rgba(8,25,19,.26);
+}
+.app-shell:has(.game-shell) .event-stack-panel {
+  border-color: rgba(91,61,32,.3);
+  background: linear-gradient(180deg, rgba(253,247,235,.97), rgba(244,232,209,.97));
+  color: #3a2c1e;
+  box-shadow: 0 5px 16px rgba(49,31,15,.25);
+}
+.app-shell:has(.game-shell) .event-stack-panel .eyebrow,
+.app-shell:has(.game-shell) .event-stack-count { color: #895a28; }
+.app-shell:has(.game-shell) .event-stack-panel strong { color: #33261a; }
+.app-shell:has(.game-shell) .event-stack-panel small { color: #6f5a40; }
+.app-shell:has(.game-shell) .table-deck { color: #f5e7c6; }
+
+.app-shell:has(.game-shell) .seat-card {
+  border-color: #b38d58;
+  background: linear-gradient(155deg,#fffaf0 0,#f7edd8 58%,#eedfc1 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.78),inset 0 0 0 3px rgba(120,83,35,.1),0 7px 18px rgba(43,27,14,.3);
+}
+.app-shell:has(.game-shell) .seat-card.seat-role-sheriff { border-color: #d2a046; }
+.app-shell:has(.game-shell) .seat-card.seat-role-deputy { border-color: #7996b2; }
+.app-shell:has(.game-shell) .seat-card.seat-role-outlaw { border-color: #b97560; }
+.app-shell:has(.game-shell) .seat-card.seat-role-renegade { border-color: #9c80ac; }
+.app-shell:has(.game-shell) .seat-card.seat-role-none { border-color: #b38d58; }
+.app-shell:has(.game-shell) .seat-gear-panel {
+  border-color: rgba(118,88,48,.25);
+  background: rgba(140,102,56,.1);
+}
+.app-shell:has(.game-shell) .seat-gear-head .eyebrow,
+.app-shell:has(.game-shell) .seat-gear-head small { color: #725a3e; }
+.app-shell:has(.game-shell) .seat-vitals .seat-hand-fan { background: #fff8e8; border-color: rgba(118,88,48,.45); color: #352719; }
+.app-shell:has(.game-shell) .seat-range {
+  border-color: #9a7638;
+  background: linear-gradient(160deg,#fff1c4,#e5bd62);
+  color: #5a2a11;
+  box-shadow: 0 2px 7px rgba(48,31,14,.26);
+}
+.app-shell:has(.game-shell) .seat-range.is-out-of-range { opacity: .5; }
+.app-shell:has(.game-shell) .seat-card.seat-targetable {
+  border-color: #d59a28 !important;
+  box-shadow: 0 0 0 2px rgba(226,164,58,.9),0 0 22px rgba(224,164,62,.65),0 8px 20px rgba(43,27,14,.28) !important;
+}
+
+.app-shell:has(.game-shell) .hand-area {
+  border: 1px solid rgba(91,61,32,.28);
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(254,248,237,.97), rgba(242,229,205,.97));
+  box-shadow: 0 6px 18px rgba(56,36,16,.2);
+  color: #33261a;
+}
+.app-shell:has(.game-shell) .hand-header .eyebrow { color: #895a28; }
+.app-shell:has(.game-shell) .hand-area .badge-ready {
+  border-color: #163b30;
+  background: #1f4a3d;
+  color: #f8edda;
+}
+.app-shell:has(.game-shell) .hand-area .badge-waiting {
+  border-color: rgba(91,61,32,.25);
+  background: #e8d8ba;
+  color: #5d4933;
+}
+.app-shell:has(.game-shell) .table-play-row .eyebrow { color: #895a28; }
+.app-shell:has(.game-shell) .hand-empty { color: #756045; }
+.app-shell:has(.game-shell) .turn-controls .btn-secondary {
+  border-color: #163b30;
+  background: #1f4a3d;
+  color: #f8edda;
+}
+.app-shell:has(.game-shell) .turn-controls .btn-secondary:hover:not(:disabled) { background: #285a4a; }
+.app-shell:has(.game-shell) .turn-controls .btn-quiet { color: #f0e4cc; }
+
+.app-shell:has(.game-shell) .log-drawer.is-open {
+  border-color: rgba(91,61,32,.32);
+  background: linear-gradient(160deg,#fbf4e5,#eee0c5);
+  color: #33261a;
+  box-shadow: 0 18px 42px rgba(49,31,15,.28);
+}
+.app-shell:has(.game-shell) .game-log,
+.app-shell:has(.game-shell) .log-help { border-bottom-color: rgba(91,61,32,.16); }
+.app-shell:has(.game-shell) .game-log h3,
+.app-shell:has(.game-shell) .log-help h3 { color: #7d5425; }
+.app-shell:has(.game-shell) .game-log ul { color: #594631; }
+.app-shell:has(.game-shell) .game-log li::marker { color: #b7792f; }
+.app-shell:has(.game-shell) .log-help .hint { color: #6f5a40; }
+.app-shell:has(.game-shell) .log-close { border-color: rgba(91,61,32,.32); background: #fff8e9; color: #7d5425; }
+.app-shell:has(.game-shell) .discard-pile-panel,
+.app-shell:has(.game-shell) .hand-reveal-panel {
+  border-color: rgba(91,61,32,.34);
+  background: linear-gradient(160deg,#fbf4e5,#eee0c5);
+  color: #33261a;
+  box-shadow: 0 20px 48px rgba(49,31,15,.32);
+}
+.app-shell:has(.game-shell) .discard-pile-head .eyebrow,
+.app-shell:has(.game-shell) .hand-reveal-head .eyebrow { color: #7d5425; }
+.app-shell:has(.game-shell) .hand-reveal-panel .hint { color: #6f5a40; }
+.app-shell:has(.game-shell) .discard-pile-close { border-color: rgba(91,61,32,.32); background: #fff8e9; color: #7d5425; }
+
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .table-preview-rail { gap: .7rem; padding: .7rem; }
+  .app-shell:has(.game-shell) .role-panel { padding: .65rem .7rem; }
+  .app-shell:has(.game-shell) .role-panel-body { grid-template-columns: 64px minmax(0,1fr); gap: .6rem; }
+  .app-shell:has(.game-shell) .role-panel-art { width: 64px; height: 88px; }
+  .app-shell:has(.game-shell) .role-panel-copy strong { font-size: 1rem; }
+  .app-shell:has(.game-shell) .role-panel-copy .hint { font-size: .68rem; }
+  .app-shell:has(.game-shell) .preview-panel { min-height: 280px; }
+  .app-shell:has(.game-shell) .preview-panel>.playing-card,
+  .app-shell:has(.game-shell) .preview-panel>.character-card { width: min(100%,190px); }
+  .app-shell:has(.game-shell) .preview-placeholder { width: min(100%,172px); }
+}
+@media (max-width: 767px) {
+  .app-shell:has(.game-shell) .game-topbar { border-radius: 0; border-inline: 0; border-top: 0; }
+  .app-shell:has(.game-shell) .table-layout { padding: .45rem; gap: .45rem; border-radius: 12px; border-inline: 0; background: linear-gradient(135deg,#dab989,#c69f6d); }
+  .app-shell:has(.game-shell) .felt-table { border-width: 0; border-radius: 0; box-shadow: none; background: radial-gradient(ellipse at 50% 45%, #2a5e50 0, #1e4b3f 48%, #12362d 100%); }
+  .app-shell:has(.game-shell) .hand-area { border-radius: 8px; }
+}
+
+/* Sunlit Saloon — deck preview modal (portal) */
+body:has(.game-shell) .deck-preview-layer { background: rgba(43,30,18,.62); }
+body:has(.game-shell) .deck-preview-panel {
+  border-color: rgba(91,61,32,.34);
+  background: linear-gradient(160deg,#fbf4e5,#eee0c5);
+  color: #33261a;
+  box-shadow: 0 22px 54px rgba(49,31,15,.38);
+}
+body:has(.game-shell) .deck-preview-head .eyebrow { color: #8b5a26; }
+body:has(.game-shell) .deck-preview-head h2 { color: #2f2419; }
+body:has(.game-shell) .deck-preview-panel .discard-pile-close {
+  border-color: rgba(91,61,32,.32);
+  background: #fff8e9;
+  color: #7d5425;
+}
+body:has(.game-shell) .deck-preview-tabs .btn-secondary {
+  border-color: rgba(91,61,32,.28);
+  background: rgba(255,250,239,.72);
+  color: #3a2c1e;
+}
+body:has(.game-shell) .deck-preview-tabs .btn-primary {
+  border-color: #a8732d;
+  background: linear-gradient(#f1cb79,#c89242);
+  color: #2b1d0f;
+}
+body:has(.game-shell) .deck-preview-body { scrollbar-color: #b08654 transparent; }
+body:has(.game-shell) .deck-preview-body>.hint { color: #6f5a40; }
+body:has(.game-shell) .deck-preview-events {
+  border-color: rgba(145,101,48,.28);
+  background: rgba(226,207,173,.45);
+}
+body:has(.game-shell) .deck-preview-event { background: rgba(255,250,239,.55); }
+body:has(.game-shell) .deck-preview-event strong { color: #33261a; }
+body:has(.game-shell) .deck-preview-event .hint { color: #6f5a40; }
+body:has(.game-shell) .deck-preview-group {
+  border-color: rgba(145,101,48,.25);
+  background: rgba(255,250,239,.6);
+}
+body:has(.game-shell) .deck-preview-count { color: #7d5425; }
+body:has(.game-shell) .deck-preview-meta strong { color: #33261a; }
+body:has(.game-shell) .deck-preview-meta .hint { color: #6f5a40; }
+body:has(.game-shell) .deck-preview-sign {
+  border-color: rgba(91,61,32,.25);
+  color: #5f4b34;
+}
+body:has(.game-shell) .deck-preview-sign.is-red {
+  border-color: rgba(157,62,45,.4);
+  color: #9b3a2a;
+}
+
+.app-shell:has(.game-shell) .pending-panel,
+.app-shell:has(.game-shell) .pending-banner,
+.app-shell:has(.game-shell) .pending-wait {
+  border-color: rgba(91,61,32,.32);
+  background: linear-gradient(180deg, rgba(253,247,235,.98), rgba(244,232,209,.98));
+  color: #33261a;
+  box-shadow: 0 8px 20px rgba(49,31,15,.26);
+}
+.app-shell:has(.game-shell) .pending-panel .eyebrow { color: #8b5a26; }
+.app-shell:has(.game-shell) .pending-panel h3 { color: #2f2419; }
+.app-shell:has(.game-shell) .pending-panel .hint { color: #6f5a40; }
+.app-shell:has(.game-shell) .pending-option {
+  border-color: rgba(91,61,32,.3);
+  background: rgba(255,250,239,.8);
+  color: #3a2c1e;
+}
+.app-shell:has(.game-shell) .pending-option.is-selected {
+  border-color: #a8732d;
+  background: #f4dfb4;
+  color: #2b1d0f;
+}
+.app-shell:has(.game-shell) .target-panel {
+  border-color: rgba(91,61,32,.32);
+  background: linear-gradient(160deg, rgba(253,247,235,.98), rgba(242,229,205,.98));
+  color: #33261a;
+  box-shadow: 0 8px 20px rgba(49,31,15,.26);
+}
+.app-shell:has(.game-shell) .target-gear-button {
+  border-color: rgba(91,61,32,.28);
+  background: rgba(255,250,239,.8);
+  color: #3a2c1e;
+}
+.app-shell:has(.game-shell) .target-gear-button:hover,
+.app-shell:has(.game-shell) .target-gear-button.is-selected {
+  border-color: #a8732d;
+  background: #f4dfb4;
+  color: #2b1d0f;
+}
+.app-shell:has(.game-shell) .stage-event {
+  border-color: rgba(91,61,32,.34);
+  background: linear-gradient(180deg, rgba(253,247,235,.98), rgba(244,232,209,.98));
+  color: #33261a;
+  box-shadow: 0 6px 16px rgba(49,31,15,.26);
+}
+.app-shell:has(.game-shell) .stage-event-mark { color: #a8732d; }
+.app-shell:has(.game-shell) .spinner { border-color: rgba(91,61,32,.25); border-top-color: #8b5a26; }
+
+/* Sunlit Saloon — readable selection highlights on parchment surfaces */
+.app-shell:has(.game-shell) .seat-card.seat-targeted {
+  border-color: #a8732d !important;
+  box-shadow: 0 0 0 3px #b7792f, 0 0 26px rgba(183,121,47,.62), 0 8px 22px rgba(43,27,14,.3) !important;
+}
+.app-shell:has(.game-shell) .gear-card.is-targetable {
+  box-shadow: 0 0 0 2px #b7792f, 0 0 16px rgba(183,121,47,.55);
+}
+.app-shell:has(.game-shell) .gear-chip.is-targetable {
+  border-color: #b7792f;
+  background: #f6e5ba;
+  box-shadow: 0 0 0 2px rgba(183,121,47,.35), 0 0 12px rgba(183,121,47,.45);
+}
+.app-shell:has(.game-shell) .seat-hand-button.is-targetable {
+  border-color: #b7792f;
+  background: #fbe9bb;
+  box-shadow: 0 0 0 2px rgba(183,121,47,.4), 0 0 12px rgba(183,121,47,.5);
+}
+.app-shell:has(.game-shell) .hand-fan-item.is-cost-eligible .playing-card {
+  outline: 3px solid #b7792f;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(183,121,47,.22), 0 0 16px rgba(183,121,47,.45);
+}
+.app-shell:has(.game-shell) .hand-fan-item.is-cost-selected .playing-card {
+  outline: 3px solid #8c5620;
+  outline-offset: 3px;
+}
