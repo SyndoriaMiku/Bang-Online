@@ -80,6 +80,12 @@ function EventLog({ events, view }: { events: GameEvent[]; view: GameView }) {
 }
 
 type PreviewAnchor = { x: number; y: number } | null;
+
+function isMobilePreview(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
+}
+
+
 type TablePreview = { kind: 'card'; card: CardInstance } | { kind: 'character'; player: PublicPlayerView };
 
 function anchorOf(event: { clientX?: number; clientY?: number }): PreviewAnchor {
@@ -89,8 +95,8 @@ function anchorOf(event: { clientX?: number; clientY?: number }): PreviewAnchor 
 function SeatCard({ player, isSelf, isTurn, selectedTarget, canTarget, distance, bangRange, inBangRange, targetBadge, onSelect, style, onPreviewCard, onPreviewCharacter }: {
   player: PublicPlayerView; isSelf: boolean; isTurn: boolean; selectedTarget: boolean; canTarget: boolean;
   distance?: number; bangRange?: number; inBangRange?: boolean; targetBadge?: string; onSelect?: () => void; style?: CSSProperties;
-  onPreviewCard?: (card: CardInstance | null, anchor?: PreviewAnchor, pinned?: boolean) => void;
-  onPreviewCharacter?: (player: PublicPlayerView, anchor?: PreviewAnchor, pinned?: boolean) => void;
+  onPreviewCard?: (card: CardInstance | null, anchor?: PreviewAnchor, pinned?: boolean, sheet?: boolean, origin?: HTMLElement | null) => void;
+  onPreviewCharacter?: (player: PublicPlayerView, anchor?: PreviewAnchor, pinned?: boolean, sheet?: boolean, origin?: HTMLElement | null) => void;
 }) {
   const { language, t } = useLanguage();
   const roleArt = player.role ? ROLE_ASSETS[player.role] : null;
@@ -98,24 +104,22 @@ function SeatCard({ player, isSelf, isTurn, selectedTarget, canTarget, distance,
   const portrait = player.characterIds[0] ? CHARACTER_PORTRAIT_ASSETS[player.characterIds[0]] : undefined;
   const copiedCharacter = player.copiedCharacterId ? ` → ${characterName(player.copiedCharacterId, language)}` : '';
   const characterDescription = player.characterIds[0] ? getCharacterDescription(player.characterIds[0], language) : '';
-  const backCount = Math.min(player.handCount, 5);
-  const extraCount = Math.max(0, player.handCount - backCount);
   return <div className={`seat-card ${isSelf ? 'seat-self' : ''} ${isTurn ? 'seat-turn' : ''} ${inBangRange ? 'seat-in-range' : ''} ${canTarget ? 'seat-targetable' : ''} ${selectedTarget ? 'seat-targeted' : ''} ${!player.alive ? 'seat-dead' : ''}`} style={style} role="button" tabIndex={0} aria-pressed={selectedTarget} title={characterDescription || undefined}
     onMouseEnter={(event) => onPreviewCharacter?.(player, anchorOf(event))}
     onMouseLeave={() => onPreviewCard?.(null)}
     onFocus={() => onPreviewCharacter?.(player, null)}
     onBlur={() => onPreviewCard?.(null)}
-    onClick={(event) => { if (canTarget && onSelect) { onSelect(); return; } event.stopPropagation(); onPreviewCharacter?.(player, anchorOf(event), true); }}
-    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (canTarget && onSelect) onSelect(); else onPreviewCharacter?.(player, null, true); } }}>
+    onClick={(event) => { if (canTarget && onSelect) { onSelect(); return; } event.stopPropagation(); onPreviewCharacter?.(player, anchorOf(event), true, false, event.currentTarget); }}
+    onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (canTarget && onSelect) onSelect(); else onPreviewCharacter?.(player, null, true, false, event.currentTarget as HTMLElement); } }}>
     <div className="seat-topline"><span className="seat-number">{String(player.seat + 1).padStart(2, '0')}</span>{player.role && <span className="role-chip">{roleLabel(player.role, language, t)}</span>}{isTurn && <span className="turn-chip">{t('game.turnChip')}</span>}</div>
-    <div className="seat-body"><div className="seat-portrait-frame">{portrait ? <img className="seat-portrait" src={portrait} alt={character} draggable={false} /> : <div className="portrait-fallback">♠</div>}</div><div className="seat-meta"><strong>{player.username}{isSelf ? ` (${t('room.you')})` : ''}</strong><small>{player.characterIds.map((id) => characterName(id, language)).join(' · ') || t('game.noCards')}{copiedCharacter}{player.drawnCharacterIds.length > 0 ? ` · ${player.drawnCharacterIds.map((id) => characterName(id, language)).join(' / ')}` : ''}</small><div className="hp-row" aria-label={`${player.hp}/${player.maxHp}`}>{Array.from({ length: Math.max(player.maxHp, 0) }, (_, i) => <span key={i} className={`hp-bullet ${i < player.hp ? 'filled' : ''}`} />)}<b>{player.hp}/{player.maxHp}</b></div></div></div>
+    <div className="seat-body"><div className="seat-portrait-frame">{portrait ? <img className="seat-portrait" src={portrait} alt={character} draggable={false} /> : <div className="portrait-fallback">♠</div>}</div><div className="seat-meta"><strong>{player.username}{isSelf ? ` (${t('room.you')})` : ''}</strong><small>{player.characterIds.map((id) => characterName(id, language)).join(' · ') || t('game.noCards')}{copiedCharacter}{player.drawnCharacterIds.length > 0 ? ` · ${player.drawnCharacterIds.map((id) => characterName(id, language)).join(' / ')}` : ''}</small><div className={`hp-row ${player.alive && player.hp * 2 <= player.maxHp ? 'is-low' : ''}`} aria-label={`${player.hp}/${player.maxHp}`}>{Array.from({ length: Math.max(player.maxHp, 0) }, (_, i) => <span key={i} className={`hp-bullet ${i < player.hp ? 'filled' : ''}`} />)}<b>{player.hp}/{player.maxHp}</b></div></div></div>
     {!isSelf && player.alive && distance !== undefined && bangRange !== undefined && <span className={`seat-range ${inBangRange ? 'is-in-range' : 'is-out-of-range'}`} title={`${t('game.rangeDistance', { distance, range: bangRange })} · ${t(inBangRange ? 'game.rangeWithin' : 'game.rangeOutside')}`} aria-label={`${t('game.rangeDistance', { distance, range: bangRange })} · ${t(inBangRange ? 'game.rangeWithin' : 'game.rangeOutside')}`}><b>{distance}</b><small>/{bangRange}</small></span>}
-    <div className="seat-gear">{player.inPlay.length === 0 ? <span className="gear-empty">{t('game.noGear')}</span> : <>{player.inPlay.map((item) => { const color = CARD_DEFINITIONS[item.key]?.color ?? 'brown'; return <span key={`gear-${item.id}`} className={`gear-card gear-card-${color}`} onMouseEnter={(event) => { event.stopPropagation(); onPreviewCard?.(item, anchorOf(event), false); }} onMouseLeave={() => onPreviewCard?.(null)} onClick={(event) => { event.stopPropagation(); onPreviewCard?.(item, anchorOf(event), true); }}><CardTile card={item} compact /></span>; })}{player.inPlay.map((item) => { const color = CARD_DEFINITIONS[item.key]?.color ?? 'brown'; return <button type="button" key={`chip-${item.id}`} className={`gear-chip gear-chip-${color}`} onClick={(event) => { event.stopPropagation(); onPreviewCard?.(item, anchorOf(event), true); }} onFocus={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>{cardLabel(item.key, language)}</button>; })}</>}</div>
+    <div className="seat-gear">{player.inPlay.length === 0 ? <span className="gear-empty">{t('game.noGear')}</span> : <>{player.inPlay.map((item) => { const color = CARD_DEFINITIONS[item.key]?.color ?? 'brown'; return <span key={`gear-${item.id}`} className={`gear-card gear-card-${color}`} onMouseEnter={(event) => { event.stopPropagation(); onPreviewCard?.(item, anchorOf(event), false); }} onMouseLeave={() => onPreviewCard?.(null)} onClick={(event) => { event.stopPropagation(); onPreviewCard?.(item, anchorOf(event), true, false, event.currentTarget as HTMLElement); }}><CardTile card={item} compact /></span>; })}{player.inPlay.map((item) => { const color = CARD_DEFINITIONS[item.key]?.color ?? 'brown'; return <button type="button" key={`chip-${item.id}`} className={`gear-chip gear-chip-${color}`} onClick={(event) => { event.stopPropagation(); onPreviewCard?.(item, anchorOf(event), true); }} onFocus={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>{cardLabel(item.key, language)}</button>; })}</>}</div>
     {roleArt && <img className="seat-role-art" src={roleArt} alt="" />}
     {canTarget && targetBadge && <span className="seat-target-badge">{targetBadge}</span>}
     {selectedTarget && <span className="seat-target-mark" aria-hidden="true">◎</span>}
     {!player.alive && <span className="seat-out">{t('game.out')}</span>}
-    {player.handCount > 0 && <span className="seat-hand-fan" aria-label={t('game.hiddenCards', { count: player.handCount })}><span className="seat-hand-fan-cards">{Array.from({ length: backCount }, (_, index) => <span key={index} className="seat-hand-fan-card" style={{ '--fan-angle': `${(index - (backCount - 1) / 2) * 7}deg` } as CSSProperties}><CardBack compact /></span>)}</span>{extraCount > 0 && <small>{t('game.hiddenOverflow', { count: extraCount })}</small>}<b>{player.handCount}</b></span>}
+    {player.handCount > 0 && <span className="seat-hand-fan" aria-label={t('game.handCount', { count: player.handCount })}><span className="seat-hand-fan-cards"><span className="seat-hand-fan-card"><CardBack compact /></span></span><b>×{player.handCount}</b></span>}
   </div>;
 }
 
@@ -397,7 +401,8 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
   const [blackFlowerCardId, setBlackFlowerCardId] = useState<string | null>(null);
   const [derSpotMode, setDerSpotMode] = useState(false);
   const [preview, setPreview] = useState<TablePreview | null>(null);
-  const [previewAnchor, setPreviewAnchor] = useState<PreviewAnchor>(null);
+  const [previewSheet, setPreviewSheet] = useState(false);
+  const previewOrigin = useRef<HTMLElement | null>(null);
   const previewPinned = useRef(false);
   const [discardOpen, setDiscardOpen] = useState(false);
   const [discardAnchor, setDiscardAnchor] = useState<{ x: number; y: number } | null>(null);
@@ -429,7 +434,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     setRicochetMode(false);
     previewPinned.current = false;
     setPreview(null);
-    setPreviewAnchor(null);
+    setPreviewSheet(false);
   }, [view.version, setIntent, setSelectedPendingCards, setPendingChoice]);
 
   useEffect(() => {
@@ -576,31 +581,51 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     if (action && (await onGameAction(action))) setIntent(null);
   }
 
-  function clampPreviewAnchor(anchor: PreviewAnchor): PreviewAnchor {
-    if (!anchor || typeof window === 'undefined') return anchor;
-    return {
-      x: Math.max(12, Math.min(anchor.x + 18, window.innerWidth - 286)),
-      y: Math.max(12, Math.min(anchor.y - 70, window.innerHeight - 470)),
-    };
-  }
   function clearHoverPreview() {
     if (previewPinned.current) return;
     setPreview(null);
-    setPreviewAnchor(null);
+    setPreviewSheet(false);
   }
-  function showCardPreview(card: CardInstance | null, anchor?: PreviewAnchor, pinned = false) {
+  function showCardPreview(card: CardInstance | null, _anchor?: PreviewAnchor, pinned = false, sheet = false, origin?: HTMLElement | null) {
     if (!card) { clearHoverPreview(); return; }
+    if (pinned && origin) previewOrigin.current = origin;
     previewPinned.current = pinned;
     setPreview({ kind: 'card', card });
-    setPreviewAnchor(clampPreviewAnchor(anchor ?? null));
+    setPreviewSheet(sheet || isMobilePreview());
   }
-  function showCharacterPreview(player: PublicPlayerView, anchor?: PreviewAnchor, pinned = false) {
+  function showCharacterPreview(player: PublicPlayerView, _anchor?: PreviewAnchor, pinned = false, sheet = false, origin?: HTMLElement | null) {
     if (!player.characterIds[0]) return;
+    if (pinned && origin) previewOrigin.current = origin;
     previewPinned.current = pinned;
     setPreview({ kind: 'character', player });
-    setPreviewAnchor(clampPreviewAnchor(anchor ?? null));
+    setPreviewSheet(sheet || isMobilePreview());
   }
-  const closePreview = () => { previewPinned.current = false; setPreview(null); setPreviewAnchor(null); };
+  const closePreview = () => {
+    previewPinned.current = false;
+    setPreview(null);
+    setPreviewSheet(false);
+    const origin = previewOrigin.current;
+    previewOrigin.current = null;
+    requestAnimationFrame(() => origin?.focus());
+  };
+  async function playFromPreview(card: CardInstance) {
+    if (!myTurn) return;
+    closePreview();
+    const inHand = view.you.hand.some((item) => item.id === card.id);
+    if (!inHand) { await chooseCard(card); return; }
+    if (COST_CARD_KEYS.has(card.key)) {
+      const initialTarget = initialPlayTarget(view, card);
+      setIntent(initialTarget ? { cardId: card.id, targetId: initialTarget } : { cardId: card.id });
+      return;
+    }
+    if (!requiresPlayerTarget(card, view)) {
+      const action = buildPlayAction(view, card, playSelection(card, null));
+      if (action) await onGameAction(action);
+      return;
+    }
+    const initialTarget = initialPlayTarget(view, card);
+    setIntent(initialTarget ? { cardId: card.id, targetId: initialTarget } : { cardId: card.id });
+  }
   function clearDiscardCloseTimer() {
     if (discardCloseTimer.current !== null) {
       window.clearTimeout(discardCloseTimer.current);
@@ -628,6 +653,23 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     clearDiscardCloseTimer();
     setDiscardOpen(false);
   }
+  useEffect(() => {
+    if (!preview) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closePreview();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [preview]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(max-width: 767px)');
+    const onChange = () => closePreview();
+    media.addEventListener?.('change', onChange);
+    return () => media.removeEventListener?.('change', onChange);
+  }, []);
+
   useEffect(() => () => {
     if (discardCloseTimer.current !== null) window.clearTimeout(discardCloseTimer.current);
   }, []);
@@ -691,13 +733,17 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     <header className="game-topbar"><button className="btn btn-quiet btn-small" onClick={onLeave}>{t('game.leave')}</button><div className="game-title"><span className="eyebrow">{getModeLabel(view.mode, language)} · {t('game.room', { code: room.code })}</span><strong>{t('game.turn', { name: activePlayer?.username ?? '—' })}</strong></div><div className="game-status"><span className="deck-pill">{t('game.currentRange', { range: bangRange })}</span><span className="deck-pill">{t('game.deck')} <b>{view.deckCount}</b></span><RoomDeckPreview selectedPacks={room.selectedPacks} /><button className="btn btn-quiet btn-small" onClick={() => setShowLog((v) => !v)}>{t('game.log')}</button><span className={`connection-pill ${busy ? 'is-busy' : connected ? 'is-online' : 'is-offline'}`}>{busy ? t('game.sending') : connected ? t('game.online') : t('game.reconnecting')}</span></div></header>
     {error && <p className="error game-error" role="alert">{error}</p>}
     <div className="table-layout">
+      <aside className="table-preview-rail" aria-live="polite">
+        <span className="eyebrow">{t('game.previewLabel')}</span>
+        {preview ? (preview.kind === 'card' ? <CardTile card={preview.card} /> : <CharacterCard characterId={preview.player.characterIds[0]!} hp={preview.player.hp} maxHp={preview.player.maxHp} />) : <p className="hint">{t('game.previewEmpty')}</p>}
+      </aside>
       <main className="felt-table">
         <div className="table-pattern" aria-hidden="true" />
         {((view.activeEvent || (view.eventDeckCount ?? 0) > 0) || (view.wwsActiveEvent || (view.wwsDeckCount ?? 0) > 0)) && <div className="event-stack-panel">
           {(view.activeEvent || (view.eventDeckCount ?? 0) > 0) && <><span className="eyebrow">{t('game.eventPile')}</span><strong>{view.activeEvent ? getEventName(view.activeEvent, language) : t('game.noActiveEvent')}</strong>{view.activeEvent && <small>{getEventDescription(view.activeEvent, language)}</small>}{(view.eventDeckCount ?? 0) > 0 && <span className="event-stack-count">{t('game.eventRemaining', { count: view.eventDeckCount ?? 0 })}</span>}</>}
           {(view.wwsActiveEvent || (view.wwsDeckCount ?? 0) > 0) && <><span className="eyebrow">{t('game.wwsPile')}</span><strong>{view.wwsActiveEvent ? getEventName(view.wwsActiveEvent, language) : t('game.noActiveEvent')}</strong>{view.wwsActiveEvent && <small>{getEventDescription(view.wwsActiveEvent, language)}</small>}{(view.wwsDeckCount ?? 0) > 0 && <span className="event-stack-count">{t('game.eventRemaining', { count: view.wwsDeckCount ?? 0 })}</span>}</>}
         </div>}
-        <div className="table-center"><div className="table-deck"><CardBack count={view.deckCount} /><span>{t('game.draw', { count: view.deckCount })}</span></div><div className="table-deck discard-pile-trigger" onMouseEnter={(event) => openDiscardPile(anchorOf(event))} onMouseLeave={scheduleDiscardClose}><span>{t('game.discard', { count: view.discard.length })}</span>{view.discard.length > 0 ? <button type="button" className="discard-card" onClick={(event) => { event.stopPropagation(); openDiscardPile(anchorOf(event)); }}><CardTile card={view.discard[view.discard.length - 1]!} compact /></button> : <div className="discard-empty">∅</div>}</div></div>
+        <div className="table-center"><div className="table-deck"><button type="button" className="pile-button" aria-label={t('game.draw', { count: view.deckCount })}><CardBack count={view.deckCount} /></button><span>{t('game.draw', { count: view.deckCount })}</span></div><div className="table-deck discard-pile-trigger" onMouseEnter={(event) => openDiscardPile(anchorOf(event))} onMouseLeave={scheduleDiscardClose}><span>{t('game.discard', { count: view.discard.length })}</span>{view.discard.length > 0 ? <button type="button" className="discard-card pile-button" onClick={(event) => { event.stopPropagation(); openDiscardPile(anchorOf(event)); }}><CardTile card={view.discard[view.discard.length - 1]!} /></button> : <div className="discard-empty">∅</div>}</div></div>
         <div className="seat-ring">{opponents.map((player) => {
           const distance = player.alive ? getSeatDistance(view, player) : undefined;
           const inBangRange = distance !== undefined && distance <= bangRange;
@@ -723,6 +769,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
           if (targetMode === 'inPlay') steps.push({ key: 'card', label: t('game.stepCard'), done: Boolean(intent.targetCardId) });
           if (needsCostCard) steps.push({ key: 'cost', label: t('game.stepCost'), done: Boolean(intent.discardCardId) });
           return <motion.div className="target-panel" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
+            {selectedCard.key === 'jail' && targeted && view.jailUnlocked === false && <p className="hint jail-locked-hint">{t('game.jailLocked')}</p>}
             <div className="target-head"><span className="eyebrow">{t('game.targetConfirm')}</span><strong>{cardLabel(selectedCard.key, language)}{targetPlayer ? ` → ${targetPlayer.username}` : ''}</strong></div>
             {steps.length > 1 && <ol className="target-steps">{steps.map((step, index) => <li key={step.key} className={`${step.done ? 'is-done' : ''} ${targetStep === step.key ? 'is-current' : ''}`}><span>{index + 1}</span>{step.label}</li>)}</ol>}
             {targeted && !targetPlayer && (candidates.length === 0
@@ -738,7 +785,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
           </motion.div>;
         })()}
         <div className="hand-dock">
-          <div className="self-area"><SeatCard player={getSeatViewForPlayer(view, userId)} isSelf isTurn={myTurn} selectedTarget={intent?.targetId === userId} canTarget={Boolean(myTurn && selectedCard && candidates.some((candidate) => candidate.userId === userId))} targetBadge={myTurn && selectedCard && candidates.some((candidate) => candidate.userId === userId) ? t('game.targetBadge') : undefined} onPreviewCard={showCardPreview} onPreviewCharacter={showCharacterPreview} onSelect={() => { const candidate = candidates.find((item) => item.userId === userId); if (candidate) chooseTarget(candidate); }} /><div className="hand-area"><div className="hand-header"><span className="eyebrow">{t('game.hand')}</span><span className={`badge ${myTurn ? 'badge-ready' : 'badge-waiting'}`}>{myTurn ? sidMode ? t('game.sidPick', { count: sidCards.length }) : t('game.yourTurn') : view.pending?.playerId === userId ? t('game.waitResponse') : t('game.notTurn')}</span></div>{usableGreen.length > 0 && <div className="table-play-row"><span className="eyebrow">{t('game.tableCards')}</span><div className="pending-card-row">{usableGreen.map((card) => <CardTile key={card.id} card={card} compact selected={intent?.cardId === card.id} disabled={busy || !myTurn || Boolean(view.pending)} onClick={() => void chooseCard(card)} />)}</div></div>}{view.you.hand.length === 0 ? <div className="hand-empty">{t('game.noCards')}</div> : <div className="hand-row">{view.you.hand.map((card, index) => { const fanAngle = cardCount <= 1 ? 0 : (index / (cardCount - 1) - .5) * 16; return <div key={card.id} className="hand-fan-item" style={{ '--fan-angle': `${fanAngle}deg`, '--fan-lift': `${Math.abs(fanAngle) * .35}px` } as CSSProperties}><CardTile card={card} selected={sidMode ? sidCards.includes(card.id) : joseMode ? joseCards.includes(card.id) : docMode ? docCards.includes(card.id) : flintMode ? flintCardId === card.id : blackFlowerMode ? blackFlowerCardId === card.id : intent?.cardId === card.id} disabled={busy || !myTurn || Boolean(view.pending)} onClick={() => void chooseCard(card)} /></div>; })}</div>}{joseMode && <div className="ability-panel"><span className="hint">{t('game.joseHint', { count: joseCards.length })}</span>{joseCards.length === 2 && <button type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useJoseDelgado()}>{t('game.joseConfirm')}</button>}</div>}{docMode && <div className="ability-panel"><span className="hint">{t('game.docHint', { count: docCards.length })}</span>{docCards.length === 2 && docTargets.map((player) => <button key={player.userId} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useDocHoliday(player.userId)}>{player.username}</button>)}{docCards.length === 2 && docTargets.length === 0 && <span className="hint">{t('game.noTarget')}</span>}</div>}{flintMode && <div className="ability-panel"><span className="hint">{t('game.flintHint', { count: flintCardId ? 1 : 0 })}</span>{flintCardId && flintTargets.map((player) => <button key={player.userId} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useFlintWestwood(player.userId)}>{player.username}</button>)}{flintCardId && flintTargets.length === 0 && <span className="hint">{t('game.noTarget')}</span>}</div>}{blackFlowerMode && <div className="ability-panel"><span className="hint">{t('game.blackFlowerHint', { count: blackFlowerCardId ? 1 : 0 })}</span>{blackFlowerCardId && blackFlowerTargets.map((player) => <button key={player.userId} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useBlackFlower(player.userId)}>{player.username}</button>)}{blackFlowerCardId && blackFlowerTargets.length === 0 && <span className="hint">{t('game.noTarget')}</span>}</div>}{derSpotMode && <div className="ability-panel"><span className="hint">{t('game.derSpotHint')}</span></div>}</div></div>
+          <div className="self-area"><SeatCard player={getSeatViewForPlayer(view, userId)} isSelf isTurn={myTurn} selectedTarget={intent?.targetId === userId} canTarget={Boolean(myTurn && selectedCard && candidates.some((candidate) => candidate.userId === userId))} targetBadge={myTurn && selectedCard && candidates.some((candidate) => candidate.userId === userId) ? t('game.targetBadge') : undefined} onPreviewCard={showCardPreview} onPreviewCharacter={showCharacterPreview} onSelect={() => { const candidate = candidates.find((item) => item.userId === userId); if (candidate) chooseTarget(candidate); }} /><div className="hand-area"><div className="hand-header"><span className="eyebrow">{t('game.hand')} ×{view.you.hand.length}</span><span className={`badge ${myTurn ? 'badge-ready' : 'badge-waiting'}`}>{myTurn ? sidMode ? t('game.sidPick', { count: sidCards.length }) : t('game.yourTurn') : view.pending?.playerId === userId ? t('game.waitResponse') : t('game.notTurn')}</span></div>{usableGreen.length > 0 && <div className="table-play-row"><span className="eyebrow">{t('game.tableCards')}</span><div className="pending-card-row">{usableGreen.map((card) => <span key={card.id} className="table-play-item" onMouseEnter={(event) => showCardPreview(card, anchorOf(event))} onMouseLeave={clearHoverPreview} onFocus={() => { if (!isMobilePreview()) showCardPreview(card); }} onBlur={clearHoverPreview} onClickCapture={(event) => { if (isMobilePreview()) { event.stopPropagation(); event.preventDefault(); showCardPreview(card, null, true, true, event.currentTarget.querySelector('button')); } }}><CardTile card={card} compact selected={intent?.cardId === card.id} disabled={busy || !myTurn || Boolean(view.pending)} onClick={() => void chooseCard(card)} /></span>)}</div></div>}{view.you.hand.length === 0 ? <div className="hand-empty">{t('game.noCards')}</div> : <div className="hand-row">{view.you.hand.map((card, index) => { const fanAngle = cardCount <= 1 ? 0 : (index / (cardCount - 1) - .5) * 16; return <div key={card.id} className="hand-fan-item" style={{ '--fan-angle': `${fanAngle}deg`, '--fan-lift': `${Math.abs(fanAngle) * .35}px` } as CSSProperties} onMouseEnter={(event) => showCardPreview(card, anchorOf(event))} onMouseLeave={clearHoverPreview} onFocus={() => { if (!isMobilePreview()) showCardPreview(card); }} onBlur={clearHoverPreview} onClickCapture={(event) => { if (isMobilePreview() && !sidMode && !joseMode && !docMode && !flintMode && !blackFlowerMode && !derSpotMode && myTurn) { event.stopPropagation(); event.preventDefault(); showCardPreview(card, null, true, true, event.currentTarget.querySelector('button')); } }}><CardTile card={card} selected={sidMode ? sidCards.includes(card.id) : joseMode ? joseCards.includes(card.id) : docMode ? docCards.includes(card.id) : flintMode ? flintCardId === card.id : blackFlowerMode ? blackFlowerCardId === card.id : intent?.cardId === card.id} disabled={busy || !myTurn || Boolean(view.pending)} onClick={() => void chooseCard(card)} /></div>; })}</div>}{joseMode && <div className="ability-panel"><span className="hint">{t('game.joseHint', { count: joseCards.length })}</span>{joseCards.length === 2 && <button type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useJoseDelgado()}>{t('game.joseConfirm')}</button>}</div>}{docMode && <div className="ability-panel"><span className="hint">{t('game.docHint', { count: docCards.length })}</span>{docCards.length === 2 && docTargets.map((player) => <button key={player.userId} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useDocHoliday(player.userId)}>{player.username}</button>)}{docCards.length === 2 && docTargets.length === 0 && <span className="hint">{t('game.noTarget')}</span>}</div>}{flintMode && <div className="ability-panel"><span className="hint">{t('game.flintHint', { count: flintCardId ? 1 : 0 })}</span>{flintCardId && flintTargets.map((player) => <button key={player.userId} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useFlintWestwood(player.userId)}>{player.username}</button>)}{flintCardId && flintTargets.length === 0 && <span className="hint">{t('game.noTarget')}</span>}</div>}{blackFlowerMode && <div className="ability-panel"><span className="hint">{t('game.blackFlowerHint', { count: blackFlowerCardId ? 1 : 0 })}</span>{blackFlowerCardId && blackFlowerTargets.map((player) => <button key={player.userId} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => void useBlackFlower(player.userId)}>{player.username}</button>)}{blackFlowerCardId && blackFlowerTargets.length === 0 && <span className="hint">{t('game.noTarget')}</span>}</div>}{derSpotMode && <div className="ability-panel"><span className="hint">{t('game.derSpotHint')}</span></div>}</div></div>
           <div className="turn-controls">{myTurn && <>{hasSidAbility && view.you.hp < view.you.maxHp && <button type="button" className={`btn ${sidMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.hand.length < 2} onClick={() => { setSidMode((value) => !value); setSidCards([]); setJoseMode(false); setJoseCards([]); setDocMode(false); setDocCards([]); setFlintMode(false); setFlintCardId(null); setIntent(null); }}>{sidMode ? t('game.sidCancel') : t('game.sidHeal')}</button>}{sidMode && <button type="button" className="btn btn-primary btn-small" disabled={busy || sidCards.length !== 2} onClick={() => void confirmSidHeal()}>{t('game.sidConfirm')}</button>}{hasChuckAbility && <button type="button" className="btn btn-secondary btn-small" disabled={busy || view.you.hp <= 1} onClick={() => void onGameAction({ type: 'character_ability', ability: 'chuck-wengam' })}>{t('game.chuckAbility')}</button>}{hasJoseAbility && <button type="button" className={`btn ${joseMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.joseDelgadoUsedThisTurn >= 1 || blueCardsInHand < 2} onClick={() => { setJoseMode((value) => !value); setJoseCards([]); setSidMode(false); setSidCards([]); setDocMode(false); setDocCards([]); setFlintMode(false); setFlintCardId(null); setIntent(null); }}>{joseMode ? t('game.cancel') : t('game.joseAbility')}</button>}{hasDocAbility && <button type="button" className={`btn ${docMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.hand.length < 2} onClick={() => { setDocMode((value) => !value); setDocCards([]); setSidMode(false); setSidCards([]); setJoseMode(false); setJoseCards([]); setFlintMode(false); setFlintCardId(null); setIntent(null); }}>{docMode ? t('game.cancel') : t('game.docAbility')}</button>}{hasFlintAbility && <button type="button" className={`btn ${flintMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.flintWestwoodUsedThisTurn || view.you.hand.length < 1 || !view.players.some((player) => player.alive && player.userId !== view.you.userId && player.handCount > 0)} onClick={() => { setFlintMode((value) => !value); setFlintCardId(null); setSidMode(false); setSidCards([]); setJoseMode(false); setJoseCards([]); setDocMode(false); setDocCards([]); setIntent(null); }}>{flintMode ? t('game.cancel') : t('game.flintAbility')}</button>}{hasBlackFlowerAbility && <button type="button" className={`btn ${blackFlowerMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.blackFlowerUsedThisTurn || !view.you.hand.some((card) => card.suit === 'spades')} onClick={() => { setBlackFlowerMode((value) => !value); setBlackFlowerCardId(null); setSidMode(false); setSidCards([]); setJoseMode(false); setJoseCards([]); setDocMode(false); setDocCards([]); setFlintMode(false); setFlintCardId(null); setDerSpotMode(false); setIntent(null); }}>{blackFlowerMode ? t('game.cancel') : t('game.blackFlowerAbility')}</button>}{hasDerSpotAbility && <button type="button" className={`btn ${derSpotMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.derSpotUsedThisTurn || !hasBangLikeCard} onClick={() => { setDerSpotMode((value) => !value); setSidMode(false); setSidCards([]); setJoseMode(false); setJoseCards([]); setDocMode(false); setDocCards([]); setFlintMode(false); setFlintCardId(null); setBlackFlowerMode(false); setBlackFlowerCardId(null); setIntent(null); }}>{derSpotMode ? t('game.cancel') : t('game.derSpotAbility')}</button>}{lematActive && <button type="button" className={`btn ${lematMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || (!hasAbility(view.you, 'willy-the-kid') && !view.you.inPlay.some((c) => c.key === 'volcanic') && view.you.bangUsedThisTurn >= (view.activeEvent === 'shootout' ? 2 : 1)) || view.you.hand.length === 0} onClick={() => { setLematMode((value) => !value); setIntent(null); setShowdownMode(false); setSniperMode(false); setDorothyMode(false); setRicochetMode(false); setSidMode(false); setSidCards([]); setJoseMode(false); setJoseCards([]); setDocMode(false); setDocCards([]); setFlintMode(false); setFlintCardId(null); setBlackFlowerMode(false); setBlackFlowerCardId(null); setDerSpotMode(false); }}>{lematMode ? t('game.cancel') : t('game.lematAbility')}</button>}{(view.activeEvent === 'lady-rose-of-texas' || view.wwsActiveEvent === 'lady-rose-of-texas') && <button type="button" className="btn btn-secondary btn-small" disabled={busy || view.players.length < 2} onClick={() => void onGameAction({ type: 'lady_rose_swap' })}>{t('game.ladyRose')}</button>}{showdownActive && <button type="button" className={`btn ${showdownMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.hand.length === 0} onClick={() => { setShowdownMode((value) => !value); setIntent(null); setLematMode(false); setSniperMode(false); setDorothyMode(false); setRicochetMode(false); }}>{showdownMode ? t('game.cancel') : t('game.showdownAbility')}</button>}{sniperActive && <button type="button" className={`btn ${sniperMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.you.hand.filter((card) => card.key === 'bang' || (card.key === 'missed' && hasAbility(view.you, 'calamity-janet'))).length < 2} onClick={() => { setSniperMode((value) => !value); setIntent(null); setLematMode(false); setShowdownMode(false); setDorothyMode(false); setRicochetMode(false); }}>{sniperMode ? t('game.cancel') : t('game.sniperAbility')}</button>}{dorothyActive && <button type="button" className={`btn ${dorothyMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || view.players.filter((player) => player.alive && player.userId !== view.you.userId).length === 0} onClick={() => { setDorothyMode((value) => !value); setIntent(null); setLematMode(false); setShowdownMode(false); setSniperMode(false); setRicochetMode(false); }}>{dorothyMode ? t('game.cancel') : t('game.dorothyAbility')}</button>}{ricochetActive && <button type="button" className={`btn ${ricochetMode ? 'btn-primary' : 'btn-secondary'} btn-small`} disabled={busy || !view.you.hand.some((card) => card.key === 'bang' || (card.key === 'missed' && hasAbility(view.you, 'calamity-janet'))) || !view.players.some((player) => player.alive && player.inPlay.length > 0)} onClick={() => { setRicochetMode((value) => !value); setIntent(null); setLematMode(false); setShowdownMode(false); setSniperMode(false); setDorothyMode(false); }}>{ricochetMode ? t('game.cancel') : t('game.ricochetAbility')}</button>}<button type="button" className="btn btn-secondary btn-small" onClick={() => void onGameAction({ type: 'end_turn' })} disabled={busy || sidMode || joseMode || docMode || flintMode || blackFlowerMode || derSpotMode || lematMode || showdownMode || sniperMode || dorothyMode || ricochetMode}>{t('game.endTurn')}</button></>}</div>
         </div>
         {currentAnimation && <GameAnimationOverlay item={currentAnimation} skipLabel={t('anim.skip')} onSkip={() => setAnimQueue((current) => current.slice(1))} />}
@@ -751,12 +798,11 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
         <div className="discard-pile-grid">{[...view.discard].reverse().map((card) => <CardTile key={card.id} card={card} />)}</div>
       </div>
     </div>}
-    {preview && <div className="table-preview-layer" onClick={closePreview}>
-      <div className={`table-preview-panel table-preview-${preview.kind}`} role="tooltip" onClick={(event) => event.stopPropagation()} style={previewAnchor ? { '--preview-x': `${previewAnchor.x}px`, '--preview-y': `${previewAnchor.y}px` } as CSSProperties : undefined}>
-        {preview.kind === 'card'
-          ? <CardTile card={preview.card} />
-          : preview.player.characterIds.map((id) => <CharacterCard key={id} characterId={id} hp={preview.player.hp} maxHp={preview.player.maxHp} />)}
+    {preview && previewSheet && <div className="table-preview-layer preview-sheet-layer" onClick={closePreview}>
+      <div className={`table-preview-sheet table-preview-${preview.kind}`} role="dialog" aria-label={t('game.previewLabel')} onClick={(event) => event.stopPropagation()}>
         <button type="button" className="preview-close" aria-label={t('game.closePreview')} onClick={closePreview}>×</button>
+        {preview.kind === 'card' ? <CardTile card={preview.card} /> : <CharacterCard characterId={preview.player.characterIds[0]!} hp={preview.player.hp} maxHp={preview.player.maxHp} />}
+        {preview.kind === 'card' && myTurn && (view.you.hand.some((item) => item.id === preview.card.id) || view.you.inPlay.some((item) => item.id === preview.card.id)) && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void playFromPreview(preview.card)}>{view.you.inPlay.some((item) => item.id === preview.card.id) ? t('game.previewUse') : t('game.previewPlay')}</button>}
       </div>
     </div>}
   </div>;
