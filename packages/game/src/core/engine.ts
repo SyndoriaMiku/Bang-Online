@@ -78,6 +78,7 @@ function bangLimitForState(state: GameState): number {
 function baseDrawCountForState(state: GameState): number {
   let count = 2;
   if (eventActive(state, 'train-arrival')) count += 1;
+  if (eventActive(state, 'abandoned-mine')) count += 2;
   if (eventActive(state, 'thirst')) count -= 1;
   return Math.max(0, count);
 }
@@ -104,6 +105,11 @@ function revealNextEvent(state: GameState, events: GameEvent[]): void {
   if (key === 'the-daltons') {
     const queue = alivePlayers(state).filter((player) => player.inPlay.length > 0).map((player) => player.userId);
     if (queue.length > 0) state.pending = { kind: 'daltons_discard', playerId: queue[0]!, queue: queue.slice(1) };
+  }
+  if (key === 'russian-roulette') {
+    const ordered = [state.eventControllerSeat, ...Array.from({ length: state.players.length - 1 }, (_, i) => (state.eventControllerSeat + 1 + i) % state.players.length)];
+    const queue = ordered.map((seat) => state.players[seat]).filter((player): player is PlayerState => Boolean(player?.alive)).map((player) => player.userId);
+    if (queue.length > 0) state.pending = { kind: 'russian_roulette', playerId: queue[0]!, queue: queue.slice(1) };
   }
 }
 
@@ -483,6 +489,10 @@ function finishDrawPhase(state: GameState, events: GameEvent[], player: PlayerSt
       state.pending = { kind: 'vera_custer_copy', playerId: player.userId, options };
       return;
     }
+  }
+  if (eventActive(state, 'ranch') && player.hand.length > 0 && state.pending === null) {
+    state.pending = { kind: 'ranch_choice', playerId: player.userId };
+    return;
   }
   state.turnStep = 'play';
 }
@@ -2093,6 +2103,78 @@ function canRespondWithFuga(player: PlayerState, card: CardInstance): boolean {
   return card.key === 'fuga' && player.alive;
 }
 
+function handleRanchChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'ranch_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'ranch_choice') throw new GameError('INVALID_ACTION');
+  const ids = action.cardIds ?? [];
+  if (ids.length > 0) {
+    if (new Set(ids).size !== ids.length) throw new GameError('INVALID_CARDS');
+    for (const id of ids) if (!actor.hand.some((card) => card.id === id)) throw new GameError('CARD_NOT_IN_HAND');
+    for (const id of ids) discardFromHand(state, events, actor, id, 'ranch');
+    drawCards(state, events, actor, ids.length, 'ranch');
+  }
+  state.pending = null;
+  state.turnStep = 'play';
+}
+
+function handlePeyoteGuess(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'peyote_guess' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'peyote_guess') throw new GameError('INVALID_ACTION');
+  const [card] = drawTopRaw(state, events, 1);
+  if (!card) { state.pending = null; state.turnStep = 'play'; return; }
+  addEvent(events, 'card_revealed', { playerId: actor.userId, card, reason: 'peyote' });
+  const suit = effectiveSuit(state, card);
+  const isRed = suit === 'hearts' || suit === 'diamonds';
+  const correct = (action.color === 'red') === isRed;
+  if (correct) {
+    actor.hand.push(card);
+    addPrivateEvent(events, actor.userId, 'card_drawn', { playerId: actor.userId, card, reason: 'peyote' });
+    state.pending = { kind: 'peyote_guess', playerId: actor.userId };
+  } else {
+    state.discard.push(card);
+    state.pending = null;
+    finishDrawPhase(state, events, actor);
+  }
+}
+
+function handleRussianRoulette(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'russian_roulette_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'russian_roulette') throw new GameError('INVALID_ACTION');
+  if (action.choice === 'take_damage') {
+    state.pending = null;
+    state.stack.push({ kind: 'damage', targetId: actor.userId, amount: 2, sourcePlayerId: null, reason: 'russian-roulette' });
+    return;
+  }
+  if (!action.cardId) throw new GameError('INVALID_CARD_ID');
+  const idx = actor.hand.findIndex((card) => card.id === action.cardId);
+  if (idx < 0) throw new GameError('CARD_NOT_IN_HAND');
+  const card = actor.hand[idx]!;
+  if (!isMissedLikeCard(actor, card)) throw new GameError('CARD_UNPLAYABLE');
+  actor.hand.splice(idx, 1);
+  state.discard.push(card);
+  addEvent(events, 'card_played', { playerId: actor.userId, card, as: 'missed', reason: 'russian-roulette' });
+  checkSuzyLafayette(state, events, actor);
+  state.pending = null;
+  if (pending.queue.length > 0) {
+    state.pending = { kind: 'russian_roulette', playerId: pending.queue[0]!, queue: pending.queue.slice(1) };
+  }
+}
+
 function handleBloodBrothersChoice(
   state: GameState,
   events: GameEvent[],
@@ -2494,6 +2576,15 @@ function handlePendingAction(
       return;
     case 'hard_liquor_choice':
       handleHardLiquorChoice(state, events, actor, action as Extract<GameAction, { type: 'hard_liquor_choice' }>);
+      return;
+    case 'ranch_choice':
+      handleRanchChoice(state, events, actor, action as Extract<GameAction, { type: 'ranch_choice' }>);
+      return;
+    case 'peyote_guess':
+      handlePeyoteGuess(state, events, actor, action as Extract<GameAction, { type: 'peyote_guess' }>);
+      return;
+    case 'russian_roulette_choice':
+      handleRussianRoulette(state, events, actor, action as Extract<GameAction, { type: 'russian_roulette_choice' }>);
       return;
     default:
       throw new GameError('INVALID_ACTION');
@@ -3886,6 +3977,22 @@ function handleEndTurn(state: GameState, events: GameEvent[], actor: PlayerState
   const count = actor.hand.length - handLimit;
   if (count > 0) {
     state.pending = { kind: 'discard_excess', playerId: actor.userId, count };
+  } else if (eventActive(state, 'vendetta')) {
+    if (state.vendettaSkipNextEnd) {
+      state.vendettaSkipNextEnd = false;
+      state.stack.push({ kind: 'start_turn', fromSeat: actor.seat });
+      return;
+    }
+    const [revealed] = drawTopRaw(state, events, 1);
+    if (!revealed) { state.stack.push({ kind: 'start_turn', fromSeat: actor.seat }); return; }
+    state.discard.push(revealed);
+    addEvent(events, 'card_revealed', { playerId: actor.userId, card: revealed, reason: 'vendetta' });
+    if (effectiveSuit(state, revealed) === 'hearts') {
+      state.vendettaSkipNextEnd = true;
+      state.stack.push({ kind: 'start_turn', seat: actor.seat });
+    } else {
+      state.stack.push({ kind: 'start_turn', fromSeat: actor.seat });
+    }
   } else {
     state.stack.push({ kind: 'start_turn', fromSeat: actor.seat });
   }
@@ -4054,6 +4161,10 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       }
       if (eventActive(state, 'hard-liquor')) {
         state.pending = { kind: 'hard_liquor', playerId: player.userId };
+        return;
+      }
+      if (eventActive(state, 'peyote')) {
+        state.pending = { kind: 'peyote_guess', playerId: player.userId };
         return;
       }
       beginDrawPhaseFlow(state, events, player);

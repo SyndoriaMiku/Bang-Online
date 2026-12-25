@@ -151,6 +151,22 @@ export function buildPendingAction(
       return selection.cardId ? { type: 'daltons_discard', cardId: selection.cardId } : null;
     }
 
+    case 'ranch_choice': {
+      return { type: 'ranch_choice', cardIds: selection.cardIds ?? [] };
+    }
+
+    case 'peyote_guess': {
+      if (selection.choice === 'beer') return { type: 'peyote_guess', color: 'red' };
+      if (selection.choice === 'pass') return { type: 'peyote_guess', color: 'black' };
+      return null;
+    }
+
+    case 'russian_roulette': {
+      if (selection.choice === 'beer') return { type: 'russian_roulette_choice', choice: 'take_damage' };
+      if (selection.choice === 'play_missed' && selection.cardId) return { type: 'russian_roulette_choice', choice: 'play_missed', cardId: selection.cardId };
+      return null;
+    }
+
     case 'blood_brothers': {
       return selection.targetId ? { type: 'blood_brothers_choice', targetId: selection.targetId } : null;
     }

@@ -299,6 +299,22 @@ export interface ShotgunDiscardPending {
   nextBang?: BangRespondPending;
 }
 
+export interface RanchChoicePending {
+  kind: 'ranch_choice';
+  playerId: string;
+}
+
+export interface PeyoteGuessPending {
+  kind: 'peyote_guess';
+  playerId: string;
+}
+
+export interface RussianRoulettePending {
+  kind: 'russian_roulette';
+  playerId: string;
+  queue: string[];
+}
+
 export interface BloodBrothersPending {
   kind: 'blood_brothers';
   playerId: string;
@@ -354,7 +370,10 @@ export type PendingState =
   | FanningTargetPending
   | DaltonsDiscardPending
   | BloodBrothersPending
-  | HardLiquorPending;
+  | HardLiquorPending
+  | RanchChoicePending
+  | PeyoteGuessPending
+  | RussianRoulettePending;
 
 export type HenryResumeOp =
   | { type: 'steal_hand'; actorId: string; targetId: string; reason: string; after?: 'jesse_draw' }
@@ -410,6 +429,7 @@ export interface GameState {
   eventControllerSeat: number;
   eventControllerTurns: number;
   deadManUsed: boolean;
+  vendettaSkipNextEnd: boolean;
 }
 
 export type GameAction =
@@ -467,6 +487,9 @@ export type GameAction =
   | { type: 'daltons_discard'; cardId: string }
   | { type: 'blood_brothers_choice'; targetId: string }
   | { type: 'hard_liquor_choice'; choice: 'heal' | 'draw' }
+  | { type: 'ranch_choice'; cardIds: string[] }
+  | { type: 'peyote_guess'; color: 'red' | 'black' }
+  | { type: 'russian_roulette_choice'; choice: 'play_missed' | 'take_damage'; cardId?: string }
   | {
       type: 'pat_brennan_choice';
       choice: 'deck' | 'inPlay';

@@ -117,6 +117,7 @@ export function createGame(options: GameOptions): GameState {
     eventControllerSeat: controllerSeat,
     eventControllerTurns: 0,
     deadManUsed: false,
+    vendettaSkipNextEnd: false,
   };
 }
 
