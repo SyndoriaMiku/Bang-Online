@@ -455,8 +455,6 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
   const previewOrigin = useRef<HTMLElement | null>(null);
   const previewPinned = useRef(false);
   const [discardOpen, setDiscardOpen] = useState(false);
-  const [discardAnchor, setDiscardAnchor] = useState<{ x: number; y: number } | null>(null);
-  const discardCloseTimer = useRef<number | null>(null);
   const [animQueue, setAnimQueue] = useState<GameAnimation[]>([]);
   const lastAnimVersion = useRef<number | null>(null);
   const checkCardsCache = useRef(new Map<string, CardInstance[]>());
@@ -685,31 +683,10 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     closePreview();
     await chooseCard(card);
   }
-  function clearDiscardCloseTimer() {
-    if (discardCloseTimer.current !== null) {
-      window.clearTimeout(discardCloseTimer.current);
-      discardCloseTimer.current = null;
-    }
-  }
-  function openDiscardPile(anchor?: PreviewAnchor) {
-    clearDiscardCloseTimer();
+  function openDiscardPile() {
     setDiscardOpen(true);
-    if (anchor && typeof window !== 'undefined') {
-      setDiscardAnchor({
-        x: Math.max(12, Math.min(anchor.x + 18, window.innerWidth - 452)),
-        y: Math.max(12, Math.min(anchor.y - 80, window.innerHeight - 520)),
-      });
-    }
-  }
-  function scheduleDiscardClose() {
-    clearDiscardCloseTimer();
-    discardCloseTimer.current = window.setTimeout(() => {
-      setDiscardOpen(false);
-      discardCloseTimer.current = null;
-    }, 220);
   }
   function closeDiscardPile() {
-    clearDiscardCloseTimer();
     setDiscardOpen(false);
   }
   useEffect(() => {
@@ -738,9 +715,14 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
     return () => media.removeEventListener?.('change', onChange);
   }, []);
 
-  useEffect(() => () => {
-    if (discardCloseTimer.current !== null) window.clearTimeout(discardCloseTimer.current);
-  }, []);
+  useEffect(() => {
+    if (!discardOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeDiscardPile();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [discardOpen]);
   useEffect(() => {
     if (lastAnimVersion.current === view.version) return;
     lastAnimVersion.current = view.version;
@@ -840,7 +822,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
           {(view.activeEvent || (view.eventDeckCount ?? 0) > 0) && <><span className="eyebrow">{t('game.eventPile')}</span><strong>{view.activeEvent ? getEventName(view.activeEvent, language) : t('game.noActiveEvent')}</strong>{view.activeEvent && <small>{getEventDescription(view.activeEvent, language)}</small>}{(view.eventDeckCount ?? 0) > 0 && <span className="event-stack-count">{t('game.eventRemaining', { count: view.eventDeckCount ?? 0 })}</span>}</>}
           {(view.wwsActiveEvent || (view.wwsDeckCount ?? 0) > 0) && <><span className="eyebrow">{t('game.wwsPile')}</span><strong>{view.wwsActiveEvent ? getEventName(view.wwsActiveEvent, language) : t('game.noActiveEvent')}</strong>{view.wwsActiveEvent && <small>{getEventDescription(view.wwsActiveEvent, language)}</small>}{(view.wwsDeckCount ?? 0) > 0 && <span className="event-stack-count">{t('game.eventRemaining', { count: view.wwsDeckCount ?? 0 })}</span>}</>}
         </div>}
-        <div className="table-center"><div className="table-deck"><button type="button" className="pile-button" aria-label={t('game.draw', { count: view.deckCount })}><CardBack count={view.deckCount} /></button><span>{view.deckCount}</span></div><div className="table-deck discard-pile-trigger" onMouseEnter={(event) => openDiscardPile(anchorOf(event))} onMouseLeave={scheduleDiscardClose}><span>{view.discard.length}</span>{view.discard.length > 0 ? <button type="button" className="discard-card pile-button" onClick={(event) => { event.stopPropagation(); openDiscardPile(anchorOf(event)); }}><CardTile card={view.discard[view.discard.length - 1]!} /></button> : <div className="discard-empty">∅</div>}</div></div>
+        <div className="table-center"><div className="table-deck"><button type="button" className="pile-button" aria-label={t('game.draw', { count: view.deckCount })}><CardBack count={view.deckCount} /></button><span>{view.deckCount}</span></div><div className="table-deck discard-pile-trigger"><span>{view.discard.length}</span>{view.discard.length > 0 ? <button type="button" className="discard-card pile-button" onClick={(event) => { event.stopPropagation(); openDiscardPile(); }}><CardTile card={view.discard[view.discard.length - 1]!} /></button> : <div className="discard-empty">∅</div>}</div></div>
         <div className="seat-ring">{opponents.map((player) => {
           const distance = player.alive ? getSeatDistance(view, player) : undefined;
           const inBangRange = distance !== undefined && distance <= bangRange;
@@ -864,7 +846,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
       <aside className={`log-drawer ${showLog ? 'is-open' : ''}`}><button type="button" className="log-close" aria-label={t('game.closeLog')} onClick={() => setShowLog(false)}>×</button><EventLog events={payload.events} view={view} /><div className="log-help"><h3>{t('game.status')}</h3><p className="hint">{t('game.deckStatus', { deck: view.deckCount, discard: view.discard.length })}</p>{view.you.characterIds.length > 0 && <p className="hint">{t('game.character', { names: view.you.characterIds.map((id) => characterName(id, language)).join(' · ') })}</p>}</div></aside>
     </div>
     {discardOpen && view.discard.length > 0 && <div className="discard-pile-layer" onClick={closeDiscardPile}>
-      <div className="discard-pile-panel" role="dialog" aria-label={t('game.discardPile')} onClick={(event) => event.stopPropagation()} onMouseEnter={clearDiscardCloseTimer} onMouseLeave={scheduleDiscardClose} style={discardAnchor ? { '--discard-x': `${discardAnchor.x}px`, '--discard-y': `${discardAnchor.y}px` } as CSSProperties : undefined}>
+      <div className="discard-pile-panel" role="dialog" aria-modal="true" aria-label={t('game.discardPile')} onClick={(event) => event.stopPropagation()}>
         <div className="discard-pile-head"><span className="eyebrow">{view.discard.length}</span><button type="button" className="discard-pile-close" aria-label={t('game.closePreview')} onClick={closeDiscardPile}>×</button></div>
         <div className="discard-pile-grid">{[...view.discard].reverse().map((card) => <CardTile key={card.id} card={card} />)}</div>
       </div>
