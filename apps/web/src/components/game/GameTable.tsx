@@ -713,7 +713,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
       : Math.PI * (200 + ((offset - 1) * 140) / Math.max(1, playerCount - 2)) / 180;
     return {
       '--seat-x': `${50 + 37 * Math.cos(angle)}%`,
-      '--seat-y': `${52 + 27 * Math.sin(angle)}%`,
+      '--seat-y': `${50 + 27 * Math.sin(angle)}%`,
     } as CSSProperties;
   };
   const cardCount = view.you.hand.length;

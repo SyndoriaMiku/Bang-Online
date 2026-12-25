@@ -363,10 +363,11 @@ input::placeholder { color: #8c8067; }
 .hand-area { min-width: 0; padding: .5rem .65rem .35rem; border: 1px solid rgba(222,195,139,.24); border-radius: 10px; background: linear-gradient(160deg,rgba(22,38,30,.9),rgba(12,24,19,.88)); box-shadow: 0 8px 20px rgba(0,0,0,.16); }
 .hand-header { display: flex; justify-content: space-between; align-items: center; gap: .45rem; margin-bottom: .1rem; }
 .hand-header .eyebrow { margin: 0; }
-.hand-row { display: flex; min-height: 112px; align-items: flex-end; justify-content: safe center; gap: 0; padding: 5px 12px 7px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.hand-row { display: flex; min-height: 112px; align-items: flex-end; justify-content: safe center; gap: 0; padding: 26px 12px 7px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
 .hand-fan-item { position: relative; z-index: 1; flex: 0 0 auto; transform: translateY(calc(-1 * var(--fan-lift))) rotate(var(--fan-angle)); transform-origin: 50% 100%; margin-left: -13px; transition: transform .15s ease,margin .15s ease; }
 .hand-fan-item:first-child { margin-left: 0; }
 .hand-fan-item:hover,.hand-fan-item:focus-within,.hand-fan-item.is-selected { z-index: 8; margin-left: 2px; transform: translateY(-12px) rotate(0deg); }
+.hand-fan-item:has(.playing-card:hover),.hand-fan-item:has(.playing-card:active) { z-index: 9; }
 .hand-fan-item.is-selected .playing-card { outline: 2px solid rgba(241,202,114,.8); outline-offset: 1px; }
 .hand-fan-item .playing-card { width: clamp(54px,4.3vw,76px); height: clamp(78px,6.2vw,110px); }
 .hand-empty { display: grid; min-height: 65px; place-items: center; color: var(--muted); font: .7rem var(--sans); }
@@ -699,7 +700,7 @@ input::placeholder { color: #8c8067; }
   .self-area>.seat-card .seat-hand-fan { display: none; }
   .hand-area { padding: .3rem .1rem 0; }
   .hand-header { padding-inline: .25rem; }
-  .hand-row { min-height: 108px; padding: 16px 12px 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .hand-row { min-height: 108px; padding: 20px 12px 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .hand-row::-webkit-scrollbar { display: none; }
   .hand-fan-item { margin-left: -16px; transform: translateY(0) rotate(0deg); }
   .hand-fan-item:first-child { margin-left: 0; }
@@ -809,7 +810,7 @@ a.user-name { text-decoration: none; }
   .hand-area { padding: .55rem .7rem .4rem; }
   .hand-header .eyebrow { font-size: .78rem; }
   .hand-header .badge { font-size: .7rem; padding: .25rem .55rem; }
-  .hand-row { min-height: 152px; padding: 8px 18px 12px; }
+  .hand-row { min-height: 152px; padding: 28px 18px 8px; }
   .hand-fan-item { margin-left: -18px; }
   .hand-fan-item .playing-card { width: clamp(78px,5vw,96px); height: clamp(112px,7.2vw,138px); }
   .self-area>.seat-card .seat-gear { width: calc(100% - 4.4rem); }
