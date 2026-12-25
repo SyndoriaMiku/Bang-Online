@@ -5,7 +5,7 @@ import { cardLabel, getCharacterDescription, getCharacterName } from '../../lib/
 import type { Language, TranslationKey } from '../../lib/i18n';
 import { CardBack, CardTile } from './CardTile';
 
-export type AnimationCheck = 'jail' | 'dynamite' | 'barrel' | 'black-jack' | 'colorado-bill' | 'teren-kill';
+export type AnimationCheck = 'jail' | 'dynamite' | 'barrel' | 'black-jack' | 'colorado-bill' | 'teren-kill' | 'helena-zontero' | 'peyote' | 'vendetta' | 'rattlesnake' | 'law-of-the-west' | 'reveal';
 
 export type GameAnimation =
   | {
@@ -113,6 +113,30 @@ export function buildGameAnimations(args: {
       title = t('anim.coloradoBillTitle');
       hint = t('anim.coloradoBillHint');
       labels = outcomes.map((outcome) => t(outcome ? 'anim.coloradoBillSpade' : 'anim.coloradoBillNormal'));
+    } else if (check === 'helena-zontero') {
+      title = t('anim.helenaTitle');
+      hint = t('anim.helenaHint');
+      labels = outcomes.map((outcome) => t(outcome ? 'anim.helenaRed' : 'anim.helenaBlack'));
+    } else if (check === 'peyote') {
+      title = t('anim.peyoteTitle');
+      hint = t('anim.peyoteHint');
+      labels = outcomes.map((outcome) => t(outcome ? 'anim.peyoteRed' : 'anim.peyoteBlack'));
+    } else if (check === 'vendetta') {
+      title = t('anim.vendettaTitle');
+      hint = t('anim.vendettaHint');
+      labels = outcomes.map((outcome) => t(outcome ? 'anim.vendettaHearts' : 'anim.vendettaOther'));
+    } else if (check === 'rattlesnake') {
+      title = t('anim.rattlesnakeTitle');
+      hint = t('anim.rattlesnakeHint');
+      labels = outcomes.map((outcome) => t(outcome ? 'anim.rattlesnakeSafe' : 'anim.rattlesnakeHit'));
+    } else if (check === 'law-of-the-west') {
+      title = t('anim.lawTitle');
+      hint = t('anim.lawHint');
+      labels = outcomes.map(() => t('anim.lawMustPlay'));
+    } else if (check === 'reveal') {
+      title = t('anim.revealTitle');
+      hint = t('anim.revealHint');
+      labels = outcomes.map(() => t('anim.revealLabel'));
     } else {
       title = t('anim.terenKillTitle');
       hint = t('anim.terenKillHint');
@@ -128,7 +152,7 @@ export function buildGameAnimations(args: {
       title,
       hint,
       labels,
-      duration: cards.length > 1 ? 2400 : 1700,
+      duration: cards.length > 1 ? 3000 : 2300,
     });
   }
 
@@ -166,13 +190,18 @@ export function buildGameAnimations(args: {
     }
     if (type === 'card_revealed') {
       const card = event.card as CardInstance | undefined;
-      if (event.reason === 'black-jack' && card) {
-        addCheck('black-jack', event.playerId, [card], [card.suit === 'hearts' || card.suit === 'diamonds']);
-      } else if (event.reason === 'colorado-bill' && card) {
-        addCheck('colorado-bill', event.playerId, [card], [card.suit === 'spades']);
-      } else if (event.reason === 'teren-kill' && card) {
-        addCheck('teren-kill', event.playerId, [card], [card.suit !== 'spades']);
-      }
+      const reason = String(event.reason ?? '');
+      const red = card ? card.suit === 'hearts' || card.suit === 'diamonds' : false;
+      if (!card || reason === 'draw_check') continue;
+      if (reason === 'black-jack') addCheck('black-jack', event.playerId, [card], [red]);
+      else if (reason === 'colorado-bill') addCheck('colorado-bill', event.playerId, [card], [card.suit === 'spades']);
+      else if (reason === 'teren-kill') addCheck('teren-kill', event.playerId, [card], [card.suit !== 'spades']);
+      else if (reason === 'helena-zontero') addCheck('helena-zontero', event.playerId, [card], [red]);
+      else if (reason === 'peyote') addCheck('peyote', event.playerId, [card], [red]);
+      else if (reason === 'vendetta') addCheck('vendetta', event.playerId, [card], [card.suit === 'hearts']);
+      else if (reason === 'rattlesnake') addCheck('rattlesnake', event.playerId, [card], [card.suit !== 'spades']);
+      else if (reason === 'law-of-the-west') addCheck('law-of-the-west', event.playerId, [card], [true]);
+      else addCheck('reveal', event.playerId, [card], [true]);
       continue;
     }
     if (type === 'barrel_used') continue;

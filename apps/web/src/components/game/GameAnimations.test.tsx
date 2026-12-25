@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { CardInstance, GameEvent, GameView } from '@bang/game';
+import { filterEventsForUser, type CardInstance, type GameEvent, type GameView } from '@bang/game';
 import { buildGameAnimations } from './GameAnimations';
 
 function card(id: string, key = 'beer', suit: CardInstance['suit'] = 'hearts', rank: CardInstance['rank'] = '6'): CardInstance {
@@ -101,6 +101,20 @@ describe('buildGameAnimations', () => {
       ['teren-kill', 'Bob', [false], ['anim.terenKillDead']],
       ['teren-kill', 'Bob', [true], ['anim.terenKillSafe']],
     ]);
+  });
+
+  it('shows the Black Jack reveal card to every viewer with enough reading time', () => {
+    const revealed = card('bj-reveal', 'beer', 'hearts', '6');
+    const events: GameEvent[] = [
+      event('card_drawn', { playerId: 'u1', card: card('bj-private', 'missed', 'clubs', '2'), reason: 'draw_phase' }, { to: 'u1' }),
+      event('card_revealed', { playerId: 'u1', card: revealed, reason: 'black-jack' }),
+    ];
+    const items = build(filterEventsForUser(events, 'u2'));
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({
+      kind: 'check', check: 'black-jack', playerName: 'Alice', cards: [revealed], outcomes: [true],
+      labels: ['anim.blackJackRed'], duration: 2300,
+    });
   });
 
   it('keeps public stage events and skips private or folded events', () => {
