@@ -1062,3 +1062,19 @@ a.user-name { text-decoration: none; }
   .seat-range svg { width: 16px; height: 16px; }
   .seat-ring>.seat-card .seat-range { right: .22rem; width: 26px; height: 26px; padding: 0; font-size: 0; }
 }
+
+.seat-range { display: grid; place-items: center; }
+.seat-range svg { position: absolute; inset: 0; width: 100%; height: 100%; margin: auto; padding: 3px; }
+.seat-range>b { z-index: 1; display: block; margin: 0; color: inherit; font: 800 .8rem/1 var(--sans); letter-spacing: -.02em; }
+.seat-range small { display: none; }
+@media (min-width: 1600px) {
+  .seat-range { width: 38px; height: 38px; }
+  .seat-range>b { font-size: .88rem; }
+  .players-5 .seat-range,.players-6 .seat-range,.players-7 .seat-range { width: 30px; height: 30px; }
+  .players-5 .seat-range>b { font-size: .76rem; }
+  .players-6 .seat-range>b,.players-7 .seat-range>b { font-size: .68rem; }
+}
+@media (max-width: 767px) {
+  .seat-range { width: 28px; height: 28px; }
+  .seat-range>b { font-size: .7rem; }
+}
