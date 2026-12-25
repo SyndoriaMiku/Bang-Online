@@ -35,4 +35,15 @@ describe('polished game table presentation', () => {
     expect(html).toContain('×6');
     expect(html).toContain('table-center');
   });
+  it('shows a prominent role panel and keeps the log drawer closed by default', () => {
+    const html = renderTable();
+    expect(html).toContain('role-panel');
+    expect(html).toContain('Vai trò của bạn');
+    expect(html).toContain('Cảnh sát trưởng');
+    expect(html).toContain('Tiêu diệt mọi tội phạm');
+    expect(html).toContain('preview-panel');
+    expect(html).toContain('preview-placeholder');
+    expect(html).toContain('log-close');
+  });
+
 });
