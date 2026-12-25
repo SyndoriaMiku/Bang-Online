@@ -87,7 +87,7 @@ describe('TVoS non-Ghost cards', () => {
     actor!.inPlay = [card('lemat', '4', 'diamonds', 'lemat')];
     actor!.hand = [card('beer', '6', 'hearts', 'as-bang'), card('mira', '6', 'clubs', 'aim')];
     target!.hand = [];
-    const shot = applyAction(state, actor!.userId, { type: 'play_card', cardId: 'as-bang', targetId: target!.userId });
+    const shot = applyAction(state, actor!.userId, { type: 'play_card', cardId: 'as-bang', targetId: target!.userId, useLeMat: true });
     expect(shot.state.pending).toMatchObject({ kind: 'bang_respond', playerId: target!.userId });
     expect(shot.state.players[0]!.bangUsedThisTurn).toBe(1);
     const aimState = three([['plain-0'], ['plain-1'], ['plain-2']]);

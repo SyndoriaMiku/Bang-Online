@@ -78,6 +78,9 @@ export function getGameView(state: GameState, userId: string): GameView {
     activeEvent: state.activeEvent,
     eventDeckCount: state.eventDeck.length,
     eventControllerSeat: state.eventControllerSeat,
+    wwsActiveEvent: state.wwsActiveEvent,
+    wwsDeckCount: state.wwsDeck.length,
+    mustPlayCardId: state.lawOfTheWestCardId,
   };
 }
 

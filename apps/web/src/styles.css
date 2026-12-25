@@ -679,3 +679,9 @@ input::placeholder { color: #8c8067; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.deck-preview-events { display: grid; gap: .4rem; padding: .55rem .65rem; border: 1px solid rgba(241,202,114,.28); border-radius: 6px; background: rgba(17,29,24,.55); }
+.deck-preview-event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: .4rem; }
+.deck-preview-event { padding: .4rem .5rem; border-radius: 4px; background: rgba(255,255,255,.04); }
+.deck-preview-event strong { display: block; color: #f5e7c8; margin-bottom: .15rem; }
+.deck-preview-event .hint { margin: 0; }

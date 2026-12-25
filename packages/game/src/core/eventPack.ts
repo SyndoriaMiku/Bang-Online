@@ -67,6 +67,11 @@ export const EVENT_DEFINITIONS: Record<string, EventDefinition> = Object.fromEnt
   [...HIGH_NOON_EVENTS, ...FISTFUL_EVENTS, ...WWS_EVENTS].map((event) => [event.key, event]),
 );
 
+export function createWwsDeckForPacks(selectedPacks: readonly string[]): EventKey[] {
+  if (!selectedPacks.includes('wws')) return [];
+  return WWS_EVENTS.map((event) => event.key);
+}
+
 export function createEventDeckForPacks(selectedPacks: readonly string[]): EventKey[] {
   const keys: EventKey[] = [];
   const hn = selectedPacks.includes('high-noon');
@@ -82,9 +87,6 @@ export function createEventDeckForPacks(selectedPacks: readonly string[]): Event
     keys.push(...HIGH_NOON_EVENTS.map((event) => event.key));
   } else if (ff) {
     keys.push(...FISTFUL_EVENTS.map((event) => event.key));
-  }
-  if (selectedPacks.includes('wws')) {
-    keys.push(...WWS_EVENTS.map((event) => event.key));
   }
   return keys;
 }

@@ -19,6 +19,8 @@ export interface PendingSelection {
   source?: string;
   targetMode?: 'hand' | 'inPlay';
   targetId?: string;
+  color?: 'red' | 'black';
+  draw?: boolean;
 }
 
 
@@ -156,13 +158,13 @@ export function buildPendingAction(
     }
 
     case 'peyote_guess': {
-      if (selection.choice === 'beer') return { type: 'peyote_guess', color: 'red' };
-      if (selection.choice === 'pass') return { type: 'peyote_guess', color: 'black' };
+      if (selection.draw) return { type: 'peyote_guess', draw: true };
+      if (selection.color === 'red' || selection.color === 'black') return { type: 'peyote_guess', color: selection.color };
       return null;
     }
 
     case 'russian_roulette': {
-      if (selection.choice === 'beer') return { type: 'russian_roulette_choice', choice: 'take_damage' };
+      if (selection.choice === 'take_damage') return { type: 'russian_roulette_choice', choice: 'take_damage' };
       if (selection.choice === 'play_missed' && selection.cardId) return { type: 'russian_roulette_choice', choice: 'play_missed', cardId: selection.cardId };
       return null;
     }

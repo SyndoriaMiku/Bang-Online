@@ -1,7 +1,7 @@
 import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
 import { characterPoolForPacks } from './characters';
 import { createDeckForPacks } from './cards';
-import { createEventDeckForPacks } from './eventPack';
+import { createEventDeckForPacks, createWwsDeckForPacks } from './eventPack';
 import { addEvent } from './events';
 import { shuffleInPlace } from './rng';
 import {
@@ -65,6 +65,14 @@ export function createGame(options: GameOptions): GameState {
     if (!options.preserveDeckOrder) shuffleInPlace(rng, earlier);
     eventDeck = [...earlier, finalEvent];
   }
+  const rawWwsDeck = createWwsDeckForPacks(selectedPacks);
+  let wwsDeck: string[] = [];
+  if (rawWwsDeck.length > 0) {
+    const finalWws = rawWwsDeck[rawWwsDeck.length - 1]!;
+    const earlierWws = rawWwsDeck.slice(0, -1);
+    if (!options.preserveDeckOrder) shuffleInPlace(rng, earlierWws);
+    wwsDeck = [...earlierWws, finalWws];
+  }
   const controllerSeat = roles ? roles.indexOf('sheriff') : 0;
 
   const players: PlayerState[] = seated.map((player, seat) => ({
@@ -121,10 +129,15 @@ export function createGame(options: GameOptions): GameState {
     eventControllerTurns: 0,
     deadManUsed: false,
     vendettaSkipNextEnd: false,
+    vendettaExtraSeat: null,
+    wwsDeck,
+    wwsActiveEvent: null,
+    lawDrawCount: 0,
+    lawOfTheWestCardId: null,
   };
 }
 
-function computeMaxHp(state: GameState, player: PlayerState, characterIds: string[]): number {
+export function computeMaxHp(state: GameState, player: PlayerState, characterIds: string[]): number {
   const config = MODE_CONFIGS[state.mode as ModeId];
   const hps = characterIds.map((id) => {
     const character = state.characters[id];
