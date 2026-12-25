@@ -99,6 +99,8 @@ describe('account realtime updates', () => {
 
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(socket.connected).toBe(true);
+      const serverSocket = [...server.ioServer.sockets.sockets.values()].find((item) => item.data.user.id === seeded.user.id);
+      expect(serverSocket?.data.user.username).toBe('new_name');
       expect(server.rooms.getRoomForUser(seeded.user.id)?.players[0]?.username).toBe('old_name');
 
       const left = await emitAck<{ ok: boolean }>(socket, 'room:leave', {});

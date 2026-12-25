@@ -82,6 +82,25 @@ describe('MemoryStore redeemInviteAndCreateUser', () => {
     expect(results.filter((result) => result === 'cooldown')).toHaveLength(1);
   });
 
+  it('allows only one concurrent password change and revokes sessions for the winner only', async () => {
+    const store = new MemoryStore();
+    const user = await store.createUser({ username: 'player', passwordHash: 'hash-0', role: 'player' });
+    for (const tokenHash of ['session-winner', 'session-other']) {
+      await store.createSession({ tokenHash, userId: user.id, expiresAt: '2027-12-25T00:00:00.000Z' });
+    }
+    const now = '2026-12-25T00:00:00.000Z';
+    const results = await Promise.all([
+      store.changePassword({ userId: user.id, expectedPasswordHash: 'hash-0', passwordHash: 'hash-1', currentSessionTokenHash: 'session-winner', now, cooldownMs: ACCOUNT_COOLDOWN_MS }),
+      store.changePassword({ userId: user.id, expectedPasswordHash: 'hash-0', passwordHash: 'hash-2', currentSessionTokenHash: 'session-other', now, cooldownMs: ACCOUNT_COOLDOWN_MS }),
+    ]);
+    expect(results.filter((r) => r.result === 'updated')).toHaveLength(1);
+    expect(results.filter((r) => r.result === 'password_changed')).toHaveLength(1);
+    const updated = await store.findUserById(user.id);
+    expect(['hash-1', 'hash-2']).toContain(updated?.passwordHash);
+    const survivingSessions = [await store.findSession('session-winner'), await store.findSession('session-other')].filter(Boolean);
+    expect(survivingSessions).toHaveLength(1);
+  });
+
   it('rejects expired, disabled, unknown invites and duplicate username', async () => {
     const store = new MemoryStore();
     const past = new Date(Date.now() - 1000).toISOString();

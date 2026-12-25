@@ -143,6 +143,13 @@ export function AccountPageContent({ user, updateUser, initialStatus, initialNow
     return () => window.clearInterval(timer);
   }, [initialNow]);
 
+  useEffect(() => () => {
+    setUsernameCurrentPassword('');
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+  }, []);
+
   const usernameCoolingDown = isCooldownActive(usernameAvailableAt, now);
   const passwordCoolingDown = isCooldownActive(passwordAvailableAt, now);
   const usernameCooldownText = formatCooldown(usernameAvailableAt, language, now);
