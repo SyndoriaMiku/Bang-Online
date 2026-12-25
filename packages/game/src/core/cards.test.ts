@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BASE_CHARACTERS, CARD_DEFINITIONS, createBaseDeck } from '../index';
+import { BASE_CHARACTERS, CARD_DEFINITIONS, createBaseDeck, createDeckForPacks } from '../index';
 
 describe('base deck', () => {
   it('contains 80 unique cards with official counts', () => {
@@ -36,7 +36,7 @@ describe('base deck', () => {
     for (const key of Object.keys(counts)) {
       expect(CARD_DEFINITIONS[key]).toBeDefined();
     }
-    expect(Object.keys(CARD_DEFINITIONS)).toHaveLength(44);
+    expect(Object.keys(CARD_DEFINITIONS)).toHaveLength(59);
   });
 
   it('keeps weapon ranges and exact suits/ranks', () => {
@@ -57,6 +57,26 @@ describe('base deck', () => {
         .sort(),
     ).toEqual(['K spades', 'Q spades']);
     expect(deck.filter((c) => c.key === 'stagecoach').every((c) => c.rank === '9' && c.suit === 'spades')).toBe(true);
+  });
+
+  it('uses the 16 scanned TVoS cards only when the TVoS pack is selected', () => {
+    const baseAndDc = createDeckForPacks(['basic', 'dodge-city']);
+    const baseDcTvos = createDeckForPacks(['basic', 'dodge-city', 'tvos']);
+    expect(baseAndDc).toHaveLength(120);
+    expect(baseDcTvos).toHaveLength(136);
+    expect(baseDcTvos.slice(0, 120)).toEqual(baseAndDc);
+    const tvos = baseDcTvos.slice(120);
+    expect(tvos.map((c) => `${c.key}-${c.rank}-${c.suit}`).sort()).toEqual([
+      'bandidos-9-diamonds', 'chay_nguoc-9-clubs',
+      'fantasma-10-spades', 'fantasma-9-spades',
+      'fuga-3-hearts', 'lemat-4-diamonds', 'mira-6-clubs', 'poker-J-hearts',
+      'ran_duoi_chuong-7-hearts', 'salvo-5-hearts', 'shotgun-K-spades',
+      'sventagliata-2-spades', 'taglia-9-clubs', 'tomahawk-A-diamonds',
+      'tornado-A-clubs', 'ultimo_giro-8-diamonds',
+    ].sort());
+    expect(createDeckForPacks(['basic'])).toHaveLength(80);
+    expect(createDeckForPacks(['basic', 'tvos'])).toHaveLength(96);
+    expect(createDeckForPacks(['basic', 'tvos']).some((c) => c.key === 'bible')).toBe(false);
   });
 
   it('defines 16 base characters with official hp', () => {

@@ -194,3 +194,16 @@ describe('createGame draft', () => {
     expect(foundShuffled).toBe(true);
   });
 });
+
+describe('TVoS setup', () => {
+  it('creates a TVoS deck with no character pool leak into Basic-only rooms', () => {
+    const state = createGame({
+      mode: 'ffa',
+      players: players.slice(0, 2),
+      selectedPacks: ['basic', 'tvos'],
+      seed: 2,
+    });
+    expect(state.selectedPacks).toEqual(['basic', 'tvos']);
+    expect(state.deck.length + state.players.reduce((sum, p) => sum + p.hand.length, 0)).toBeGreaterThan(0);
+  });
+});

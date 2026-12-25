@@ -1,5 +1,6 @@
 import type { CardDefinition, CardInstance, Rank, Suit } from './types';
 import { DODGE_CITY_NEW_DEFINITIONS, createDodgeCityDeck } from './dodgeCityCards';
+import { TVOS_NEW_DEFINITIONS, createTvosDeck } from './tvosCards';
 
 export type CardKey =
   | 'barrel'
@@ -45,7 +46,22 @@ export type CardKey =
   | 'pepperbox'
   | 'pony_express'
   | 'sombrero'
-  | 'ten_gallon_hat';
+  | 'ten_gallon_hat'
+  | 'bandidos'
+  | 'chay_nguoc'
+  | 'fantasma'
+  | 'fuga'
+  | 'lemat'
+  | 'mira'
+  | 'poker'
+  | 'ran_duoi_chuong'
+  | 'salvo'
+  | 'shotgun'
+  | 'sventagliata'
+  | 'taglia'
+  | 'tomahawk'
+  | 'tornado'
+  | 'ultimo_giro';
 
 const DEFS: CardDefinition[] = [
   { key: 'barrel', name: 'Barrel', color: 'blue', equippable: true },
@@ -73,7 +89,7 @@ const DEFS: CardDefinition[] = [
 ];
 
 export const CARD_DEFINITIONS: Record<string, CardDefinition> = Object.fromEntries(
-  [...DEFS, ...DODGE_CITY_NEW_DEFINITIONS].map((def) => [def.key, def]),
+  [...DEFS, ...DODGE_CITY_NEW_DEFINITIONS, ...TVOS_NEW_DEFINITIONS].map((def) => [def.key, def]),
 );
 
 export type BlueSlot = 'weapon' | 'distance_minus_1' | 'distance_plus_1' | 'barrel' | 'dynamite';
@@ -91,6 +107,7 @@ export function blueSlotForCard(key: string): BlueSlot | null {
 export function createDeckForPacks(selectedPacks: readonly string[] = ['basic']): CardInstance[] {
   const deck = createBaseDeck();
   if (selectedPacks.includes('dodge-city')) deck.push(...createDodgeCityDeck());
+  if (selectedPacks.includes('tvos')) deck.push(...createTvosDeck());
   return deck;
 }
 

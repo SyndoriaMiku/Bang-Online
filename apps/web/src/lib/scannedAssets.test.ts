@@ -10,11 +10,13 @@ const EXPECTED_ARTWORK_KEYS = [
   'bible', 'brawl', 'buffalo_rifle', 'can_can', 'canteen', 'conestoga', 'derringer',
   'dodge', 'hideout', 'howitzer', 'iron_plate', 'knife', 'pepperbox', 'pony_express',
   'punch', 'rag_time', 'silver', 'sombrero', 'springfield', 'ten_gallon_hat', 'tequila', 'whisky',
+  'bandidos', 'chay_nguoc', 'fantasma', 'fuga', 'lemat', 'mira', 'poker', 'ran_duoi_chuong',
+  'salvo', 'shotgun', 'sventagliata', 'taglia', 'tomahawk', 'tornado', 'ultimo_giro',
 ].sort();
 
 describe('scanned card faces', () => {
   it('exposes the scanned Basic and Dodge City deck faces keyed by card id', () => {
-    expect(Object.keys(CARD_FACE_ASSETS)).toHaveLength(115);
+    expect(Object.keys(CARD_FACE_ASSETS)).toHaveLength(131);
     for (const [id, url] of Object.entries(CARD_FACE_ASSETS)) {
       expect(id).toMatch(/^[a-z_]+-[A-Z0-9]+-(spades|hearts|diamonds|clubs)$/);
       expect(url).toMatch(/\.webp/);
@@ -29,6 +31,14 @@ describe('scanned card faces', () => {
     expect(CARD_FACE_ASSETS['bible-10-hearts']).toMatch(/\.webp/);
     expect(CARD_FACE_ASSETS['silver-10-diamonds']).toMatch(/\.webp/);
     expect(CARD_FACE_ASSETS['iron_plate-A-diamonds']).toMatch(/\.webp/);
+  });
+
+  it('covers every card in the Basic + Dodge City + TVoS deck with a scan face', () => {
+    const tvosDeck = createDeckForPacks(['basic', 'dodge-city', 'tvos']);
+    expect(tvosDeck).toHaveLength(136);
+    for (const item of tvosDeck) {
+      expect(getCardFaceAsset(item), `${item.key} ${item.rank}${item.suit}`).toMatch(/\.webp/);
+    }
   });
 
   it('covers every card in the Basic + Dodge City deck with a scan face', () => {

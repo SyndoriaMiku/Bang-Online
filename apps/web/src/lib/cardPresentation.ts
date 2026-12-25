@@ -39,6 +39,10 @@ export const CARD_LABELS: Record<string, string> = {
   pony_express: "Pony Express",
   sombrero: "Mũ Sombrero",
   ten_gallon_hat: "Mũ Ten Gallon",
+  bandidos: "Bandidos", chay_nguoc: "Chạy ngược", fantasma: "Hồn ma", fuga: "Tẩu thoát",
+  lemat: "LeMat", mira: "Mục tiêu", poker: "Poker", ran_duoi_chuong: "Rắn đuôi chuông",
+  salvo: "Cứu cánh", shotgun: "Shotgun", sventagliata: "Sventagliata", taglia: "Tiền thưởng",
+  tomahawk: "Tomahawk", tornado: "Tornado", ultimo_giro: "Cược gọi cuối cùng",
 };
 
 const CARD_EN: Record<string, string> = {
@@ -68,6 +72,10 @@ const CARD_EN: Record<string, string> = {
   pony_express: "Pony Express",
   sombrero: "Sombrero",
   ten_gallon_hat: "Ten Gallon Hat",
+  bandidos: "Bandidos", chay_nguoc: "Chay Nguoc", fantasma: "Fantasma", fuga: "Escape",
+  lemat: "LeMat", mira: "Aim", poker: "Poker", ran_duoi_chuong: "Rattlesnake",
+  salvo: "Saved!", shotgun: "Shotgun", sventagliata: "Fanning", taglia: "Bounty",
+  tomahawk: "Tomahawk", tornado: "Tornado", ultimo_giro: "Last Call",
 };
 
 const CARD_DESCRIPTION: Record<string, [string, string]> = {
@@ -109,6 +117,21 @@ const CARD_DESCRIPTION: Record<string, [string, string]> = {
   pony_express: ["Bỏ thẻ khỏi bàn để rút 3 lá từ deck.", "Discard this card from the table to draw 3 cards from the deck."],
   sombrero: ["Bỏ thẻ khỏi bàn để tính như Missed! (hủy hiệu ứng 1 lá có biểu tượng BANG! đang nhắm vào bạn).", "Discard this card from the table to count as Missed! (cancel a BANG!-symbol effect targeting you)."],
   ten_gallon_hat: ["Bỏ thẻ khỏi bàn để tính như Missed! (hủy hiệu ứng 1 lá có biểu tượng BANG! đang nhắm vào bạn).", "Discard this card from the table to count as Missed! (cancel a BANG!-symbol effect targeting you)."],
+  bandidos: ['Mỗi người chơi khác chọn: bỏ 2 lá trên tay (1 lá nếu chỉ có 1) hoặc mất 1 máu.', 'Each other player chooses: discard 2 hand cards (1 if they have only 1) or lose 1 life.'],
+  chay_nguoc: ['Được tính như lá Né!. Khi dùng để né, người bắn bạn trở thành mục tiêu của một phát Bắn!', 'Counts as Missed!. When used to dodge, the shooter becomes the target of a Bang!.'],
+  fantasma: ['Đặt lên người chơi đã bị loại nhưng còn trong bàn để họ trở lại ván ở dạng hồn ma (không có máu, không tăng/giảm máu, bỏ hết bài trên tay cuối lượt). Nếu Hồn ma rời bàn, hồn ma rời ván lần nữa.', 'Play on an eliminated player still at the table to return them as a ghost (no life, no life changes, discard hand at end of turn). If Fantasma leaves play, the ghost exits again.'],
+  fuga: ['Có thể chơi ngoài lượt để tránh hiệu ứng lá viền nâu (trừ Bắn!) đang ảnh hưởng tới bạn, kể cả lá ảnh hưởng nhiều người.', 'Play out of turn to avoid a brown-card effect (except Bang!) affecting you, including multi-player effects.'],
+  lemat: ['Vũ khí: tầm bắn 1. Trong lượt, có thể dùng bất kỳ lá nào trên tay như lá Bắn!; lá đó tính vào giới hạn 1 lá Bắn! mỗi lượt.', 'Weapon: range 1. During your turn you may use any hand card as Bang!; it counts toward your one Bang! per turn.'],
+  mira: ['Chơi cùng với lá Bắn!. Nếu mục tiêu không né được, họ mất 2 máu; chỉ cần 1 lá Né! để né.', 'Play with a Bang!. If the target fails to dodge, they lose 2 life; one Missed! still avoids it.'],
+  poker: ['Mọi người chơi khác bỏ 1 lá trên tay cùng lúc. Nếu không có lá Át nào bị bỏ, bạn được lấy tối đa 2 lá trong số vừa bỏ.', 'Every other player discards one hand card simultaneously. If no Ace was discarded, you may take up to two of those discarded cards.'],
+  ran_duoi_chuong: ['Chơi trước mặt người chơi bất kỳ. Đầu lượt họ lật 1 lá: nếu là Bích, họ mất 1 máu. Lá vẫn ở lại cho đến khi bị gỡ. Thứ tự kiểm tra: Thuốc nổ → Nhà tù → Rắn đuôi chuông.', 'Play in front of any player. At the start of their turn reveal one card: if Spades, they lose 1 life. Stays in play until removed. Check order: Dynamite → Jail → Rattlesnake.'],
+  salvo: ['Có thể chơi ngoài lượt để ngăn một người chơi (kể cả bạn) mất 1 máu. Nếu người đó còn sống, chọn cho họ lấy 2 lá từ tay hoặc rút 2 lá.', 'Play out of turn to prevent a player (including you) from losing 1 life. If they survive, choose to have them take 2 cards from hand or draw 2.'],
+  shotgun: ['Vũ khí: tầm bắn 1. Mỗi khi bạn bắn một người chơi, người đó phải tự bỏ 1 lá trên tay.', 'Weapon: range 1. Whenever you shoot a player, they must discard one hand card of their choice.'],
+  sventagliata: ['Tính là lá Bắn! duy nhất của lượt. Bắn 1 mục tiêu trong tầm, sau đó bắt buộc bắn phát thứ hai vào mục tiêu khác trong tầm và cách mục tiêu đầu 1 ô; phát hai vẫn bắn dù phát đầu bị né.', 'Counts as your one Bang! this turn. Shoot a target in range, then a mandatory second shot at a different target in range and distance 1 from the first; the second fires even if the first is dodged.'],
+  taglia: ['Chơi trước mặt người chơi bất kỳ. Khi người đó bị Bắn! trúng, người bắn được rút 1 lá. Ở lại cho đến khi bị gỡ.', 'Play in front of any player. When they are hit by a Bang!, the shooter draws 1 card. Stays in play until removed.'],
+  tomahawk: ['Hiệu ứng Bắn! lên một người chơi ở khoảng cách 1 hoặc 2 (tối đa 2).', 'Bang! effect against a player at distance 1 or 2 (maximum 2).'],
+  tornado: ['Mọi người chơi bỏ 1 lá trên tay nếu có, sau đó rút 2 lá (kể cả người không có bài trên tay).', 'Every player discards one hand card if able, then draws 2 cards (even with no hand cards).'],
+  ultimo_giro: ['Hiệu ứng Bia: hồi 1 máu. Chỉ dùng được khi còn đúng 2 người chơi sống, không dùng ngoài lượt.', 'Beer effect: recover 1 life. May be played only with exactly 2 players alive, never out of turn.'],
 };
 
 const CHARACTER_NAMES: Record<string, string> = Object.fromEntries(ALL_CHARACTERS.map((character) => [character.id, character.name]));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MODE_CONFIGS, canStartMode, getModeConfig } from './index';
+import { MODE_CONFIGS, canStartMode, getModeConfig, normalizeSelectedPacks, isReadyPackSelection, draftOptionsForPacks } from './index';
 
 describe('modes', () => {
   it('bang-classic is 4-7 players with roles and a 2-option base draft', () => {
@@ -50,5 +50,15 @@ describe('modes', () => {
     expect(canStartMode('ffa-turbo', 2)).toBe(true);
     expect(canStartMode('ffa-turbo', 7)).toBe(true);
     expect(canStartMode('ffa-turbo', 8)).toBe(false);
+  });
+});
+
+describe('TVoS pack selection', () => {
+  it('normalizes only ready packs and includes TVoS', () => {
+    expect(normalizeSelectedPacks(['basic', 'tvos', 'dodge-city'])).toEqual(['basic', 'dodge-city', 'tvos']);
+    expect(normalizeSelectedPacks(['basic', 'wws', 'high-noon'])).toEqual(['basic']);
+    expect(isReadyPackSelection(['basic', 'tvos'])).toBe(true);
+    expect(isReadyPackSelection(['basic', 'wws'])).toBe(false);
+    expect(draftOptionsForPacks(['basic', 'tvos'])).toBe(2);
   });
 });
