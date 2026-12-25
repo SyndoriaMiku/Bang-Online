@@ -126,4 +126,26 @@ describe('play targeting', () => {
     expect(cat[0]?.availableModes).toEqual(['hand']);
     expect(cat[2]?.availableModes).toContain('inPlay');
   });
+  it('does not target while placing target-capable green cards, but targets them from the table', () => {
+    const me = player('me', 0, { inPlay: [{ id: 'placed-knife', key: 'knife', suit: 'hearts', rank: '8' }] });
+    const near = player('near', 1);
+    const game = view('ffa', [me, near], me);
+    const handKnife = card('knife', 'hearts', '8', 'hand-knife');
+    const inPlayKnife = me.inPlay[0]!;
+    const self = { ...game, you: { ...game.you, hand: [handKnife] } };
+    expect(requiresPlayerTarget(handKnife, self)).toBe(false);
+    expect(requiresPlayerTarget(inPlayKnife, self)).toBe(true);
+    expect(getPlayTargetCandidates(self, handKnife)).toEqual([near]);
+  });
+
+  it('locks Jail targeting in FFA until the GameView says the first round ended', () => {
+    const me = player('me', 0);
+    const near = player('near', 1);
+    const locked = { ...view('ffa', [me, near], me), jailUnlocked: false };
+    expect(getPlayTargetCandidates(locked, card('jail'))).toEqual([]);
+    expect(getPlayTargetCandidates({ ...locked, jailUnlocked: true }, card('jail')).map((p) => p.userId)).toEqual(['me', 'near']);
+    const noSelf: GameView = { ...locked, mode: 'bang-classic', players: [me, near] };
+    expect(getPlayTargetCandidates({ ...noSelf, jailUnlocked: true }, card('jail')).map((p) => p.userId)).toEqual(['me', 'near']);
+  });
+
 });

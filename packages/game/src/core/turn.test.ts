@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GameError, applyAction, getGameView } from '../index';
+import { GameError, advance, applyAction, getGameView } from '../index';
 import { card, createPlayState, resetTurn } from './testUtils';
 
 describe('turn flow', () => {
@@ -85,4 +85,58 @@ describe('turn flow', () => {
     const res = applyAction(state, p0.userId, { type: 'end_turn' });
     expect(res.state.pending).toMatchObject({ kind: 'discard_excess', count: 1 });
   });
+  it('locks Jail in FFA modes through the first round and unlocks after the last first turn', () => {
+    for (const mode of ['ffa', 'ffa-turbo'] as const) {
+      const state = createPlayState({ mode, playerCount: 3 });
+      resetTurn(state, 0);
+      state.seatTurnCounts = [1, 1, 0];
+      const actor = state.players[0]!;
+      actor.hand = [card('jail', 'J', 'spades', `jail-${mode}`)];
+      expect(() => applyAction(state, actor.userId, { type: 'play_card', cardId: `jail-${mode}`, targetId: state.players[1]!.userId })).toThrow('CARD_UNPLAYABLE');
+
+      state.seatTurnCounts[2] = 1;
+      state.stack = [{ kind: 'start_turn', seat: 2 }];
+      advance(state, []);
+      expect(state.seatTurnCounts[2]).toBe(2);
+      expect(getGameView(state, actor.userId).jailUnlocked).toBe(true);
+      // The first seat's second turn begins only after the last first turn ended.
+      state.currentSeat = 0;
+      state.turnStep = 'play';
+      const played = applyAction(state, actor.userId, { type: 'play_card', cardId: `jail-${mode}`, targetId: state.players[1]!.userId });
+      expect(played.state.players[1]!.inPlay.some((item) => item.key === 'jail')).toBe(true);
+    }
+  });
+
+  it('counts actual started turns, skipping eliminated and skipped seats for the Jail first-round lock', () => {
+    const state = createPlayState({ mode: 'ffa', playerCount: 3 });
+    resetTurn(state, 0);
+    state.seatTurnCounts = [1, 0, 0];
+    state.players[1]!.alive = false;
+    state.players[2]!.skipNextTurn = true;
+    const advanced = applyAction(state, state.players[0]!.userId, { type: 'end_turn' }).state;
+    expect(advanced.seatTurnCounts).toEqual([1, 0, 0]);
+    expect(advanced.currentSeat).toBe(0);
+    expect(getGameView(advanced, state.players[0]!.userId).jailUnlocked).toBe(false);
+  });
+
+  it('keeps Jail unlocked in classic and exposes FFA unlock state in GameView', () => {
+    const classic = createPlayState({ mode: 'bang-classic', playerCount: 4 });
+    expect(getGameView(classic, classic.players[0]!.userId).jailUnlocked).toBe(true);
+    const ffa = createPlayState({ mode: 'ffa', playerCount: 3 });
+    ffa.seatTurnCounts = [1, 1, 0];
+    expect(getGameView(ffa, ffa.players[0]!.userId).jailUnlocked).toBe(false);
+    ffa.seatTurnCounts[0] = 2;
+    expect(getGameView(ffa, ffa.players[0]!.userId).jailUnlocked).toBe(true);
+  });
+
+  it('does not force a locked Jail through Law of the West in FFA', () => {
+    const state = createPlayState({ mode: 'ffa', playerCount: 3 });
+    resetTurn(state, 0);
+    state.seatTurnCounts = [1, 1, 0];
+    const actor = state.players[0]!;
+    actor.hand = [card('jail', 'J', 'spades', 'law-locked-jail')];
+    state.lawOfTheWestCardId = 'law-locked-jail';
+    expect(() => applyAction(state, actor.userId, { type: 'end_turn' })).not.toThrow('MUST_PLAY_CARD');
+  });
+
 });

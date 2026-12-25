@@ -119,6 +119,7 @@ export function createGame(options: GameOptions): GameState {
     currentSeat: 0,
     turnStep: 'start',
     turnId: 0,
+    seatTurnCounts: Array.from({ length: count }, () => 0),
     rngState: rng.rngState,
     version: 0,
     pending: null,

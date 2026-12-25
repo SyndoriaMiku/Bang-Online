@@ -12,6 +12,7 @@ const WEAPON_KEYS = ['schofield', 'remington', 'rev_carabine', 'winchester', 'vo
 export const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'conestoga', 'can_can']);
 
 export function requiresPlayerTarget(card: CardInstance, view: GameView): boolean {
+  if (CARD_DEFINITIONS[card.key]?.color === 'green' && view.you.hand.some((item) => item.id === card.id)) return false;
   return (
     card.key === 'bang' ||
     (card.key === 'missed' && hasAbility(view.you, 'calamity-janet')) ||
@@ -133,6 +134,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   }
 
   if (card.key === 'jail') {
+    if (view.mode !== 'bang-classic' && view.jailUnlocked === false) return [];
     return targetable.filter(
       (player) =>
         player.alive &&

@@ -428,6 +428,7 @@ export interface GameState {
   currentSeat: number;
   turnStep: TurnStep;
   turnId: number;
+  seatTurnCounts: number[];
   rngState: number;
   version: number;
   pending: PendingState | null;
@@ -613,6 +614,7 @@ export type PendingView = PendingState | RedactedPendingView;
 export interface GameView {
   mode: ModeId;
   turnId?: number;
+  jailUnlocked?: boolean;
   phase: GamePhase;
   version: number;
   you: SelfPlayerView;

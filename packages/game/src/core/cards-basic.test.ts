@@ -99,7 +99,7 @@ describe('basic cards', () => {
     ).toThrow('BANG_LIMIT');
   });
 
-  it('Beer heals up to max only when more than 2 players are alive and no effect at 2 alive', () => {
+  it('Beer heals at two players in FFA modes but not in classic', () => {
     const state = setup('ffa', 3);
     const p0 = state.players[0]!;
     p0.hp = 3;
@@ -114,18 +114,24 @@ describe('basic cards', () => {
     const capped = applyAction(healed, p0.userId, { type: 'play_card', cardId: 'beer2' }).state;
     expect(capped.players[0]!.hp).toBe(5);
 
-    // only 2 alive -> no heal
+    // two alive still heals in FFA
     capped.players[2]!.alive = false;
     capped.players[0]!.hp = 2;
     capped.players[0]!.hand = [card('beer', '8', 'hearts', 'beer3')];
-    const nullified = applyAction(capped, p0.userId, {
-      type: 'play_card',
-      cardId: 'beer3',
-    }).state;
-    expect(nullified.players[0]!.hp).toBe(2);
+    const ffaHealed = applyAction(capped, p0.userId, { type: 'play_card', cardId: 'beer3' }).state;
+    expect(ffaHealed.players[0]!.hp).toBe(3);
+
+    // classic keeps the two-player Beer restriction
+    const classic = setup('bang-classic', 4);
+    classic.players[2]!.alive = false;
+    classic.players[3]!.alive = false;
+    classic.players[0]!.hp = 2;
+    classic.players[0]!.hand = [card('beer', '8', 'hearts', 'beer-classic')];
+    const classicNoHeal = applyAction(classic, classic.players[0]!.userId, { type: 'play_card', cardId: 'beer-classic' }).state;
+    expect(classicNoHeal.players[0]!.hp).toBe(2);
   });
 
-  it('lethal hit allows Beer save; without save player is eliminated and game ends in 2p FFA', () => {
+  it('lethal Beer saves in FFA at two alive; classic still cannot Beer-save at two alive', () => {
     const state = setup('ffa', 3);
     const [p0, p1] = state.players;
     p1!.hp = 1;
@@ -151,22 +157,31 @@ describe('basic cards', () => {
     expect(saved.state.players[1]!.hp).toBe(1);
     expect(saved.state.players[1]!.alive).toBe(true);
 
-    // 2-player FFA: beer cannot save, elimination ends game immediately
+    // two-player FFA can Beer-save.
     const two = setup();
     const [a, b] = two.players;
     b!.hp = 1;
     b!.hand = [card('beer', '6', 'hearts', 'save2')];
     a!.hand = [card('bang', '2', 'clubs', 'shot2')];
-    const s = applyAction(two, a!.userId, {
-      type: 'play_card',
-      cardId: 'shot2',
-      targetId: b!.userId,
-    });
-    const dead = applyAction(s.state, b!.userId, { type: 'bang_respond', choice: 'pass' }).state;
-    expect(dead.pending).toBeNull();
-    expect(dead.players[1]!.alive).toBe(false);
-    expect(dead.phase).toBe('finished');
-    expect(dead.winner).toMatchObject({ winnerUserIds: [a!.userId], winningSide: 'ffa' });
+    const s = applyAction(two, a!.userId, { type: 'play_card', cardId: 'shot2', targetId: b!.userId });
+    const ffaDown = applyAction(s.state, b!.userId, { type: 'bang_respond', choice: 'pass' });
+    expect(ffaDown.state.pending?.kind).toBe('lethal_save');
+    const savedTwo = applyAction(ffaDown.state, b!.userId, { type: 'lethal_respond', choice: 'play_beer', cardId: 'save2' });
+    expect(savedTwo.state.players[1]!.alive).toBe(true);
+    expect(savedTwo.state.players[1]!.hp).toBe(1);
+
+    // classic at two alive has no Beer save and ends immediately.
+    const classic = setup('bang-classic', 4);
+    classic.players[2]!.alive = false;
+    classic.players[3]!.alive = false;
+    const [ca, cb] = classic.players;
+    cb!.hp = 1;
+    cb!.hand = [card('beer', '6', 'hearts', 'save-classic')];
+    ca!.hand = [card('bang', '2', 'clubs', 'shot-classic')];
+    const classicShot = applyAction(classic, ca!.userId, { type: 'play_card', cardId: 'shot-classic', targetId: cb!.userId });
+    const classicDown = applyAction(classicShot.state, cb!.userId, { type: 'bang_respond', choice: 'pass' });
+    expect(classicDown.state.pending).toBeNull();
+    expect(classicDown.state.players[1]!.alive).toBe(false);
   });
 
   it('Stagecoach draws 2, Wells Fargo draws 3 and reshuffles discard when deck empty', () => {
@@ -221,6 +236,8 @@ describe('basic cards', () => {
     expect(withWin.players[0]!.inPlay.map((c) => c.key)).toEqual(['barrel', 'winchester']);
     expect(withWin.discard.some((c) => c.id === 'rem2')).toBe(true);
 
+    // The FFA setup must be past its first round before Jail can be placed.
+    withWin.seatTurnCounts = withWin.players.map(() => 2);
     // Jail can be placed on others, duplicate rejected, cannot target sheriff in classic
     withWin.players[0]!.hand = [card('jail', 'J', 'spades', 'j1'), card('jail', '4', 'hearts', 'j2')];
     const jailed = execute(withWin, p0.userId, {
