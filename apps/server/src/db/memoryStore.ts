@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type {
+  AccountChangeResult,
   InviteCode,
   PublicUser,
   RedeemResult,
@@ -38,6 +39,8 @@ export class MemoryStore implements Store {
       passwordHash: input.passwordHash,
       role: input.role,
       createdAt: new Date().toISOString(),
+      usernameChangedAt: null,
+      passwordChangedAt: null,
     };
     this.users.set(user.id, user);
     this.userIdsByName.set(user.username, user.id);
@@ -82,6 +85,39 @@ export class MemoryStore implements Store {
 
   async deleteSession(tokenHash: string): Promise<void> {
     this.sessions.delete(tokenHash);
+  }
+
+  async changeUsername(input: { userId: string; expectedPasswordHash: string; username: string; now: string; cooldownMs: number }): Promise<AccountChangeResult> {
+    const user = this.users.get(input.userId);
+    if (!user) return 'not_found';
+    if (user.passwordHash !== input.expectedPasswordHash) return 'password_changed';
+    if (user.usernameChangedAt && Date.parse(input.now) < Date.parse(user.usernameChangedAt) + input.cooldownMs) return 'cooldown';
+    const existingId = this.userIdsByName.get(input.username);
+    if (existingId && existingId !== user.id) return 'username_taken';
+    this.userIdsByName.delete(user.username);
+    user.username = input.username;
+    user.usernameChangedAt = input.now;
+    this.userIdsByName.set(user.username, user.id);
+    return 'updated';
+  }
+
+  async changePassword(input: { userId: string; expectedPasswordHash: string; passwordHash: string; currentSessionTokenHash: string; now: string; cooldownMs: number }): Promise<{ result: AccountChangeResult; revokedSessionTokenHashes: string[] }> {
+    const user = this.users.get(input.userId);
+    if (!user) return { result: 'not_found', revokedSessionTokenHashes: [] };
+    if (user.passwordHash !== input.expectedPasswordHash) return { result: 'password_changed', revokedSessionTokenHashes: [] };
+    if (user.passwordChangedAt && Date.parse(input.now) < Date.parse(user.passwordChangedAt) + input.cooldownMs) {
+      return { result: 'cooldown', revokedSessionTokenHashes: [] };
+    }
+    const revokedSessionTokenHashes: string[] = [];
+    for (const [tokenHash, session] of this.sessions) {
+      if (session.userId === user.id && tokenHash !== input.currentSessionTokenHash) {
+        this.sessions.delete(tokenHash);
+        revokedSessionTokenHashes.push(tokenHash);
+      }
+    }
+    user.passwordHash = input.passwordHash;
+    user.passwordChangedAt = input.now;
+    return { result: 'updated', revokedSessionTokenHashes };
   }
 
   async createInvite(input: {
@@ -162,6 +198,8 @@ export class MemoryStore implements Store {
       passwordHash: input.passwordHash,
       role: 'player',
       createdAt: new Date().toISOString(),
+      usernameChangedAt: null,
+      passwordChangedAt: null,
     };
     this.users.set(user.id, user);
     this.userIdsByName.set(user.username, user.id);

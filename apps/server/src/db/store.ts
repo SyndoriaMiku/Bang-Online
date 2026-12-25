@@ -6,6 +6,8 @@ export interface User {
   passwordHash: string;
   role: UserRole;
   createdAt: string;
+  usernameChangedAt: string | null;
+  passwordChangedAt: string | null;
 }
 
 export interface PublicUser {
@@ -36,6 +38,8 @@ export type RedeemResult =
   | { ok: true; user: User }
   | { ok: false; reason: RedeemFailure };
 
+export type AccountChangeResult = 'updated' | 'not_found' | 'password_changed' | 'cooldown' | 'username_taken';
+
 export interface Store {
   createUser(input: { username: string; passwordHash: string; role: UserRole }): Promise<User>;
   findUserByUsername(username: string): Promise<User | null>;
@@ -45,6 +49,8 @@ export interface Store {
   createSession(input: { tokenHash: string; userId: string; expiresAt: string }): Promise<void>;
   findSession(tokenHash: string): Promise<{ user: PublicUser; expiresAt: string } | null>;
   deleteSession(tokenHash: string): Promise<void>;
+  changeUsername(input: { userId: string; expectedPasswordHash: string; username: string; now: string; cooldownMs: number }): Promise<AccountChangeResult>;
+  changePassword(input: { userId: string; expectedPasswordHash: string; passwordHash: string; currentSessionTokenHash: string; now: string; cooldownMs: number }): Promise<{ result: AccountChangeResult; revokedSessionTokenHashes: string[] }>;
   createInvite(input: {
     code: string;
     maxUses: number;

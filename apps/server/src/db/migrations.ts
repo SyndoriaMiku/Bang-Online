@@ -39,6 +39,13 @@ export const MIGRATIONS: { id: string; sql: string }[] = [
       );
     `,
   },
+  {
+    id: '002_account_change_cooldowns',
+    sql: `
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS username_changed_at timestamptz;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at timestamptz;
+    `,
+  },
 ];
 
 export async function runMigrations(pool: Pool): Promise<void> {
