@@ -36,6 +36,10 @@ describe('polished game table presentation', () => {
     const html = renderTable();
     expect(html).toContain('aria-label="Bộ rút · 42');
     expect(html).toContain('discard-card pile-button');
+    expect(html).toContain('><span>42</span><');
+    expect(html).toContain('><span>6</span><');
+    expect(html).not.toContain('>Bộ rút · 42<');
+    expect(html).not.toContain('>Chồng hủy · 6<');
     expect(html).toContain('×6');
     expect(html).toContain('table-center');
   });

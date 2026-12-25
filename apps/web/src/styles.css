@@ -538,8 +538,8 @@ input::placeholder { color: #8c8067; }
 .discard-pile-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
 .discard-pile-head .eyebrow { margin: 0; }
 .discard-pile-close { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid rgba(241,202,114,.45); border-radius: 50%; background: #1c2f27; color: var(--gold-light); cursor: pointer; font: 700 .95rem/1 var(--sans); }
-.discard-pile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); justify-items: center; gap: .55rem .4rem; overflow-y: auto; padding: .15rem .25rem .25rem 0; scrollbar-width: thin; scrollbar-color: rgba(241,202,114,.45) transparent; }
-.discard-pile-grid .playing-card { width: 118px; height: 177px; }
+.discard-pile-grid { --discard-card-w: 118px; --discard-card-h: 177px; display: grid; grid-template-columns: repeat(3, var(--discard-card-w)); justify-content: center; justify-items: center; gap: .55rem .4rem; max-height: calc(var(--discard-card-h) * 2 + .55rem + .4rem); overflow-y: auto; padding: .15rem .25rem .25rem 0; scrollbar-width: thin; scrollbar-color: rgba(241,202,114,.45) transparent; }
+.discard-pile-grid .playing-card { width: var(--discard-card-w); height: var(--discard-card-h); }
 
 /* Event animations */
 /* Check / reveal animations — Master Duel-style draw and flip */
@@ -584,7 +584,7 @@ input::placeholder { color: #8c8067; }
 @media (max-width: 767px) {
   .discard-pile-layer { display: grid; place-items: center; padding: 1rem; background: rgba(8,14,11,.72); pointer-events: auto; }
   .discard-pile-panel { position: relative; left: auto; top: auto; max-height: 86vh; pointer-events: auto; }
-  .discard-pile-grid .playing-card { width: 112px; height: 168px; }
+  .discard-pile-grid { --discard-card-w: min(112px, calc((100vw - 4.5rem) / 3)); --discard-card-h: calc(var(--discard-card-w) * 1.5); }
 }
 /* Room deck & character preview */
 .draft-footer-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .5rem; }
