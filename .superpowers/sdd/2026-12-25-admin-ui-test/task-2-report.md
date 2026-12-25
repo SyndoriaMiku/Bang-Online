@@ -23,3 +23,10 @@
 - Route remains behind the original `AdminRoute`; SSR test explicitly confirms admin access and rejection of non-admin/guest access.
 - Both fixture scenes use the production `GameTable`; pending scene has the overlay and three named seats.
 - Browser-based visual/responsive inspection was not run. Vitest emits a Node `localStorage` experimental warning; suite passes.
+
+## Final-review fix
+
+- Files changed: `apps/web/src/pages/AdminUiTestPage.test.tsx` only. Both seat-count assertions now require exactly 3; the no-op test snapshots and rechecks the same fixture object around `adminUiTestGameAction({ type: 'end_turn' })`.
+- Test command: `apps/web/node_modules/.bin/vitest.cmd run --reporter=verbose src/pages/AdminUiTestPage.test.tsx` (run from the worktree root because the shell runner did not resolve the binary when given `apps/web` as its working directory).
+- Pass output: 1 test file passed; 5 tests passed. Vitest also emitted the Node `localStorage` experimental warning.
+- Commit: `fad67d43983b7571c59cc274ebcfd665f487490d` (`test: tighten admin UI fixture assertions`).

@@ -28,7 +28,7 @@ describe('admin UI test page', () => {
 
   it('renders three named seats in table mode through the page', () => {
     const html = wrap(<AdminUiTestScreen mode="table" onModeChange={() => undefined} />);
-    expect(seatCount(html)).toBeGreaterThanOrEqual(3);
+    expect(seatCount(html)).toBe(3);
     expect(html).toContain('Admin');
     expect(html).toContain('Player 2');
     expect(html).toContain('Player 3');
@@ -38,15 +38,16 @@ describe('admin UI test page', () => {
   it('renders the pending overlay while retaining three seats', () => {
     const html = wrap(<AdminUiTestScreen mode="pending" onModeChange={() => undefined} />);
     expect(html).toContain('pending-overlay');
-    expect(seatCount(html)).toBeGreaterThanOrEqual(3);
+    expect(seatCount(html)).toBe(3);
     expect(html).toContain('Player 2');
     expect(html).toContain('Player 3');
   });
 
   it('settles local demo actions as no-ops without altering fixture data', async () => {
-    const before = JSON.stringify(createAdminUiTestFixture('table'));
+    const fixture = createAdminUiTestFixture('table');
+    const before = JSON.stringify(fixture);
     await expect(adminUiTestGameAction({ type: 'end_turn' })).resolves.toBe(false);
-    expect(JSON.stringify(createAdminUiTestFixture('table'))).toBe(before);
+    expect(JSON.stringify(fixture)).toBe(before);
   });
 
   it('keeps /admin/ui-test nested under AdminRoute', () => {
