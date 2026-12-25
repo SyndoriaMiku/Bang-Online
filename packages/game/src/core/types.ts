@@ -84,6 +84,8 @@ export interface PlayerState {
   derSpotUsedThisTurn: boolean;
   ghost: boolean;
   leftTable: boolean;
+  abilitiesDisabled: boolean;
+  ghostTownGhost: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }
@@ -297,6 +299,12 @@ export interface ShotgunDiscardPending {
   nextBang?: BangRespondPending;
 }
 
+export interface DaltonsDiscardPending {
+  kind: 'daltons_discard';
+  playerId: string;
+  queue: string[];
+}
+
 export interface FanningTargetPending {
   kind: 'fanning_target';
   playerId: string;
@@ -332,7 +340,8 @@ export type PendingState =
   | SalvoOfferPending
   | SavedChoicePending
   | ShotgunDiscardPending
-  | FanningTargetPending;
+  | FanningTargetPending
+  | DaltonsDiscardPending;
 
 export type HenryResumeOp =
   | { type: 'steal_hand'; actorId: string; targetId: string; reason: string; after?: 'jesse_draw' }
@@ -383,6 +392,10 @@ export interface GameState {
   stack: Frame[];
   skipTurn: boolean;
   winner: GameWinner | null;
+  eventDeck: string[];
+  activeEvent: string | null;
+  eventControllerSeat: number;
+  eventControllerTurns: number;
 }
 
 export type GameAction =
@@ -437,6 +450,7 @@ export type GameAction =
   | { type: 'saved_choice'; choice: 'hand' | 'deck' }
   | { type: 'shotgun_discard'; cardId: string }
   | { type: 'fanning_target'; targetId: string }
+  | { type: 'daltons_discard'; cardId: string }
   | {
       type: 'pat_brennan_choice';
       choice: 'deck' | 'inPlay';
@@ -537,6 +551,9 @@ export interface GameView {
   turnStep: TurnStep;
   pending: PendingView | null;
   winner: GameWinner | null;
+  activeEvent?: string | null;
+  eventDeckCount?: number;
+  eventControllerSeat?: number;
 }
 
 export function isPublicVisibility(visibility: EventVisibility): visibility is 'public' {

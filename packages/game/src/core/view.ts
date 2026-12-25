@@ -75,6 +75,9 @@ export function getGameView(state: GameState, userId: string): GameView {
     turnStep: state.turnStep,
     pending,
     winner: state.winner ? cloneJson(state.winner) : null,
+    activeEvent: state.activeEvent,
+    eventDeckCount: state.eventDeck.length,
+    eventControllerSeat: state.eventControllerSeat,
   };
 }
 

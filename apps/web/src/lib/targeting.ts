@@ -52,7 +52,8 @@ export function getBangRange(view: GameView): number {
 }
 
 function canPlayBangNow(view: GameView): boolean {
-  if (view.you.bangUsedThisTurn >= 1) {
+  const limit = view.activeEvent === 'shootout' ? 2 : 1;
+  if (view.you.bangUsedThisTurn >= limit) {
     return (
       hasAbility(view.you, 'willy-the-kid') ||
       view.you.inPlay.some((item) => item.key === 'volcanic')

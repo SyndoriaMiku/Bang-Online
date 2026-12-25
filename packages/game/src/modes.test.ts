@@ -56,7 +56,7 @@ describe('modes', () => {
 describe('TVoS pack selection', () => {
   it('normalizes only ready packs and includes TVoS', () => {
     expect(normalizeSelectedPacks(['basic', 'tvos', 'dodge-city'])).toEqual(['basic', 'dodge-city', 'tvos']);
-    expect(normalizeSelectedPacks(['basic', 'wws', 'high-noon'])).toEqual(['basic']);
+    expect(normalizeSelectedPacks(['basic', 'wws', 'high-noon'])).toEqual(['basic', 'high-noon']);
     expect(isReadyPackSelection(['basic', 'tvos'])).toBe(true);
     expect(isReadyPackSelection(['basic', 'wws'])).toBe(false);
     expect(draftOptionsForPacks(['basic', 'tvos'])).toBe(2);

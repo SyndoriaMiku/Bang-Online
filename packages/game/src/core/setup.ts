@@ -1,6 +1,7 @@
 import { MODE_CONFIGS, draftOptionsForPacks, maxPlayersForMode, normalizeSelectedPacks, type ModeId } from '../modes';
 import { characterPoolForPacks } from './characters';
 import { createDeckForPacks } from './cards';
+import { createEventDeckForPacks } from './eventPack';
 import { addEvent } from './events';
 import { shuffleInPlace } from './rng';
 import {
@@ -56,6 +57,15 @@ export function createGame(options: GameOptions): GameState {
 
   const deck = (options.deck ?? createDeckForPacks(selectedPacks)).map((card) => ({ ...card }));
   if (!options.preserveDeckOrder) shuffleInPlace(rng, deck);
+  const rawEventDeck = createEventDeckForPacks(selectedPacks);
+  let eventDeck: string[] = [];
+  if (rawEventDeck.length > 0) {
+    const finalEvent = rawEventDeck[rawEventDeck.length - 1]!;
+    const earlier = rawEventDeck.slice(0, -1);
+    if (!options.preserveDeckOrder) shuffleInPlace(rng, earlier);
+    eventDeck = [...earlier, finalEvent];
+  }
+  const controllerSeat = roles ? roles.indexOf('sheriff') : 0;
 
   const players: PlayerState[] = seated.map((player, seat) => ({
     userId: player.userId,
@@ -77,6 +87,8 @@ export function createGame(options: GameOptions): GameState {
     derSpotUsedThisTurn: false,
     ghost: false,
     leftTable: false,
+    abilitiesDisabled: false,
+    ghostTownGhost: false,
     draftOptions: characterDeck
       .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),
@@ -100,6 +112,10 @@ export function createGame(options: GameOptions): GameState {
     stack: [],
     skipTurn: false,
     winner: null,
+    eventDeck,
+    activeEvent: null,
+    eventControllerSeat: controllerSeat,
+    eventControllerTurns: 0,
   };
 }
 

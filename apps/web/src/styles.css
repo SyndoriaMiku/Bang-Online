@@ -671,6 +671,11 @@ input::placeholder { color: #8c8067; }
   .hand-fan-item:first-child:hover { margin-left: 0; }
   .seat-card.seat-targetable:hover { background: linear-gradient(155deg,#f8eed7,#e3d2ac); }
 }
+.event-stack-panel { position: absolute; z-index: 3; top: .6rem; left: 50%; display: grid; justify-items: center; gap: .12rem; width: min(430px, 88%); padding: .35rem .6rem; border: 1px solid rgba(241,202,114,.4); border-radius: 5px; background: rgba(17,29,24,.92); color: #f5e7c8; text-align: center; transform: translateX(-50%); }
+.event-stack-panel .eyebrow { margin: 0; font-size: .55rem; }
+.event-stack-panel strong { color: var(--gold-light); font: 750 .82rem var(--sans); }
+.event-stack-panel small { color: var(--muted); font: .62rem/1.35 var(--sans); }
+.event-stack-count { color: var(--gold-light); font: 650 .56rem var(--sans); }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

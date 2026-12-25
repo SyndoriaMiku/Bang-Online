@@ -61,6 +61,66 @@ const GREEN_ACTIVE_KEYS = new Set([
 const GREEN_ALL_KEYS = new Set([...GREEN_MISSED_KEYS, ...GREEN_ACTIVE_KEYS]);
 const COST_CARD_KEYS = new Set(['brawl', 'rag_time', 'springfield', 'tequila', 'whisky']);
 
+function eventActive(state: GameState, eventKey: string): boolean {
+  return state.activeEvent === eventKey;
+}
+
+function effectiveSuit(state: GameState, card: CardInstance): CardInstance['suit'] {
+  if (eventActive(state, 'blessing')) return 'hearts';
+  if (eventActive(state, 'curse')) return 'spades';
+  return card.suit;
+}
+
+function bangLimitForState(state: GameState): number {
+  return eventActive(state, 'shootout') ? 2 : 1;
+}
+
+function baseDrawCountForState(state: GameState): number {
+  let count = 2;
+  if (eventActive(state, 'train-arrival')) count += 1;
+  if (eventActive(state, 'thirst')) count -= 1;
+  return Math.max(0, count);
+}
+
+function syncEventFlags(state: GameState): void {
+  const disabled = eventActive(state, 'hangover');
+  for (const player of state.players) player.abilitiesDisabled = disabled;
+}
+
+function revealNextEvent(state: GameState, events: GameEvent[]): void {
+  if (state.eventDeck.length === 0) return;
+  const key = state.eventDeck.shift()!;
+  state.activeEvent = key;
+  syncEventFlags(state);
+  addEvent(events, 'event_revealed', { eventKey: key });
+  if (key === 'the-doctor') {
+    const alive = alivePlayers(state);
+    if (alive.length === 0) return;
+    const minHp = Math.min(...alive.map((player) => player.hp));
+    for (const player of alive) {
+      if (player.hp === minHp) addHeal(state, events, player, 1, 'the-doctor');
+    }
+  }
+  if (key === 'the-daltons') {
+    const queue = alivePlayers(state).filter((player) => player.inPlay.length > 0).map((player) => player.userId);
+    if (queue.length > 0) state.pending = { kind: 'daltons_discard', playerId: queue[0]!, queue: queue.slice(1) };
+  }
+}
+
+function nextTurnSeat(state: GameState, fromSeat: number): number | null {
+  const n = state.players.length;
+  const reverse = eventActive(state, 'gold-rush');
+  const includeDead = eventActive(state, 'ghost-town');
+  for (let offset = 1; offset <= n; offset += 1) {
+    const seat = (fromSeat + (reverse ? -offset : offset) + n * 4) % n;
+    const player = state.players[seat];
+    if (!player) continue;
+    if (player.alive) return seat;
+    if (includeDead && !player.leftTable) return seat;
+  }
+  return null;
+}
+
 function playerById(state: GameState, userId: string): PlayerState | undefined {
   return state.players.find((p) => p.userId === userId);
 }
@@ -70,6 +130,7 @@ function alivePlayers(state: GameState): PlayerState[] {
 }
 
 function hasCharacter(player: PlayerState, characterId: string): boolean {
+  if (player.abilitiesDisabled) return false;
   return (
     player.characterIds.includes(characterId) ||
     player.copiedCharacterId === characterId ||
@@ -428,7 +489,7 @@ function finishDrawPhase(state: GameState, events: GameEvent[], player: PlayerSt
 function proceedDrawPhase(state: GameState, events: GameEvent[], player: PlayerState): void {
   const modifiers = DRAW_MODIFIERS.filter((m) => hasCharacter(player, m));
   if (modifiers.length === 0) {
-    drawCards(state, events, player, 2, 'draw_phase');
+    drawCards(state, events, player, baseDrawCountForState(state), 'draw_phase');
     finishDrawPhase(state, events, player);
     return;
   }
@@ -444,6 +505,11 @@ function proceedDrawPhase(state: GameState, events: GameEvent[], player: PlayerS
 }
 
 function beginDrawPhaseFlow(state: GameState, events: GameEvent[], player: PlayerState): void {
+  if (player.ghostTownGhost) {
+    drawCards(state, events, player, 3, 'ghost-town');
+    finishDrawPhase(state, events, player);
+    return;
+  }
   if (hasCharacter(player, 'evelyn-shebang')) {
     state.pending = { kind: 'evelyn_draw_choice', playerId: player.userId };
     return;
@@ -810,11 +876,12 @@ function barrelOptions(state: GameState, player: PlayerState): string[] {
   return options;
 }
 
-function successForCheck(check: 'dynamite' | 'jail' | 'barrel', card: CardInstance): boolean {
+function successForCheck(state: GameState, check: 'dynamite' | 'jail' | 'barrel', card: CardInstance): boolean {
+  const suit = effectiveSuit(state, card);
   if (check === 'dynamite') {
-    return card.suit === 'spades' && SPADE_DYNAMITE_RANKS.has(card.rank);
+    return suit === 'spades' && SPADE_DYNAMITE_RANKS.has(card.rank);
   }
-  return card.suit === 'hearts';
+  return suit === 'hearts';
 }
 
 interface DrawCheckResult {
@@ -832,7 +899,7 @@ function drawForCheck(
 ): DrawCheckResult {
   const lucky = hasCharacter(player, 'lucky-duke');
   const cards = drawTopRaw(state, events, lucky ? 2 : 1);
-  const outcomes = cards.map((card) => successForCheck(check, card));
+  const outcomes = cards.map((card) => successForCheck(state, check, card));
   for (const card of cards) {
     addEvent(events, 'card_revealed', {
       playerId: player.userId,
@@ -982,7 +1049,7 @@ function startDrawModifier(
   modifier: DrawModifier,
 ): void {
   if (modifier === 'black-jack') {
-    const cards = drawCards(state, events, player, 2, 'draw_phase');
+    const cards = drawCards(state, events, player, baseDrawCountForState(state), 'draw_phase');
     const second = cards[1];
     if (second) {
       addEvent(events, 'card_revealed', {
@@ -1018,7 +1085,7 @@ function startDrawModifier(
       .filter((p) => p.userId !== player.userId && p.hand.length > 0)
       .map((p) => p.userId);
     if (targets.length === 0) {
-      drawCards(state, events, player, 2, 'draw_phase');
+      drawCards(state, events, player, baseDrawCountForState(state), 'draw_phase');
       finishDrawPhase(state, events, player);
       return;
     }
@@ -1044,7 +1111,7 @@ function startDrawModifier(
       for (const card of owner.inPlay) cards.push({ playerId: owner.userId, card });
     }
     if (cards.length === 0) {
-      drawCards(state, events, player, 2, 'draw_phase');
+      drawCards(state, events, player, baseDrawCountForState(state), 'draw_phase');
       finishDrawPhase(state, events, player);
       return;
     }
@@ -1054,7 +1121,7 @@ function startDrawModifier(
 
   // pedro-ramirez
   if (state.discard.length === 0) {
-    drawCards(state, events, player, 2, 'draw_phase');
+    drawCards(state, events, player, baseDrawCountForState(state), 'draw_phase');
     finishDrawPhase(state, events, player);
     return;
   }
@@ -2017,6 +2084,23 @@ function canRespondWithFuga(player: PlayerState, card: CardInstance): boolean {
   return card.key === 'fuga' && player.alive;
 }
 
+function handleDaltonsDiscard(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'daltons_discard' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'daltons_discard') throw new GameError('INVALID_ACTION');
+  const card = actor.inPlay.find((item) => item.id === action.cardId);
+  if (!card) throw new GameError('INVALID_TARGET');
+  discardFromInPlay(state, events, actor, card, 'the-daltons');
+  state.pending = null;
+  if (pending.queue.length > 0) {
+    state.pending = { kind: 'daltons_discard', playerId: pending.queue[0]!, queue: pending.queue.slice(1) };
+  }
+}
+
 function handleFugaRespond(
   state: GameState,
   events: GameEvent[],
@@ -2358,6 +2442,9 @@ function handlePendingAction(
     case 'salvo_skip':
       handleSalvoSkip(state, events, actor);
       return;
+    case 'daltons_discard':
+      handleDaltonsDiscard(state, events, actor, action as Extract<GameAction, { type: 'daltons_discard' }>);
+      return;
     default:
       throw new GameError('INVALID_ACTION');
   }
@@ -2642,11 +2729,18 @@ function handlePlayCard(
   const def = CARD_DEFINITIONS[card.key];
   if (!def) throw new GameError('CARD_UNPLAYABLE');
   const target = action.targetId ? playerById(state, action.targetId) : undefined;
+  if (eventActive(state, 'the-reverend') && (card.key === 'beer' || card.key === 'ultimo_giro')) {
+    throw new GameError('CARD_UNPLAYABLE');
+  }
+  if (eventActive(state, 'the-sermon') && (card.key === 'bang' || card.key === 'sventagliata' || card.key === 'tomahawk' || card.key === 'mira' || (card.key === 'missed' && isCalamityJanet(actor)))) {
+    throw new GameError('CARD_UNPLAYABLE');
+  }
   const lematBang = !fromInPlay && hasLeMat(actor) && Boolean(action.targetId);
+  if (eventActive(state, 'the-sermon') && lematBang) throw new GameError('CARD_UNPLAYABLE');
   if (lematBang) {
     if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
     if (distanceBetween(state, actor.seat, target.seat) > weaponRange(state, actor)) throw new GameError('OUT_OF_RANGE');
-    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= 1) throw new GameError('BANG_LIMIT');
+    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= bangLimitForState(state)) throw new GameError('BANG_LIMIT');
     actor.bangUsedThisTurn += 1;
     actor.hand.splice(handIndex, 1);
     state.discard.push(card);
@@ -2743,7 +2837,7 @@ function handlePlayCard(
       throw new GameError('OUT_OF_RANGE');
     }
     if (!isUnlimitedBang(state, actor)) {
-      if (actor.bangUsedThisTurn >= 1) throw new GameError('BANG_LIMIT');
+      if (actor.bangUsedThisTurn >= bangLimitForState(state)) throw new GameError('BANG_LIMIT');
     }
     actor.bangUsedThisTurn += 1;
     let aimExtra: CardInstance | undefined;
@@ -2772,7 +2866,7 @@ function handlePlayCard(
           reason: 'colorado-bill',
         });
       }
-      if (drawn?.suit === 'spades') {
+      if (drawn && effectiveSuit(state, drawn) === 'spades') {
         addEvent(events, 'ability_triggered', {
           playerId: actor.userId,
           ability: 'colorado-bill',
@@ -2851,7 +2945,7 @@ function handlePlayCard(
   if (card.key === 'sventagliata') {
     if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
     if (distanceBetween(state, actor.seat, target.seat) > weaponRange(state, actor)) throw new GameError('OUT_OF_RANGE');
-    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= 1) throw new GameError('BANG_LIMIT');
+    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= bangLimitForState(state)) throw new GameError('BANG_LIMIT');
     actor.bangUsedThisTurn += 1;
     actor.hand.splice(handIndex, 1);
     state.discard.push(card);
@@ -2864,7 +2958,7 @@ function handlePlayCard(
   if (card.key === 'tomahawk') {
     if (!target || !target.alive || target.userId === actor.userId) throw new GameError('INVALID_TARGET');
     if (distanceBetween(state, actor.seat, target.seat) > 2) throw new GameError('OUT_OF_RANGE');
-    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= 1) throw new GameError('BANG_LIMIT');
+    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= bangLimitForState(state)) throw new GameError('BANG_LIMIT');
     actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card, as: 'bang', targetId: target.userId });
@@ -2882,7 +2976,7 @@ function handlePlayCard(
     const bangCard = actor.hand[bangIdx]!;
     if (!isBangLikeCard(actor, bangCard)) throw new GameError('CARD_UNPLAYABLE');
     if (distanceBetween(state, actor.seat, target.seat) > weaponRange(state, actor)) throw new GameError('OUT_OF_RANGE');
-    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= 1) throw new GameError('BANG_LIMIT');
+    if (!isUnlimitedBang(state, actor) && actor.bangUsedThisTurn >= bangLimitForState(state)) throw new GameError('BANG_LIMIT');
     actor.bangUsedThisTurn += 1;
     actor.hand = actor.hand.filter((c) => c.id !== card.id && c.id !== aimCardId);
     state.discard.push(card, bangCard);
@@ -3356,7 +3450,7 @@ function handleCharacterAbility(
     const index = actor.hand.findIndex((card) => card.id === action.cardId);
     if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
     const card = actor.hand[index]!;
-    if (card.suit !== 'spades') throw new GameError('CARD_UNPLAYABLE');
+    if (effectiveSuit(state, card) !== 'spades') throw new GameError('CARD_UNPLAYABLE');
     const target = action.targetId ? playerById(state, action.targetId) : undefined;
     if (!target || !target.alive || target.userId === actor.userId) {
       throw new GameError('INVALID_TARGET');
@@ -3720,6 +3814,18 @@ function handleEndTurn(state: GameState, events: GameEvent[], actor: PlayerState
       state.discard.push(card);
       addEvent(events, 'card_discarded', { playerId: actor.userId, card, reason: 'ghost' });
     }
+    if (actor.ghostTownGhost) {
+      for (const card of [...actor.inPlay]) {
+        actor.inPlay.splice(actor.inPlay.indexOf(card), 1);
+        state.discard.push(card);
+        addEvent(events, 'card_discarded', { playerId: actor.userId, card, reason: 'ghost-town' });
+      }
+      actor.alive = false;
+      actor.ghost = false;
+      actor.ghostTownGhost = false;
+      actor.hp = 0;
+      actor.maxHp = 0;
+    }
     state.stack.push({ kind: 'start_turn', fromSeat: actor.seat });
     return;
   }
@@ -3740,11 +3846,20 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       if (frame.seat !== undefined) {
         seat = frame.seat;
       } else {
-        seat = nextAliveSeat(state, frame.fromSeat ?? state.currentSeat);
+        seat = nextTurnSeat(state, frame.fromSeat ?? state.currentSeat);
       }
       if (seat === null) return;
       const player = state.players[seat];
-      if (!player || !player.alive) return;
+      if (!player) return;
+      if (!player.alive) {
+        if (!eventActive(state, 'ghost-town') || player.leftTable) return;
+        player.alive = true;
+        player.ghost = true;
+        player.ghostTownGhost = true;
+        player.hp = 0;
+        player.maxHp = 0;
+        addEvent(events, 'ghost_entered', { playerId: player.userId, reason: 'ghost-town' });
+      }
       state.currentSeat = seat;
       state.turnId += 1;
       state.turnStep = 'start';
@@ -3756,10 +3871,17 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
         p.blackFlowerUsedThisTurn = false;
         p.derSpotUsedThisTurn = false;
       }
+      if (seat === state.eventControllerSeat) {
+        state.eventControllerTurns += 1;
+        if (state.eventControllerTurns >= 2 && state.eventDeck.length > 0) revealNextEvent(state, events);
+      }
       const turnId = state.turnId;
       addEvent(events, 'turn_started', { playerId: player.userId, seat });
-      if (player.characterIds.includes('greygory-deck')) {
+      if (hasCharacter(player, 'greygory-deck')) {
         grantGreygoryCharacters(state, events, player);
+      }
+      if (eventActive(state, 'high-noon') && player.alive && !player.ghost) {
+        applyDamage(state, events, player, 1, null, undefined, 'high-noon');
       }
       state.stack.push({ kind: 'draw_phase', playerId: player.userId, turnId });
       state.stack.push({ kind: 'rattlesnake_check', playerId: player.userId, turnId });
@@ -3777,7 +3899,7 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       if (!card) return;
       state.discard.push(card);
       addEvent(events, 'card_revealed', { playerId: player.userId, card, reason: 'rattlesnake' });
-      if (card.suit === 'spades') {
+      if (effectiveSuit(state, card) === 'spades') {
         addEvent(events, 'life_lost', { playerId: player.userId, amount: 1, reason: 'rattlesnake' });
         applyDamage(state, events, player, 1, null, undefined, 'rattlesnake');
       }

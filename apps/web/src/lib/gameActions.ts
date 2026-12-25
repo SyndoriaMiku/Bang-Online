@@ -147,6 +147,10 @@ export function buildPendingAction(
       return { type: 'lucky_duke_choice', cardId: selection.cardId };
     }
 
+    case 'daltons_discard': {
+      return selection.cardId ? { type: 'daltons_discard', cardId: selection.cardId } : null;
+    }
+
     case 'bandidos_choice': {
       if (selection.choice === 'discard' || selection.choice === 'lose_life') {
         return selection.choice === 'lose_life'

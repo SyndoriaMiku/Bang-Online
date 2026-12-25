@@ -11,7 +11,7 @@ const EXPANSIONS: { name: string; detail: TranslationKey; ready?: boolean }[] = 
   { name: 'Dodge City', detail: 'lobby.expansion.dodge', ready: true },
   { name: 'Valley of Shadows', detail: 'lobby.expansion.valley', ready: true },
   { name: 'Wild West Show', detail: 'lobby.expansion.wws' },
-  { name: 'High Noon', detail: 'lobby.expansion.noon' },
+  { name: 'High Noon', detail: 'lobby.expansion.noon', ready: true },
 ];
 
 export function LobbyPage() {
@@ -21,10 +21,11 @@ export function LobbyPage() {
   const [mode, setMode] = useState<ModeId>('bang-classic');
   const [dodgeCity, setDodgeCity] = useState(false);
   const [tvos, setTvos] = useState(false);
+  const [highNoon, setHighNoon] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [errorCode, setErrorCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const selectedPacks: PackId[] = ['basic', ...(dodgeCity ? (['dodge-city'] as PackId[]) : []), ...(tvos ? (['tvos'] as PackId[]) : [])];
+  const selectedPacks: PackId[] = ['basic', ...(dodgeCity ? (['dodge-city'] as PackId[]) : []), ...(tvos ? (['tvos'] as PackId[]) : []), ...(highNoon ? (['high-noon'] as PackId[]) : [])];
   const range = basicStartRange(mode, selectedPacks);
 
   async function handleCreate(event: FormEvent) {
@@ -98,6 +99,9 @@ export function LobbyPage() {
             </label>
             <label className="field inline-check">
               <span><input type="checkbox" checked={tvos} onChange={(event) => setTvos(event.target.checked)} /> {t('lobby.addTvos')}</span>
+            </label>
+            <label className="field inline-check">
+              <span><input type="checkbox" checked={highNoon} onChange={(event) => setHighNoon(event.target.checked)} /> {t('lobby.addHighNoon')}</span>
             </label>
             <p className="mode-availability">{t('lobby.basicAvailable', { min: range.min, max: range.max })}</p>
             <button className="btn btn-primary btn-wide" type="submit" disabled={busy || !connected}>

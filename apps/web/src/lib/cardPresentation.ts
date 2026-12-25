@@ -238,3 +238,24 @@ export function getModeLabel(mode: ModeId, language: Language = 'vi'): string {
 export function getCardLabel(key: string): string {
   return cardLabel(key);
 }
+const EVENT_DESCRIPTION: Record<string, { name: [string, string]; description: [string, string] }> = {
+  blessing: { name: ['Ban phước', 'Blessing'], description: ['Tất cả thẻ bài được tính là chất Cơ.', 'All cards count as Hearts.'] },
+  curse: { name: ['Lời nguyền', 'Curse'], description: ['Tất cả thẻ bài được tính là chất Bích.', 'All cards count as Spades.'] },
+  'ghost-town': { name: ['Thành phố ma', 'Ghost Town'], description: ['Người chơi bị loại trở lại thành hồn ma trong lượt của họ, rút 3 lá và không chết; cuối lượt rời ván.', 'Eliminated players return as ghosts on their turn, draw 3 and cannot die; they leave play at turn end.'] },
+  'gold-rush': { name: ['Cơn sốt vàng', 'Gold Rush'], description: ['Lượt đi đổi chiều ngược kim đồng hồ, bắt đầu từ Cảnh sát trưởng; rút bài và Dynamite vẫn theo chiều kim đồng hồ.', 'Turn order runs counter-clockwise starting from the Sheriff; card draws and Dynamite still move clockwise.'] },
+  hangover: { name: ['Say rượu', 'Hangover'], description: ['Tất cả nhân vật mất năng lực đặc biệt.', 'All characters lose their special abilities.'] },
+  'high-noon': { name: ['Giữa trưa', 'High Noon'], description: ['Mỗi người chơi mất 1 máu ngay khi bắt đầu lượt của mình.', 'Each player loses 1 life at the start of their turn.'] },
+  shootout: { name: ['Đấu súng', 'Shootout'], description: ['Mỗi người chơi có thể dùng 2 lá Bắn! trong mỗi lượt.', 'Each player may play 2 Bang! cards per turn.'] },
+  'the-daltons': { name: ['Băng Dalton', 'The Daltons'], description: ['Khi lá này xuất hiện, mỗi người có lá trên bàn phải chọn bỏ 1 lá.', 'When revealed, each player with a card in play must choose and discard one.'] },
+  'the-doctor': { name: ['Bác sĩ', 'The Doctor'], description: ['Khi lá này xuất hiện, những người còn sống ít máu nhất hồi 1 máu.', 'When revealed, each living player tied for the fewest life points regains 1.'] },
+  'the-reverend': { name: ['Mục sư', 'The Reverend'], description: ['Không ai được dùng lá Bia trong lượt của mình.', 'Players cannot play Beer during their turn.'] },
+  'the-sermon': { name: ['Bài giảng', 'The Sermon'], description: ['Không ai được dùng lá Bắn! trong lượt của mình.', 'Players cannot play Bang! cards during their turn.'] },
+  thirst: { name: ['Khát nước', 'Thirst'], description: ['Mỗi người rút ít hơn 1 lá so với bình thường trong giai đoạn rút bài.', 'Players draw one fewer card than normal during the draw phase.'] },
+  'train-arrival': { name: ['Tàu đến', 'Train Arrival'], description: ['Mỗi người rút thêm 1 lá trong giai đoạn rút bài.', 'Players draw one additional card during the draw phase.'] },
+};
+export function getEventName(key: string, language: Language = 'vi'): string {
+  return EVENT_DESCRIPTION[key]?.name[language === 'en' ? 1 : 0] ?? key;
+}
+export function getEventDescription(key: string, language: Language = 'vi'): string {
+  return EVENT_DESCRIPTION[key]?.description[language === 'en' ? 1 : 0] ?? '';
+}
