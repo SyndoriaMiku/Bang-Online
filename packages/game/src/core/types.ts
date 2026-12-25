@@ -86,6 +86,7 @@ export interface PlayerState {
   leftTable: boolean;
   abilitiesDisabled: boolean;
   ghostTownGhost: boolean;
+  cardsPlayedThisTurn: number;
   draftOptions: string[];
   draftChosen: string[] | null;
 }

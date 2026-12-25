@@ -106,6 +106,34 @@ function revealNextEvent(state: GameState, events: GameEvent[]): void {
     const queue = alivePlayers(state).filter((player) => player.inPlay.length > 0).map((player) => player.userId);
     if (queue.length > 0) state.pending = { kind: 'daltons_discard', playerId: queue[0]!, queue: queue.slice(1) };
   }
+  if (key === 'helena-zontero') {
+    const [drawn] = drawTopRaw(state, events, 1);
+    if (drawn) {
+      state.discard.push(drawn);
+      addEvent(events, 'card_revealed', { playerId: state.players[state.eventControllerSeat ?? 0]?.userId ?? '', card: drawn, reason: 'helena-zontero' });
+      if (drawn.suit === 'hearts' || drawn.suit === 'diamonds') {
+        const sheriff = state.players.find((player) => player.role === 'sheriff');
+        const others = state.players.filter((player) => player !== sheriff);
+        const roles = others.map((player) => player.role);
+        for (let i = roles.length - 1; i > 0; i -= 1) {
+          const j = pickRandomIndex(state, i + 1);
+          [roles[i], roles[j]] = [roles[j]!, roles[i]!];
+        }
+        others.forEach((player, index) => { player.role = roles[index] ?? player.role; });
+      }
+    }
+  }
+  if (key === 'bone-orchard') {
+    for (const player of state.players) {
+      if (player.alive || player.leftTable) continue;
+      player.alive = true;
+      player.ghost = false;
+      player.ghostTownGhost = false;
+      player.hp = 1;
+      player.maxHp = Math.max(player.maxHp, 1);
+      addEvent(events, 'heal', { playerId: player.userId, amount: 1, reason: 'bone-orchard' });
+    }
+  }
   if (key === 'russian-roulette') {
     const ordered = [state.eventControllerSeat, ...Array.from({ length: state.players.length - 1 }, (_, i) => (state.eventControllerSeat + 1 + i) % state.players.length)];
     const queue = ordered.map((seat) => state.players[seat]).filter((player): player is PlayerState => Boolean(player?.alive)).map((player) => player.userId);
@@ -948,6 +976,10 @@ function finishGame(state: GameState, events: GameEvent[], winner: GameWinner): 
 function evaluateWinner(state: GameState): GameWinner | null {
   const config = MODE_CONFIGS[state.mode];
   const alive = alivePlayers(state);
+  if (eventActive(state, 'wild-west-show')) {
+    if (alive.length <= 1) return { winnerUserIds: alive.map((p) => p.userId), winningSide: alive.length === 1 ? 'ffa' : null };
+    return null;
+  }
   if (!config.hasRoles) {
     if (alive.length <= 1) {
       return {
@@ -2869,6 +2901,7 @@ function handlePlayCard(
   }
   const def = CARD_DEFINITIONS[card.key];
   if (!def) throw new GameError('CARD_UNPLAYABLE');
+  if (!fromInPlay) actor.cardsPlayedThisTurn += 1;
   const target = action.targetId ? playerById(state, action.targetId) : undefined;
   if (eventActive(state, 'the-judge') && (def.color === 'green' || def.equippable || card.key === 'fantasma')) {
     throw new GameError('CARD_UNPLAYABLE');
@@ -3973,6 +4006,9 @@ function handleEndTurn(state: GameState, events: GameEvent[], actor: PlayerState
     state.stack.push({ kind: 'start_turn', fromSeat: actor.seat });
     return;
   }
+  if (eventActive(state, 'miss-susanna') && actor.alive && !actor.ghost && actor.cardsPlayedThisTurn < 3) {
+    applyDamage(state, events, actor, 1, null, undefined, 'miss-susanna');
+  }
   const handLimit = hasCharacter(actor, 'sean-mallory') ? Math.max(10, actor.hp) : actor.hp;
   const count = actor.hand.length - handLimit;
   if (count > 0) {
@@ -4030,6 +4066,7 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
         p.flintWestwoodUsedThisTurn = false;
         p.blackFlowerUsedThisTurn = false;
         p.derSpotUsedThisTurn = false;
+        p.cardsPlayedThisTurn = 0;
       }
       if (seat === state.eventControllerSeat) {
         state.eventControllerTurns += 1;
@@ -4042,6 +4079,15 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       }
       if (eventActive(state, 'high-noon') && player.alive && !player.ghost) {
         applyDamage(state, events, player, 1, null, undefined, 'high-noon');
+      }
+      if (eventActive(state, 'darling-valentine') && player.alive && !player.ghost && player.hand.length > 0) {
+        const count = player.hand.length;
+        for (const card of [...player.hand]) {
+          state.discard.push(card);
+          addEvent(events, 'card_discarded', { playerId: player.userId, card, reason: 'darling-valentine' });
+        }
+        player.hand = [];
+        drawCards(state, events, player, count, 'darling-valentine');
       }
       if (eventActive(state, 'blood-brothers') && player.alive && !player.ghost && player.hp > 1) {
         const targets = alivePlayers(state).filter((other) => other.userId !== player.userId).map((other) => other.userId);
@@ -4165,6 +4211,13 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       }
       if (eventActive(state, 'peyote')) {
         state.pending = { kind: 'peyote_guess', playerId: player.userId };
+        return;
+      }
+      if (eventActive(state, 'law-of-the-west')) {
+        drawCards(state, events, player, baseDrawCountForState(state), 'draw_phase');
+        const second = player.hand[player.hand.length - 1];
+        if (second) addEvent(events, 'card_revealed', { playerId: player.userId, card: second, reason: 'law-of-the-west' });
+        finishDrawPhase(state, events, player);
         return;
       }
       beginDrawPhaseFlow(state, events, player);

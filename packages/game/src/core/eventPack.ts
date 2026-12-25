@@ -1,6 +1,7 @@
 import type { PackId } from '../modes';
 
 export type EventKey =
+  | 'bone-orchard' | 'darling-valentine' | 'dorothy-rage' | 'gag' | 'helena-zontero' | 'lady-rose-of-texas' | 'miss-susanna' | 'sacagaway' | 'showdown' | 'wild-west-show'
   | 'ranch' | 'a-fistful-of-cards' | 'dead-man' | 'vendetta' | 'lasso' | 'blood-brothers'
   | 'ambush' | 'sniper' | 'abandoned-mine' | 'russian-roulette' | 'ricochet' | 'law-of-the-west'
   | 'the-judge' | 'peyote' | 'hard-liquor'
@@ -49,8 +50,21 @@ export const FISTFUL_EVENTS: EventDefinition[] = [
   { key: 'a-fistful-of-cards', pack: 'fistful-of-cards', name: 'A Fistful of Cards', final: true },
 ];
 
+export const WWS_EVENTS: EventDefinition[] = [
+  { key: 'bone-orchard', pack: 'wws', name: 'Bone Orchard' },
+  { key: 'darling-valentine', pack: 'wws', name: 'Darling Valentine' },
+  { key: 'dorothy-rage', pack: 'wws', name: 'Dorothy Rage' },
+  { key: 'gag', pack: 'wws', name: 'Gag' },
+  { key: 'helena-zontero', pack: 'wws', name: 'Helena Zontero' },
+  { key: 'lady-rose-of-texas', pack: 'wws', name: 'Lady Rose of Texas' },
+  { key: 'miss-susanna', pack: 'wws', name: 'Miss Susanna' },
+  { key: 'sacagaway', pack: 'wws', name: 'Sacagaway' },
+  { key: 'showdown', pack: 'wws', name: 'Showdown' },
+  { key: 'wild-west-show', pack: 'wws', name: 'Wild West Show', final: true },
+];
+
 export const EVENT_DEFINITIONS: Record<string, EventDefinition> = Object.fromEntries(
-  [...HIGH_NOON_EVENTS, ...FISTFUL_EVENTS].map((event) => [event.key, event]),
+  [...HIGH_NOON_EVENTS, ...FISTFUL_EVENTS, ...WWS_EVENTS].map((event) => [event.key, event]),
 );
 
 export function createEventDeckForPacks(selectedPacks: readonly string[]): EventKey[] {
@@ -68,6 +82,9 @@ export function createEventDeckForPacks(selectedPacks: readonly string[]): Event
     keys.push(...HIGH_NOON_EVENTS.map((event) => event.key));
   } else if (ff) {
     keys.push(...FISTFUL_EVENTS.map((event) => event.key));
+  }
+  if (selectedPacks.includes('wws')) {
+    keys.push(...WWS_EVENTS.map((event) => event.key));
   }
   return keys;
 }

@@ -267,6 +267,16 @@ const EVENT_DESCRIPTION: Record<string, { name: [string, string]; description: [
   'the-judge': { name: ['Thẩm phán', 'The Judge'], description: ['Không ai được đặt thẻ bài phía trước mình hoặc người chơi khác.', 'No one may put cards in play in front of themselves or another player.'] },
   peyote: { name: ['Cây Peyote', 'Peyote'], description: ['Thay vì rút bài, người chơi đoán màu lá trên cùng (đỏ/đen); đoán đúng thì giữ và đoán tiếp, sai thì qua giai đoạn 2.', 'Instead of drawing, guess the top card color (red/black); if right, keep it and continue, otherwise move on.'] },
   'hard-liquor': { name: ['Rượu mạnh', 'Hard Liquor'], description: ['Có thể bỏ giai đoạn rút bài để hồi 1 máu.', 'May skip the draw phase to recover 1 life.'] },
+  'bone-orchard': { name: ['Nghĩa địa', 'Bone Orchard'], description: ['Tất cả người chơi đã bị loại quay lại với 1 máu và tiếp tục ở lại ván.', 'All eliminated players return with 1 life and stay in play.'] },
+  'darling-valentine': { name: ['Darling Valentine', 'Darling Valentine'], description: ['Đầu lượt, người chơi bỏ hết bài trên tay và rút lại đúng số lá đã bỏ.', 'At turn start, discard your hand and draw the same number of cards.'] },
+  'dorothy-rage': { name: ['Cơn thịnh nộ của Dorothy', 'Dorothy Rage'], description: ['Trong lượt, có thể buộc người khác đánh một lá trên tay họ.', 'During your turn, you may force another player to play a card from their hand.'] },
+  gag: { name: ['Bịt miệng', 'Gag'], description: ['Không được nói chuyện trong lúc hiệu ứng có hiệu lực.', 'No talking while this event is active.'] },
+  'helena-zontero': { name: ['Helena Zontero', 'Helena Zontero'], description: ['Khi lật lá này, rút 1 lá; nếu là Cơ hoặc Rô, xáo trộn lại vai trò của mọi người trừ Cảnh sát trưởng.', 'When revealed, draw a card; if Hearts or Diamonds, reshuffle all roles except Sheriff.'] },
+  'lady-rose-of-texas': { name: ['Lady Rose of Texas', 'Lady Rose of Texas'], description: ['Trong lượt, có thể đổi chỗ với người chơi bên phải; người đó bỏ qua lượt kế tiếp.', 'During your turn, swap seats with the player to your right; they skip their next turn.'] },
+  'miss-susanna': { name: ['Miss Susanna', 'Miss Susanna'], description: ['Trong lượt, mỗi người phải chơi ít nhất 3 lá bài; nếu không sẽ mất 1 máu.', 'During your turn you must play at least 3 cards or lose 1 life.'] },
+  sacagaway: { name: ['Sacagaway', 'Sacagaway'], description: ['Mọi người phải lộ toàn bộ bài trên tay khi chơi.', 'All players reveal their entire hand when playing cards.'] },
+  showdown: { name: ['Đấu súng', 'Showdown'], description: ['Mọi lá bài có thể dùng như Lá Bắn!, và mọi lá Bắn! có thể dùng như Né!.', 'Any card may be used as Bang!, and every Bang! may be used as Missed!.'] },
+  'wild-west-show': { name: ['Wild West Show', 'Wild West Show'], description: ['Mục tiêu của mọi người là người cuối cùng còn sống sót; vai trò vẫn giữ nguyên.', 'Everyone aims to be the last survivor; roles stay assigned.'] },
 };
 export function getEventName(key: string, language: Language = 'vi'): string {
   return EVENT_DESCRIPTION[key]?.name[language === 'en' ? 1 : 0] ?? key;
