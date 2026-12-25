@@ -1,21 +1,23 @@
 export type ModeId = 'bang-classic' | 'ffa' | 'ffa-turbo';
-export type PackId = 'basic' | 'dodge-city' | 'tvos' | 'wws' | 'high-noon';
+export type PackId = 'basic' | 'dodge-city' | 'tvos' | 'wws' | 'high-noon' | 'fistful-of-cards';
 
-export const READY_PACKS: PackId[] = ['basic', 'dodge-city'];
-export const EXPANSIONS_WITH_CHARACTERS: PackId[] = ['dodge-city'];
+export const READY_PACKS: PackId[] = ['basic', 'dodge-city', 'tvos', 'high-noon'];
+export const EXPANSIONS_WITH_CHARACTERS: PackId[] = ['dodge-city', 'tvos'];
 
 export function draftOptionsForPacks(selectedPacks?: readonly string[] | null): number {
   const selected = normalizeSelectedPacks(selectedPacks);
   const expansionsWithCharacters = selected.filter(
-    (pack) => pack !== 'basic' && EXPANSIONS_WITH_CHARACTERS.includes(pack),
+    (pack) => pack !== 'basic' && EXPANSIONS_WITH_CHARACTERS.includes(pack) && pack !== 'tvos',
   ).length;
   return 2 + expansionsWithCharacters;
 }
 
-/** Basic is always included; currently Dodge City is the only toggleable ready pack. */
+/** Basic is always included; ready expansion packs are toggleable. */
 export function normalizeSelectedPacks(packs?: readonly string[] | null): PackId[] {
   const selected: PackId[] = ['basic'];
   if (packs?.includes('dodge-city')) selected.push('dodge-city');
+  if (packs?.includes('tvos')) selected.push('tvos');
+  if (packs?.includes('high-noon')) selected.push('high-noon');
   return selected;
 }
 

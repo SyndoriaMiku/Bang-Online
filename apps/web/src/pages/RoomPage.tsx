@@ -9,6 +9,7 @@ import { useLanguage } from '../lib/i18n';
 import { useSocket } from '../lib/socket';
 import { GameResult, GameTable } from '../components/game/GameTable';
 import { CharacterCard } from '../components/game/CharacterCard';
+import { RoomDeckPreview } from '../components/game/DeckPreview';
 
 export function RoomPage() {
   const { user } = useAuth();
@@ -71,6 +72,15 @@ export function RoomPage() {
   }
 
   async function leave() {
+    if (
+      room &&
+      room.status === 'playing' &&
+      game?.view.phase !== 'finished' &&
+      typeof window !== 'undefined' &&
+      !window.confirm(t('room.leaveConfirm'))
+    ) {
+      return;
+    }
     const ok = await runRoom(() => leaveRoom());
     if (ok) navigate('/lobby');
   }
@@ -127,7 +137,7 @@ function WaitingRoom({ room, userId, connected, busy, error, onReady, onKick, on
         <div className="player-list">{room.players.map((player, index) => <div className="player-row" key={player.userId}><div className="player-main"><span className="seat-index">{String(index + 1).padStart(2, '0')}</span><span className={`status-dot ${player.connected ? 'online' : 'offline'}`} /><strong>{player.username}</strong>{player.userId === userId && <span className="badge">{t('room.you')}</span>}{player.userId === room.hostId && <span className="badge badge-host">{t('room.host')}</span>}</div><div className="player-status"><span className={player.ready ? 'badge badge-ready' : 'badge badge-waiting'}>{player.ready ? t('room.readyStatus') : t('room.waitingStatus')}</span>{host && player.userId !== userId && <button className="btn btn-quiet btn-small" disabled={busy} onClick={() => onKick(player.userId)}>{t('room.kick')}</button>}</div></div>)}</div>
         <div className="room-capacity-note">{t('room.capacity', { min: limits.min, max: limits.max })}</div>
       </section>
-      <aside className="panel start-panel"><span className="eyebrow">{t('room.tableStatus')}</span><div className="ready-meter"><strong>{readyCount}</strong><span>/{room.players.length} {t('room.readyStatus').toLowerCase()}</span></div><div className="ready-track"><span style={{ width: `${room.players.length ? (readyCount / room.players.length) * 100 : 0}%` }} /></div>{!enough && <p className="room-warning">{t('room.capacityWarning', { min: limits.min, max: limits.max })}</p>}{host ? <button className="btn btn-primary btn-wide" disabled={busy || !connected || !allReady || !enough} onClick={onStart}>{t('room.start')}</button> : self && <button className={`btn ${self.ready ? 'btn-secondary' : 'btn-primary'} btn-wide`} disabled={busy || !connected} onClick={() => onReady(!self.ready)}>{self.ready ? t('room.unready') : t('room.ready')}</button>}<button className="btn btn-quiet btn-wide" disabled={busy} onClick={onLeave}>{t('room.leave')}</button>{host && !allReady && <small className="hint">{t('room.waitAll')}</small>}</aside>
+      <aside className="panel start-panel"><span className="eyebrow">{t('room.tableStatus')}</span><div className="ready-meter"><strong>{readyCount}</strong><span>/{room.players.length} {t('room.readyStatus').toLowerCase()}</span></div><div className="ready-track"><span style={{ width: `${room.players.length ? (readyCount / room.players.length) * 100 : 0}%` }} /></div>{!enough && <p className="room-warning">{t('room.capacityWarning', { min: limits.min, max: limits.max })}</p>}{host ? <button className="btn btn-primary btn-wide" disabled={busy || !connected || !allReady || !enough} onClick={onStart}>{t('room.start')}</button> : self && <button className={`btn ${self.ready ? 'btn-secondary' : 'btn-primary'} btn-wide`} disabled={busy || !connected} onClick={() => onReady(!self.ready)}>{self.ready ? t('room.unready') : t('room.ready')}</button>}<RoomDeckPreview selectedPacks={room.selectedPacks} wide /><button className="btn btn-quiet btn-wide" disabled={busy} onClick={onLeave}>{t('room.leave')}</button>{host && !allReady && <small className="hint">{t('room.waitAll')}</small>}</aside>
     </div>
   </motion.div>;
 }
@@ -170,6 +180,6 @@ function DraftView({ room, payload, busy, error, onChoose }: {
     <header className="draft-heading"><div><span className="eyebrow">{getModeLabel(view.mode, language)} · {t('draft.secret')}</span><h1>{t('draft.title')}</h1><p>{t('draft.description', { count: pickCount })}</p></div><div className="draft-progress"><b>{drafted}</b><span>/{view.players.length}<small>{t('draft.chosen')}</small></span></div></header>
     {error && <p className="error" role="alert">{error}</p>}
     <div className="draft-cards">{view.you.draftOptions.map((id, index) => { const selected = picked.includes(id); return <motion.button type="button" className={`draft-card ${selected ? 'is-selected' : ''}`} key={id} aria-pressed={selected} disabled={busy || isLocked} whileHover={busy || locked ? undefined : { y: -7 }} onClick={() => toggle(id)}><span className="draft-seal">{t('draft.choice', { number: String(index + 1).padStart(2, '0') })}</span><CharacterCard characterId={id} />{selected && <span className="draft-selected-mark" aria-label={t('draft.selected')}>✓</span>}</motion.button>; })}</div>
-    <footer className="draft-footer"><div><span className="hint">{isLocked ? t('draft.locked') : t('draft.selectedCount', { selected: picked.length, total: pickCount })}</span>{draftHp !== null && <span className="draft-hp-preview">{t('draft.hp')} <strong>{draftHp}</strong></span>}</div><button className="btn btn-primary" disabled={busy || isLocked || picked.length !== pickCount} onClick={() => void confirm()}>{busy ? t('draft.sending') : isLocked ? t('draft.lockedButton') : t('draft.confirm')}</button></footer>
+    <footer className="draft-footer"><div><span className="hint">{isLocked ? t('draft.locked') : t('draft.selectedCount', { selected: picked.length, total: pickCount })}</span>{draftHp !== null && <span className="draft-hp-preview">{t('draft.hp')} <strong>{draftHp}</strong></span>}</div><div className="draft-footer-actions"><RoomDeckPreview selectedPacks={room.selectedPacks} /><button className="btn btn-primary" disabled={busy || isLocked || picked.length !== pickCount} onClick={() => void confirm()}>{busy ? t('draft.sending') : isLocked ? t('draft.lockedButton') : t('draft.confirm')}</button></div></footer>
   </motion.div>;
 }

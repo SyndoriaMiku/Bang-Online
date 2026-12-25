@@ -9,3 +9,5 @@ export * from './core/setup';
 export * from './core/view';
 export * from './core/engine';
 export * from './core/dodgeCityCards';
+export * from './core/tvosCards';
+export * from './core/eventPack';

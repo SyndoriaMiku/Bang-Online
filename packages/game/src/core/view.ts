@@ -36,6 +36,8 @@ export function getGameView(state: GameState, userId: string): GameView {
     bangUsedThisTurn: player.bangUsedThisTurn,
     copiedCharacterId: player.copiedCharacterId,
     drawnCharacterIds: [...player.drawnCharacterIds],
+    ghost: player.ghost,
+    leftTable: player.leftTable,
     hasDrafted: player.draftChosen !== null,
   }));
 
@@ -46,6 +48,8 @@ export function getGameView(state: GameState, userId: string): GameView {
     hand: cloneJson(self.hand),
     joseDelgadoUsedThisTurn: self.joseDelgadoUsedThisTurn,
     flintWestwoodUsedThisTurn: self.flintWestwoodUsedThisTurn,
+    blackFlowerUsedThisTurn: self.blackFlowerUsedThisTurn,
+    derSpotUsedThisTurn: self.derSpotUsedThisTurn,
     draftOptions: state.phase === 'draft' ? [...self.draftOptions] : [],
     draftChosen: self.draftChosen ? [...self.draftChosen] : null,
   };
@@ -71,6 +75,9 @@ export function getGameView(state: GameState, userId: string): GameView {
     turnStep: state.turnStep,
     pending,
     winner: state.winner ? cloneJson(state.winner) : null,
+    activeEvent: state.activeEvent,
+    eventDeckCount: state.eventDeck.length,
+    eventControllerSeat: state.eventControllerSeat,
   };
 }
 

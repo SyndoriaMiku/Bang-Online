@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import type { GameView, PublicPlayerView } from '@bang/game';
-import { getBangRange, getPlayTargetCandidates, getSeatDistance, requiresPlayerTarget } from './targeting';
+import { getBangRange, getPlayTargetCandidates, getSeatDistance, initialPlayTarget, requiresPlayerTarget } from './targeting';
 import { card } from './testUtils';
 
 function player(userId: string, seat: number, overrides: Partial<PublicPlayerView> = {}): PublicPlayerView {
   return {
     userId, username: userId, seat, alive: true, hp: 4, maxHp: 4, characterIds: [], role: null,
-    handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], hasDrafted: true, ...overrides,
+    handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], ghost: false, leftTable: false, hasDrafted: true, ...overrides,
   };
 }
 
 function view(mode: GameView['mode'], players: PublicPlayerView[], you: PublicPlayerView): GameView {
   return {
     mode, phase: 'playing', version: 1,
-    you: { ...you, hand: [], flintWestwoodUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: you.characterIds },
+    you: { ...you, hand: [], flintWestwoodUsedThisTurn: false, blackFlowerUsedThisTurn: false, derSpotUsedThisTurn: false, joseDelgadoUsedThisTurn: 0, draftOptions: [], draftChosen: you.characterIds },
     players, deckCount: 20, discard: [], currentSeat: you.seat, turnStep: 'play', pending: null, winner: null,
   };
 }
@@ -90,6 +90,23 @@ describe('play targeting', () => {
     expect(getPlayTargetCandidates(view('ffa', table, plainMe), card('bang')).map((p) => p.userId)).toEqual(['middle', 'farthest']);
     const scopedMe = { ...plainMe, inPlay: [...plainMe.inPlay, { id: 'scope', key: 'scope', suit: 'spades' as const, rank: 'A' as const }] };
     expect(getPlayTargetCandidates(view('ffa', [scopedMe, middle, mustang, farthest], scopedMe), card('bang')).map((p) => p.userId)).toEqual(['middle', 'mustang', 'farthest']);
+  });
+
+  it('auto-selects a sole target and leaves multi-target choices open', () => {
+    const me = player('me', 0);
+    const near = player('near', 1);
+    const middle = player('middle', 2);
+    const far = player('far', 3);
+    const four = [me, near, middle, far];
+    expect(initialPlayTarget(view('ffa', [me, near], me), card('bang'))).toBe('near');
+    expect(initialPlayTarget(view('ffa', four, me), card('bang'))).toBeUndefined();
+    const deadMiddle = { ...middle, alive: false };
+    const deadFar = { ...far, alive: false };
+    expect(initialPlayTarget(view('ffa', [me, near, deadMiddle, deadFar], me), card('bang'))).toBe('near');
+    expect(initialPlayTarget(view('ffa', four, me), card('duel'))).toBeUndefined();
+    expect(initialPlayTarget(view('ffa', four, me), card('beer'))).toBeUndefined();
+    const two = [me, near];
+    expect(initialPlayTarget(view('ffa', two, me), card('duel'))).toBe('near');
   });
 
   it('returns the correct player choice set for Jail, Duel, Panic and Cat Balou', () => {

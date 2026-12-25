@@ -40,6 +40,19 @@ import veraCuster from '../../../../assets/web/characters/vera-custer.webp';
 import tucoFranziskaner from '../../../../assets/web/characters/tuco-franziskaner.webp';
 import greygoryDeck from '../../../../assets/web/characters/greygory-deck.webp';
 import flintWestwood from '../../../../assets/web/characters/flint-westwood.webp';
+import blackFlower from '../../../../assets/web/characters/black-flower.webp';
+import coloradoBill from '../../../../assets/web/characters/colorado-bill.webp';
+import derSpotBurstRinger from '../../../../assets/web/characters/der-spot-burst-ringer.webp';
+import evelynShebang from '../../../../assets/web/characters/evelyn-shebang.webp';
+import henryBlock from '../../../../assets/web/characters/henry-block.webp';
+import lemonadeJim from '../../../../assets/web/characters/lemonade-jim.webp';
+import mickDefender from '../../../../assets/web/characters/mick-defender.webp';
+import bigSpencer from '../../../../assets/web/characters/big-spencer.webp';
+import garyLooter from '../../../../assets/web/characters/gary-looter.webp';
+import johnPain from '../../../../assets/web/characters/john-pain.webp';
+import leeVanKliff from '../../../../assets/web/characters/lee-van-kliff.webp';
+import terenKill from '../../../../assets/web/characters/teren-kill.webp';
+import youlGrinner from '../../../../assets/web/characters/youl-grinner.webp';
 
 import apacheKidPortrait from '../../../../assets/web/portraits/apache-kid.webp';
 import bartCassidyPortrait from '../../../../assets/web/portraits/bart-cassidy.webp';
@@ -75,6 +88,19 @@ import willyTheKidPortrait from '../../../../assets/web/portraits/willy-the-kid.
 import tucoFranziskanerPortrait from '../../../../assets/web/portraits/tuco-franziskaner.webp';
 import greygoryDeckPortrait from '../../../../assets/web/portraits/greygory-deck.webp';
 import flintWestwoodPortrait from '../../../../assets/web/portraits/flint-westwood.webp';
+import blackFlowerPortrait from '../../../../assets/web/portraits/black-flower.webp';
+import coloradoBillPortrait from '../../../../assets/web/portraits/colorado-bill.webp';
+import derSpotBurstRingerPortrait from '../../../../assets/web/portraits/der-spot-burst-ringer.webp';
+import evelynShebangPortrait from '../../../../assets/web/portraits/evelyn-shebang.webp';
+import henryBlockPortrait from '../../../../assets/web/portraits/henry-block.webp';
+import lemonadeJimPortrait from '../../../../assets/web/portraits/lemonade-jim.webp';
+import mickDefenderPortrait from '../../../../assets/web/portraits/mick-defender.webp';
+import bigSpencerPortrait from '../../../../assets/web/portraits/big-spencer.webp';
+import garyLooterPortrait from '../../../../assets/web/portraits/gary-looter.webp';
+import johnPainPortrait from '../../../../assets/web/portraits/john-pain.webp';
+import leeVanKliffPortrait from '../../../../assets/web/portraits/lee-van-kliff.webp';
+import terenKillPortrait from '../../../../assets/web/portraits/teren-kill.webp';
+import youlGrinnerPortrait from '../../../../assets/web/portraits/youl-grinner.webp';
 
 import bang10DiamondsFace from '../../../../assets/web/cards/bang-10-diamonds.webp';
 import bang2ClubsFace from '../../../../assets/web/cards/bang-2-clubs.webp';
@@ -191,6 +217,22 @@ import springfieldKSpadesFace from '../../../../assets/web/cards/springfield-K-s
 import tenGallonHatJDiamondsFace from '../../../../assets/web/cards/ten_gallon_hat-J-diamonds.webp';
 import tequila9ClubsFace from '../../../../assets/web/cards/tequila-9-clubs.webp';
 import whiskyQHeartsFace from '../../../../assets/web/cards/whisky-Q-hearts.webp';
+import bandidos9DiamondsFace from '../../../../assets/web/cards/bandidos-9-diamonds.webp';
+import chayNguoc9ClubsFace from '../../../../assets/web/cards/chay_nguoc-9-clubs.webp';
+import fantasma10SpadesFace from '../../../../assets/web/cards/fantasma-10-spades.webp';
+import fantasma9SpadesFace from '../../../../assets/web/cards/fantasma-9-spades.webp';
+import fuga3HeartsFace from '../../../../assets/web/cards/fuga-3-hearts.webp';
+import lemat4DiamondsFace from '../../../../assets/web/cards/lemat-4-diamonds.webp';
+import mira6ClubsFace from '../../../../assets/web/cards/mira-6-clubs.webp';
+import pokerJHeartsFace from '../../../../assets/web/cards/poker-J-hearts.webp';
+import ranDuoiChuong7HeartsFace from '../../../../assets/web/cards/ran_duoi_chuong-7-hearts.webp';
+import salvo5HeartsFace from '../../../../assets/web/cards/salvo-5-hearts.webp';
+import shotgunKSpadesFace from '../../../../assets/web/cards/shotgun-K-spades.webp';
+import sventagliata2SpadesFace from '../../../../assets/web/cards/sventagliata-2-spades.webp';
+import taglia9ClubsFace from '../../../../assets/web/cards/taglia-9-clubs.webp';
+import tomahawkADiamondsFace from '../../../../assets/web/cards/tomahawk-A-diamonds.webp';
+import tornadoAClubsFace from '../../../../assets/web/cards/tornado-A-clubs.webp';
+import ultimoGiro8DiamondsFace from '../../../../assets/web/cards/ultimo_giro-8-diamonds.webp';
 import bangArtwork from '../../../../assets/web/artwork/bang.webp';
 import barrelArtwork from '../../../../assets/web/artwork/barrel.webp';
 import beerArtwork from '../../../../assets/web/artwork/beer.webp';
@@ -235,6 +277,21 @@ import springfieldArtwork from '../../../../assets/web/artwork/springfield.webp'
 import tenGallonHatArtwork from '../../../../assets/web/artwork/ten_gallon_hat.webp';
 import tequilaArtwork from '../../../../assets/web/artwork/tequila.webp';
 import whiskyArtwork from '../../../../assets/web/artwork/whisky.webp';
+import bandidosArtwork from '../../../../assets/web/artwork/bandidos.webp';
+import chayNguocArtwork from '../../../../assets/web/artwork/chay_nguoc.webp';
+import fantasmaArtwork from '../../../../assets/web/artwork/fantasma.webp';
+import fugaArtwork from '../../../../assets/web/artwork/fuga.webp';
+import lematArtwork from '../../../../assets/web/artwork/lemat.webp';
+import miraArtwork from '../../../../assets/web/artwork/mira.webp';
+import pokerArtwork from '../../../../assets/web/artwork/poker.webp';
+import ranDuoiChuongArtwork from '../../../../assets/web/artwork/ran_duoi_chuong.webp';
+import salvoArtwork from '../../../../assets/web/artwork/salvo.webp';
+import shotgunArtwork from '../../../../assets/web/artwork/shotgun.webp';
+import sventagliataArtwork from '../../../../assets/web/artwork/sventagliata.webp';
+import tagliaArtwork from '../../../../assets/web/artwork/taglia.webp';
+import tomahawkArtwork from '../../../../assets/web/artwork/tomahawk.webp';
+import tornadoArtwork from '../../../../assets/web/artwork/tornado.webp';
+import ultimoGiroArtwork from '../../../../assets/web/artwork/ultimo_giro.webp';
 
 export const CHARACTER_ASSETS: Record<string, string> = {
   'bart-cassidy': bartCassidy,
@@ -271,6 +328,19 @@ export const CHARACTER_ASSETS: Record<string, string> = {
   'tuco-franziskaner': tucoFranziskaner,
   'greygory-deck': greygoryDeck,
   'flint-westwood': flintWestwood,
+  'black-flower': blackFlower,
+  'colorado-bill': coloradoBill,
+  'der-spot-burst-ringer': derSpotBurstRinger,
+  'evelyn-shebang': evelynShebang,
+  'henry-block': henryBlock,
+  'lemonade-jim': lemonadeJim,
+  'mick-defender': mickDefender,
+  'big-spencer': bigSpencer,
+  'gary-looter': garyLooter,
+  'john-pain': johnPain,
+  'lee-van-kliff': leeVanKliff,
+  'teren-kill': terenKill,
+  'youl-grinner': youlGrinner,
 };
 
 export const CHARACTER_PORTRAIT_ASSETS: Record<string, string> = {
@@ -308,6 +378,19 @@ export const CHARACTER_PORTRAIT_ASSETS: Record<string, string> = {
   'tuco-franziskaner': tucoFranziskanerPortrait,
   'greygory-deck': greygoryDeckPortrait,
   'flint-westwood': flintWestwoodPortrait,
+  'black-flower': blackFlowerPortrait,
+  'colorado-bill': coloradoBillPortrait,
+  'der-spot-burst-ringer': derSpotBurstRingerPortrait,
+  'evelyn-shebang': evelynShebangPortrait,
+  'henry-block': henryBlockPortrait,
+  'lemonade-jim': lemonadeJimPortrait,
+  'mick-defender': mickDefenderPortrait,
+  'big-spencer': bigSpencerPortrait,
+  'gary-looter': garyLooterPortrait,
+  'john-pain': johnPainPortrait,
+  'lee-van-kliff': leeVanKliffPortrait,
+  'teren-kill': terenKillPortrait,
+  'youl-grinner': youlGrinnerPortrait,
 };
 
 export const CARD_BACK = cardBackUrl;
@@ -428,6 +511,22 @@ export const CARD_FACE_ASSETS: Record<string, string> = {
   'ten_gallon_hat-J-diamonds': tenGallonHatJDiamondsFace,
   'tequila-9-clubs': tequila9ClubsFace,
   'whisky-Q-hearts': whiskyQHeartsFace,
+  'bandidos-9-diamonds': bandidos9DiamondsFace,
+  'chay_nguoc-9-clubs': chayNguoc9ClubsFace,
+  'fantasma-10-spades': fantasma10SpadesFace,
+  'fantasma-9-spades': fantasma9SpadesFace,
+  'fuga-3-hearts': fuga3HeartsFace,
+  'lemat-4-diamonds': lemat4DiamondsFace,
+  'mira-6-clubs': mira6ClubsFace,
+  'poker-J-hearts': pokerJHeartsFace,
+  'ran_duoi_chuong-7-hearts': ranDuoiChuong7HeartsFace,
+  'salvo-5-hearts': salvo5HeartsFace,
+  'shotgun-K-spades': shotgunKSpadesFace,
+  'sventagliata-2-spades': sventagliata2SpadesFace,
+  'taglia-9-clubs': taglia9ClubsFace,
+  'tomahawk-A-diamonds': tomahawkADiamondsFace,
+  'tornado-A-clubs': tornadoAClubsFace,
+  'ultimo_giro-8-diamonds': ultimoGiro8DiamondsFace,
 };
 
 export function getCardFaceAsset(card: Pick<CardInstance, 'key' | 'rank' | 'suit'>): string | undefined {
@@ -479,6 +578,21 @@ export const CARD_ARTWORK_ASSETS: Record<string, string> = {
   ten_gallon_hat: tenGallonHatArtwork,
   tequila: tequilaArtwork,
   whisky: whiskyArtwork,
+  bandidos: bandidosArtwork,
+  chay_nguoc: chayNguocArtwork,
+  fantasma: fantasmaArtwork,
+  fuga: fugaArtwork,
+  lemat: lematArtwork,
+  mira: miraArtwork,
+  poker: pokerArtwork,
+  ran_duoi_chuong: ranDuoiChuongArtwork,
+  salvo: salvoArtwork,
+  shotgun: shotgunArtwork,
+  sventagliata: sventagliataArtwork,
+  taglia: tagliaArtwork,
+  tomahawk: tomahawkArtwork,
+  tornado: tornadoArtwork,
+  ultimo_giro: ultimoGiroArtwork,
 };
 
 export function getCardArtworkAsset(key: string): string | undefined {

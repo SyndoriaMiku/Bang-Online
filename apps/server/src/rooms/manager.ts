@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import {
   MODE_CONFIGS,
   applyAction,
+  forfeitPlayer,
   isReadyPackSelection,
   maxPlayersForMode,
   normalizeSelectedPacks,
@@ -39,6 +40,12 @@ export class RoomError extends Error {
     super(code);
     this.name = 'RoomError';
   }
+}
+
+export interface LeaveRoomResult {
+  room: RoomView | null;
+  game: GameState | null;
+  events: GameEvent[];
 }
 
 function cloneRoom(room: RoomView): RoomView {
@@ -154,34 +161,50 @@ export class RoomManager {
     return cloneRoom(room);
   }
 
-  leaveRoom(userId: string): RoomView | null {
+  leaveRoom(userId: string): LeaveRoomResult {
     const room = this.requireRoomByUser(userId);
     const game = this.games.get(room.id);
-    const wasFinished = room.status === 'playing' && game?.phase === 'finished';
-    if (room.status === 'playing' && !wasFinished) {
-      throw new RoomError('ROOM_PLAYING');
+    let resetToWaiting = false;
+    let remainingGame: GameState | null = null;
+    let events: GameEvent[] = [];
+
+    if (room.status === 'playing') {
+      if (!game || game.phase === 'finished' || game.phase === 'draft') {
+        resetToWaiting = true;
+      } else {
+        const leaving = game.players.find((player) => player.userId === userId);
+        if (leaving?.alive) {
+          const result = forfeitPlayer(game, userId);
+          remainingGame = result.state;
+          events = result.events;
+          this.games.set(room.id, result.state);
+          room.match = matchSummary(result.state);
+        }
+      }
     }
-    if (wasFinished) {
+
+    if (resetToWaiting) {
       this.games.delete(room.id);
       room.status = 'waiting';
       room.match = null;
     }
 
     const index = room.players.findIndex((player) => player.userId === userId);
-    room.players.splice(index, 1);
+    if (index >= 0) room.players.splice(index, 1);
     if (room.players.length === 0) {
+      this.games.delete(room.id);
       this.rooms.delete(room.id);
-      return null;
+      return { room: null, game: null, events: [] };
     }
     if (room.hostId === userId) {
       room.hostId = room.players[0]!.userId;
     }
-    if (wasFinished) {
+    if (resetToWaiting) {
       for (const player of room.players) {
         player.ready = player.userId === room.hostId;
       }
     }
-    return cloneRoom(room);
+    return { room: cloneRoom(room), game: remainingGame, events };
   }
 
   setReady(userId: string, ready: boolean): RoomView {

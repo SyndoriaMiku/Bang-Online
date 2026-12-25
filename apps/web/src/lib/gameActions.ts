@@ -9,13 +9,16 @@ export interface PendingSelection {
     | 'discard_bang'
     | 'take_damage'
     | 'beer'
-    | 'sid';
+    | 'sid'
+    | 'discard'
+    | 'lose_life';
   cardId?: string;
   barrelId?: string;
   cardIds?: string[];
   modifier?: DrawModifier;
   source?: string;
   targetMode?: 'hand' | 'inPlay';
+  targetId?: string;
 }
 
 
@@ -73,6 +76,9 @@ export function buildPendingAction(
       }
       if (selection.choice === 'discard_bang' && selection.cardId) {
         return { type: 'indians_choice', choice: 'discard_bang', cardId: selection.cardId };
+      }
+      if (selection.choice === 'play_missed' && selection.cardId) {
+        return { type: 'indians_choice', choice: 'play_missed', cardId: selection.cardId };
       }
       return null;
     }
@@ -139,6 +145,44 @@ export function buildPendingAction(
       if (!selection.cardId) return null;
       if (!pending.cards.some((card) => card.id === selection.cardId)) return null;
       return { type: 'lucky_duke_choice', cardId: selection.cardId };
+    }
+
+    case 'daltons_discard': {
+      return selection.cardId ? { type: 'daltons_discard', cardId: selection.cardId } : null;
+    }
+
+    case 'bandidos_choice': {
+      if (selection.choice === 'discard' || selection.choice === 'lose_life') {
+        return selection.choice === 'lose_life'
+          ? { type: 'bandidos_choice', choice: 'lose_life' }
+          : { type: 'bandidos_choice', choice: 'discard', cardIds: selection.cardIds };
+      }
+      return null;
+    }
+
+    case 'poker_discard': {
+      return selection.cardId ? { type: 'poker_discard', cardId: selection.cardId } : null;
+    }
+
+    case 'poker_take': {
+      if (!('available' in pending) || !Array.isArray(selection.cardIds)) return null;
+      if (selection.cardIds.length > pending.available) return null;
+      return { type: 'poker_take', cardIds: selection.cardIds };
+    }
+
+    case 'saved_choice': {
+      if (selection.choice === 'beer' || selection.choice === 'pass') {
+        return { type: 'saved_choice', choice: selection.choice === 'beer' ? 'hand' : 'deck' };
+      }
+      return null;
+    }
+
+    case 'shotgun_discard': {
+      return selection.cardId ? { type: 'shotgun_discard', cardId: selection.cardId } : null;
+    }
+
+    case 'fanning_target': {
+      return selection.targetId ? { type: 'fanning_target', targetId: selection.targetId } : null;
     }
 
     case 'brawl_choice': {

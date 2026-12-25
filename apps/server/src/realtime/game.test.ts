@@ -211,6 +211,67 @@ describe('realtime game protocol', () => {
     }
   });
 
+  it('lets a player leave an active game, forfeiting and updating the remaining player', async () => {
+    const server = await startServer();
+    const ctx = await startFfaRoom(server);
+    try {
+      const pick1 = ctx.draft1.view.you.draftOptions[0]!;
+      const pick2 = ctx.draft2.view.you.draftOptions[0]!;
+      await emitAck(ctx.s1, 'game:action', { type: 'draft_choose', characterIds: [pick1] });
+      const playing1Promise = waitForEvent<GameUpdatePayload>(
+        ctx.s1,
+        'game:update',
+        (p) => p.view.phase === 'playing',
+      );
+      const playing2Promise = waitForEvent<GameUpdatePayload>(
+        ctx.s2,
+        'game:update',
+        (p) => p.view.phase === 'playing',
+      );
+      await emitAck(ctx.s2, 'game:action', { type: 'draft_choose', characterIds: [pick2] });
+      const playing1 = await playing1Promise;
+      const playing2 = await playing2Promise;
+      const current = playing1.view.players.find((p) => p.seat === playing1.view.currentSeat)!;
+      expect(playing2.view.players.some((p) => p.userId === current.userId)).toBe(true);
+      const leaverIsAn = current.userId === ctx.anUser.user.id;
+      const leaverSocket = leaverIsAn ? ctx.s1 : ctx.s2;
+      const stayerSocket = leaverIsAn ? ctx.s2 : ctx.s1;
+      const stayerId = leaverIsAn ? ctx.binhUser.user.id : ctx.anUser.user.id;
+
+      const finishedPromise = waitForEvent<GameUpdatePayload>(
+        stayerSocket,
+        'game:update',
+        (p) => p.view.phase === 'finished',
+      );
+      const roomUpdatePromise = waitForEvent<{
+        room: { status: string; players: { userId: string }[]; match: { phase: string } };
+      }>(
+        stayerSocket,
+        'room:update',
+        (p) => p.room?.status === 'playing' && p.room.players.length === 1,
+      );
+      const leaverRoomNullPromise = waitForEvent<{ room: null }>(
+        leaverSocket,
+        'room:update',
+        (p) => p.room === null,
+      );
+      const left = await emitAck<{ ok: boolean }>(leaverSocket, 'room:leave', {});
+      expect(left.ok).toBe(true);
+
+      const finished = await finishedPromise;
+      expect(finished.view.winner).toEqual({ winnerUserIds: [stayerId], winningSide: 'ffa' });
+      expect(finished.events).toContainEqual(
+        expect.objectContaining({ type: 'player_eliminated', playerId: current.userId, reason: 'forfeit' }),
+      );
+      const roomUpdate = await roomUpdatePromise;
+      expect(roomUpdate.room.players.map((player) => player.userId)).toEqual([stayerId]);
+      expect(roomUpdate.room.match.phase).toBe('finished');
+      await leaverRoomNullPromise;
+    } finally {
+      await ctx.close();
+    }
+  });
+
   it('host rematch after finished game emits fresh draft views; non-host rejected', async () => {
     const server = await startServer();
     const ctx = await startFfaRoom(server);

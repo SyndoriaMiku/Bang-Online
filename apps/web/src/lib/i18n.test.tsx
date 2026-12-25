@@ -69,7 +69,7 @@ describe('language provider', () => {
 
   it('interpolates translated values', () => {
     expect(translate('en', 'lobby.roomCount', { count: 2 })).toBe('2 tables');
-    expect(translate('vi', 'lobby.roomCount', { count: 2 })).toBe('2 bàn');
+    expect(translate('vi', 'lobby.roomCount', { count: 2 })).toBe('2 phòng');
   });
 
   it('renders provider content using the stored language', () => {

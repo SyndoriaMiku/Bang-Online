@@ -72,7 +72,7 @@ describe('RoomManager', () => {
     expect(() => mgr.kick('u1', 'u1')).toThrow('CANNOT_KICK_SELF');
     expect(mgr.kick('u1', 'u3').players.map((p) => p.userId)).toEqual(['u1', 'u2']);
 
-    const afterHostLeave = mgr.leaveRoom('u1');
+    const afterHostLeave = mgr.leaveRoom('u1').room;
     expect(afterHostLeave?.hostId).toBe('u2');
     expect(mgr.setConnected('u2', false)).toBeNull();
     expect(mgr.listOpenRooms()).toHaveLength(0);
@@ -117,7 +117,7 @@ describe('RoomManager', () => {
     mgr.setReady('u2', true);
     mgr.startMatch('u1');
     expect(() => mgr.joinRoom(cuong, room.code)).toThrow('ROOM_STARTED');
-    expect(() => mgr.leaveRoom('u1')).toThrow('ROOM_PLAYING');
+    expect(() => mgr.startMatch('u2')).toThrow('NOT_HOST');
     expect(() => mgr.startMatch('u1')).toThrow('ROOM_STARTED');
     expect(() => mgr.applyGameAction('u1', { type: 'end_turn' })).toThrow();
   });
@@ -230,9 +230,91 @@ describe('RoomManager', () => {
     expect(mgr.getGameState(room.id)?.players).toHaveLength(2);
   });
 
+  it('forfeits a player leaving an active FFA match and keeps the game running', () => {
+    const mgr = new RoomManager();
+    mgr.createRoom(an, 'ffa');
+    const code = mgr.listOpenRooms()[0]!.code;
+    mgr.joinRoom(binh, code);
+    mgr.setReady('u2', true);
+    mgr.joinRoom(cuong, code);
+    mgr.setReady('u3', true);
+    const started = mgr.startMatch('u1');
+    const draftGame = mgr.getGameState(started.id)!;
+    for (const userId of ['u1', 'u2', 'u3']) {
+      const pick = getGameView(draftGame, userId).you.draftOptions[0]!;
+      mgr.applyGameAction(userId, { type: 'draft_choose', characterIds: [pick] });
+    }
+    const playing = mgr.getGameState(started.id)!;
+    expect(playing.phase).toBe('playing');
+    const current = playing.players[playing.currentSeat]!;
+
+    const result = mgr.leaveRoom(current.userId);
+    expect(result.room?.status).toBe('playing');
+    expect(result.room?.players).toHaveLength(2);
+    expect(result.room?.players.some((player) => player.userId === current.userId)).toBe(false);
+    expect(result.room?.hostId).not.toBe(current.userId);
+    expect(result.game?.phase).toBe('playing');
+    expect(result.game?.players.find((player) => player.userId === current.userId)?.alive).toBe(false);
+    expect(result.game?.players[result.game!.currentSeat]!.alive).toBe(true);
+    expect(result.game?.players[result.game!.currentSeat]!.userId).not.toBe(current.userId);
+    expect(result.events).toContainEqual(
+      expect.objectContaining({ type: 'player_eliminated', playerId: current.userId, reason: 'forfeit' }),
+    );
+    expect(result.room?.match?.phase).toBe('playing');
+    expect(mgr.getRoomForUser(current.userId)).toBeNull();
+  });
+
+  it('returns the room to waiting when a player leaves during the draft', () => {
+    const mgr = new RoomManager();
+    mgr.createRoom(an, 'ffa');
+    const code = mgr.listOpenRooms()[0]!.code;
+    mgr.joinRoom(binh, code);
+    mgr.setReady('u2', true);
+    const started = mgr.startMatch('u1');
+    expect(mgr.getGameState(started.id)?.phase).toBe('draft');
+
+    const result = mgr.leaveRoom('u1');
+    expect(result.game).toBeNull();
+    expect(result.events).toEqual([]);
+    expect(result.room?.status).toBe('waiting');
+    expect(result.room?.match).toBeNull();
+    expect(result.room?.hostId).toBe('u2');
+    expect(result.room?.players).toEqual([
+      expect.objectContaining({ userId: 'u2', ready: true }),
+    ]);
+    expect(mgr.getGameState(started.id)).toBeNull();
+    expect(mgr.getRoomForUser('u1')).toBeNull();
+  });
+
+  it('finishes a two-player FFA when one player forfeits mid-game', () => {
+    const mgr = new RoomManager();
+    mgr.createRoom(an, 'ffa');
+    const code = mgr.listOpenRooms()[0]!.code;
+    mgr.joinRoom(binh, code);
+    mgr.setReady('u2', true);
+    const started = mgr.startMatch('u1');
+    const draftGame = mgr.getGameState(started.id)!;
+    const pick1 = getGameView(draftGame, 'u1').you.draftOptions[0]!;
+    const pick2 = getGameView(draftGame, 'u2').you.draftOptions[0]!;
+    mgr.applyGameAction('u1', { type: 'draft_choose', characterIds: [pick1] });
+    mgr.applyGameAction('u2', { type: 'draft_choose', characterIds: [pick2] });
+    const playing = mgr.getGameState(started.id)!;
+    const current = playing.players[playing.currentSeat]!;
+    const other = playing.players.find((player) => player.userId !== current.userId)!;
+
+    const result = mgr.leaveRoom(current.userId);
+    expect(result.room?.status).toBe('playing');
+    expect(result.room?.players.map((player) => player.userId)).toEqual([other.userId]);
+    expect(result.room?.hostId).toBe(other.userId);
+    expect(result.room?.match?.phase).toBe('finished');
+    expect(result.game?.phase).toBe('finished');
+    expect(result.game?.winner).toEqual({ winnerUserIds: [other.userId], winningSide: 'ffa' });
+    expect(result.events.some((event) => event.type === 'game_finished')).toBe(true);
+  });
+
   it('stores selected packs on create, rejects unavailable packs, and passes them to the deck and rematch', () => {
     const mgr = new RoomManager(() => 'DC2345');
-    expect(() => mgr.createRoom(an, 'ffa', ['tvos'])).toThrow('INVALID_PACKS');
+    expect(() => mgr.createRoom(an, 'ffa', ['wws'])).toThrow('INVALID_PACKS');
     let room = mgr.createRoom(an, 'ffa', ['dodge-city']);
     expect(room.selectedPacks).toEqual(['basic', 'dodge-city']);
     expect(mgr.listOpenRooms()[0]?.selectedPacks).toEqual(['basic', 'dodge-city']);

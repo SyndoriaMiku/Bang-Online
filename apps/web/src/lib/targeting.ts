@@ -7,7 +7,7 @@ function hasAbility(player: Pick<PublicPlayerView, 'characterIds' | 'copiedChara
   return player.characterIds.includes(id) || player.copiedCharacterId === id || player.drawnCharacterIds.includes(id);
 }
 
-const WEAPON_KEYS = ['schofield', 'remington', 'rev_carabine', 'winchester', 'volcanic'];
+const WEAPON_KEYS = ['schofield', 'remington', 'rev_carabine', 'winchester', 'volcanic', 'lemat', 'shotgun'];
 
 export const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'conestoga', 'can_can']);
 
@@ -28,7 +28,13 @@ export function requiresPlayerTarget(card: CardInstance, view: GameView): boolea
     card.key === 'knife' ||
     card.key === 'derringer' ||
     card.key === 'pepperbox' ||
-    card.key === 'buffalo_rifle'
+    card.key === 'buffalo_rifle' ||
+    card.key === 'mira' ||
+    card.key === 'sventagliata' ||
+    card.key === 'tomahawk' ||
+    card.key === 'fantasma' ||
+    card.key === 'ran_duoi_chuong' ||
+    card.key === 'taglia'
   );
 }
 
@@ -43,6 +49,23 @@ function isBangTargetCard(view: GameView, card: CardInstance): boolean {
 export function getBangRange(view: GameView): number {
   const equipped = view.you.inPlay.find((item) => WEAPON_KEYS.includes(item.key));
   return equipped ? CARD_DEFINITIONS[equipped.key]?.weaponRange ?? 1 : 1;
+}
+
+function canPlayBangNow(view: GameView): boolean {
+  const limit = view.activeEvent === 'shootout' ? 2 : 1;
+  if (view.you.bangUsedThisTurn >= limit) {
+    return (
+      hasAbility(view.you, 'willy-the-kid') ||
+      view.you.inPlay.some((item) => item.key === 'volcanic')
+    );
+  }
+  return true;
+}
+
+export function getLeMatTargetCandidates(view: GameView): TargetCandidate[] {
+  if (!view.you.inPlay.some((card) => card.key === 'lemat') || !canPlayBangNow(view)) return [];
+  const range = getBangRange(view);
+  return view.players.filter((player) => player.alive && player.userId !== view.you.userId && getSeatDistance(view, player) <= range);
 }
 
 export function getSeatDistance(view: GameView, target: PublicPlayerView): number {
@@ -69,15 +92,33 @@ export function getSeatDistance(view: GameView, target: PublicPlayerView): numbe
 }
 
 export function getPlayTargetCandidates(view: GameView, card: CardInstance): TargetCandidate[] {
-  const targetable = view.players.filter((player) => player.alive);
+  const targetable = view.players;
 
-  if (isBangTargetCard(view, card)) {
-    if (view.you.bangUsedThisTurn >= 1) {
-      const unlimited =
-        hasAbility(view.you, 'willy-the-kid') ||
-        view.you.inPlay.some((item) => item.key === 'volcanic');
-      if (!unlimited) return [];
-    }
+  if (card.key === 'fantasma') {
+    return targetable
+      .filter((player) => !player.alive && !player.leftTable && !player.inPlay.some((item) => item.key === 'fantasma'));
+  }
+
+  if (card.key === 'ran_duoi_chuong' || card.key === 'taglia') {
+    return targetable
+      .filter((player) => !player.inPlay.some((item) => item.key === card.key));
+  }
+
+  if (card.key === 'tomahawk') {
+    if (!canPlayBangNow(view)) return [];
+    return targetable.filter((player) => player.userId !== view.you.userId && getSeatDistance(view, player) <= 2);
+  }
+
+  if (card.key === 'mira') {
+    if (!canPlayBangNow(view)) return [];
+    const hasBang = view.you.hand.some((item) => item.key === 'bang' || (hasAbility(view.you, 'calamity-janet') && item.key === 'missed'));
+    if (!hasBang) return [];
+    const range = getBangRange(view);
+    return targetable.filter((player) => player.userId !== view.you.userId && getSeatDistance(view, player) <= range);
+  }
+
+  if (isBangTargetCard(view, card) || card.key === 'sventagliata') {
+    if (!canPlayBangNow(view)) return [];
     const range = getBangRange(view);
     return targetable.filter(
       (player) =>
@@ -88,6 +129,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   if (card.key === 'jail') {
     return targetable.filter(
       (player) =>
+        player.alive &&
         !(view.mode === 'bang-classic' && player.role === 'sheriff') &&
         !player.inPlay.some((item) => item.key === 'jail'),
     );
@@ -100,7 +142,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   if (card.key === 'panic') {
     return targetable
       .filter(
-        (player) =>
+        (player) => player.alive &&
           player.userId !== view.you.userId &&
           getSeatDistance(view, player) <= 1 &&
           (player.handCount > 0 || player.inPlay.length > 0),
@@ -116,7 +158,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
 
   if (card.key === 'cat_balou') {
     return targetable
-      .filter((player) => player.handCount > 0 || player.inPlay.length > 0)
+      .filter((player) => player.alive && player.handCount > 0 || player.inPlay.length > 0)
       .map((player) => ({
         ...player,
         availableModes: [
@@ -126,7 +168,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
       }));
   }
 
-  const others = targetable.filter((player) => player.userId !== view.you.userId);
+  const others = targetable.filter((player) => player.alive && player.userId !== view.you.userId);
   if (card.key === 'punch' || card.key === 'knife' || card.key === 'derringer') {
     return others.filter((player) => getSeatDistance(view, player) <= 1);
   }
@@ -135,12 +177,12 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
     return others.filter((player) => getSeatDistance(view, player) <= range);
   }
   if (card.key === 'buffalo_rifle') return others;
-  if (card.key === 'tequila') return targetable;
+  if (card.key === 'tequila') return targetable.filter((player) => player.alive);
 
   if (card.key === 'springfield') return others;
   if (card.key === 'rag_time' || card.key === 'conestoga') {
     return targetable
-      .filter((player) => player.handCount > 0 || player.inPlay.length > 0)
+      .filter((player) => player.alive && player.handCount > 0 || player.inPlay.length > 0)
       .map((player) => ({
         ...player,
         availableModes: [
@@ -151,7 +193,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   }
   if (card.key === 'can_can') {
     return targetable
-      .filter((player) => player.handCount > 0 || player.inPlay.length > 0)
+      .filter((player) => player.alive && player.handCount > 0 || player.inPlay.length > 0)
       .map((player) => ({
         ...player,
         availableModes: [
@@ -162,4 +204,9 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   }
 
   return [];
+}
+
+export function initialPlayTarget(view: GameView, card: CardInstance): string | undefined {
+  const candidates = getPlayTargetCandidates(view, card);
+  return candidates.length === 1 ? candidates[0]?.userId : undefined;
 }

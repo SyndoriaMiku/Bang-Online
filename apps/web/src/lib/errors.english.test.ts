@@ -20,6 +20,6 @@ describe('localized error copy', () => {
     expect(authErrorMessage('SOMETHING_NEW', 'en')).toBe('Sign-in or registration failed. Please try again.');
     expect(roomErrorMessage('SOMETHING_NEW', 'en')).toBe('The action failed. Please try again.');
     expect(gameErrorMessage('SOMETHING_NEW', 'en')).toBe('The in-game action failed. Please try again.');
-    expect(gameErrorMessage('SOMETHING_NEW', 'vi')).toContain('chưa thành công');
+    expect(gameErrorMessage('SOMETHING_NEW', 'vi')).toContain('thất bại');
   });
 });
