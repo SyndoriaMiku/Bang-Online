@@ -151,6 +151,17 @@ export function buildPendingAction(
       return selection.cardId ? { type: 'daltons_discard', cardId: selection.cardId } : null;
     }
 
+    case 'blood_brothers': {
+      return selection.targetId ? { type: 'blood_brothers_choice', targetId: selection.targetId } : null;
+    }
+
+    case 'hard_liquor': {
+      if (selection.choice === 'beer' || selection.choice === 'pass') {
+        return { type: 'hard_liquor_choice', choice: selection.choice === 'beer' ? 'heal' : 'draw' };
+      }
+      return null;
+    }
+
     case 'bandidos_choice': {
       if (selection.choice === 'discard' || selection.choice === 'lose_life') {
         return selection.choice === 'lose_life'

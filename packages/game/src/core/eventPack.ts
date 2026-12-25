@@ -1,6 +1,9 @@
 import type { PackId } from '../modes';
 
 export type EventKey =
+  | 'ranch' | 'a-fistful-of-cards' | 'dead-man' | 'vendetta' | 'lasso' | 'blood-brothers'
+  | 'ambush' | 'sniper' | 'abandoned-mine' | 'russian-roulette' | 'ricochet' | 'law-of-the-west'
+  | 'the-judge' | 'peyote' | 'hard-liquor'
   | 'blessing' | 'curse' | 'ghost-town' | 'gold-rush' | 'hangover'
   | 'high-noon' | 'shootout' | 'the-daltons' | 'the-doctor'
   | 'the-reverend' | 'the-sermon' | 'thirst' | 'train-arrival';
@@ -28,14 +31,43 @@ export const HIGH_NOON_EVENTS: EventDefinition[] = [
   { key: 'high-noon', pack: 'high-noon', name: 'High Noon', final: true },
 ];
 
+export const FISTFUL_EVENTS: EventDefinition[] = [
+  { key: 'ranch', pack: 'fistful-of-cards', name: 'Ranch' },
+  { key: 'dead-man', pack: 'fistful-of-cards', name: 'Dead Man' },
+  { key: 'vendetta', pack: 'fistful-of-cards', name: 'Vendetta' },
+  { key: 'lasso', pack: 'fistful-of-cards', name: 'Lasso' },
+  { key: 'blood-brothers', pack: 'fistful-of-cards', name: 'Blood Brothers' },
+  { key: 'ambush', pack: 'fistful-of-cards', name: 'Ambush' },
+  { key: 'sniper', pack: 'fistful-of-cards', name: 'Sniper' },
+  { key: 'abandoned-mine', pack: 'fistful-of-cards', name: 'Abandoned Mine' },
+  { key: 'russian-roulette', pack: 'fistful-of-cards', name: 'Russian Roulette' },
+  { key: 'ricochet', pack: 'fistful-of-cards', name: 'Ricochet' },
+  { key: 'law-of-the-west', pack: 'fistful-of-cards', name: 'Law of the West' },
+  { key: 'the-judge', pack: 'fistful-of-cards', name: 'The Judge' },
+  { key: 'peyote', pack: 'fistful-of-cards', name: 'Peyote' },
+  { key: 'hard-liquor', pack: 'fistful-of-cards', name: 'Hard Liquor' },
+  { key: 'a-fistful-of-cards', pack: 'fistful-of-cards', name: 'A Fistful of Cards', final: true },
+];
+
 export const EVENT_DEFINITIONS: Record<string, EventDefinition> = Object.fromEntries(
-  HIGH_NOON_EVENTS.map((event) => [event.key, event]),
+  [...HIGH_NOON_EVENTS, ...FISTFUL_EVENTS].map((event) => [event.key, event]),
 );
 
 export function createEventDeckForPacks(selectedPacks: readonly string[]): EventKey[] {
   const keys: EventKey[] = [];
-  if (selectedPacks.includes('high-noon')) {
+  const hn = selectedPacks.includes('high-noon');
+  const ff = selectedPacks.includes('fistful-of-cards');
+  if (hn && ff) {
+    keys.push(
+      ...HIGH_NOON_EVENTS.filter((event) => !event.final).map((event) => event.key),
+      ...FISTFUL_EVENTS.filter((event) => !event.final).map((event) => event.key),
+      'high-noon',
+      'a-fistful-of-cards',
+    );
+  } else if (hn) {
     keys.push(...HIGH_NOON_EVENTS.map((event) => event.key));
+  } else if (ff) {
+    keys.push(...FISTFUL_EVENTS.map((event) => event.key));
   }
   return keys;
 }

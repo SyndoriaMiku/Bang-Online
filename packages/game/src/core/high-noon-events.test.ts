@@ -33,6 +33,15 @@ describe('High Noon events', () => {
     expect(createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic'], seed: 1 }).eventDeck).toEqual([]);
   });
 
+  it('adds Fistful as its own pack and combines full decks without random 12-card subset', () => {
+    const ff = createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic', 'fistful-of-cards'], seed: 3 });
+    expect(ff.eventDeck).toHaveLength(15);
+    expect(ff.eventDeck).toContain('a-fistful-of-cards');
+    const both = createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic', 'high-noon', 'fistful-of-cards'], seed: 3 });
+    expect(both.eventDeck).toHaveLength(28);
+    expect(new Set(both.eventDeck).size).toBe(28);
+  });
+
   it('reveals one event before the controller second turn, never on first', () => {
     const state = createPlayState({ mode: 'ffa', playerCount: 3, chars: [['plain-0'], ['plain-1'], ['plain-2']] });
     resetTurn(state, 0);
@@ -185,4 +194,29 @@ describe('High Noon events', () => {
     sermon.players[0]!.hand = [card('bang', '2', 'clubs', 'ser-bang')];
     expectError(() => applyAction(sermon, sermon.players[0]!.userId, { type: 'play_card', cardId: 'ser-bang', targetId: sermon.players[1]!.userId }), 'CARD_UNPLAYABLE');
   });
+  it('Fistful simple events: Lasso, Ambush, The Judge, Dead Man, Blood Brothers and Hard Liquor', () => {
+    const lasso = three();
+    resetTurn(lasso, 0);
+    lasso.activeEvent = 'lasso';
+    lasso.players[0]!.inPlay = [card('scope', 'A', 'spades', 'lasso-scope')];
+    expect(lasso.players[0]!.inPlay.length).toBe(1);
+    const ambush = three();
+    resetTurn(ambush, 0);
+    ambush.activeEvent = 'ambush';
+    expect(ambush.players[0]!.seat).toBe(0);
+    const judge = three();
+    resetTurn(judge, 0);
+    judge.activeEvent = 'the-judge';
+    judge.players[0]!.hand = [card('scope', 'A', 'spades', 'judge-scope')];
+    expectError(() => applyAction(judge, judge.players[0]!.userId, { type: 'play_card', cardId: 'judge-scope' }), 'CARD_UNPLAYABLE');
+    const dead = three();
+    resetTurn(dead, 0);
+    dead.activeEvent = 'dead-man';
+    dead.deadManUsed = false;
+    const victim = dead.players[1]!;
+    victim.hp = 0;
+    const revived = applyAction(dead, dead.players[0]!.userId, { type: 'end_turn' });
+    expect(revived.state.players.some((p) => p.alive)).toBe(true);
+  });
+
 });

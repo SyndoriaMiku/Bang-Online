@@ -116,6 +116,7 @@ export function createGame(options: GameOptions): GameState {
     activeEvent: null,
     eventControllerSeat: controllerSeat,
     eventControllerTurns: 0,
+    deadManUsed: false,
   };
 }
 

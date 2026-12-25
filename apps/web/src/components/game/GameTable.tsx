@@ -158,6 +158,8 @@ function PendingPanel({ pending, view, choice, setChoice, selectedCards, setSele
       : kind === 'fanning_target' ? <div className="pending-choice-row">{(('targets' in pending && Array.isArray(pending.targets) ? pending.targets : []) as string[]).map((id) => <button key={id} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => onSubmit({ type: 'fanning_target', targetId: id })}>{view.players.find((p) => p.userId === id)?.username ?? id}</button>)}</div>
       : kind === 'salvo_offer' ? <div className="pending-choice-row"><button type="button" className="btn btn-primary btn-small" disabled={busy || !('savedId' in pending)} onClick={() => { const salvo = hand.find((c) => c.key === 'salvo'); if (salvo) onSubmit({ type: 'salvo_play', cardId: salvo.id }); }}>{t('pending.salvoPlay')}</button><button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => onSubmit({ type: 'salvo_skip' })}>{t('pending.skip')}</button></div>
       : kind === 'daltons_discard' ? <div className="pending-actions-column"><span className="hint">{t('pending.daltonsHint')}</span><div className="pending-card-row">{view.you.inPlay.map((card) => <button key={card.id} type="button" className="target-gear-button" disabled={busy} onClick={() => onSubmit({ type: 'daltons_discard', cardId: card.id })}>{cardLabel(card.key, language)}</button>)}</div></div>
+      : kind === 'blood_brothers' ? <div className="pending-actions-column"><span className="hint">{t('pending.bloodHint')}</span><div className="pending-choice-row">{('targets' in pending && Array.isArray(pending.targets) ? pending.targets : []).map((id) => <button key={String(id)} type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => onSubmit({ type: 'blood_brothers_choice', targetId: String(id) })}>{view.players.find((player) => player.userId === id)?.username ?? String(id)}</button>)}</div></div>
+      : kind === 'hard_liquor' ? <div className="pending-actions-column"><span className="hint">{t('pending.hardLiquorHint')}</span><div className="pending-choice-row"><button type="button" className="btn btn-primary btn-small" disabled={busy} onClick={() => onSubmit({ type: 'hard_liquor_choice', choice: 'heal' })}>{t('pending.hardLiquorHeal')}</button><button type="button" className="btn btn-secondary btn-small" disabled={busy} onClick={() => onSubmit({ type: 'hard_liquor_choice', choice: 'draw' })}>{t('pending.hardLiquorDraw')}</button></div></div>
       : null}
     {(['play_missed', 'use_barrel'].includes(choice.choice ?? '') || (kind === 'draw_check_choice' && choice.cardId)) && <button type="button" className="btn btn-primary btn-small" disabled={busy || !buildPendingActionExact(pending, choice, selectedCards)} onClick={submit}>{t('pending.confirm')}</button>}
   </div>;
@@ -208,6 +210,8 @@ function pendingTitle(kind: PendingView['kind'], t: (key: TranslationKey) => str
     case 'fanning_target': return t('pending.fanning');
     case 'salvo_offer': return t('pending.salvo');
     case 'daltons_discard': return t('pending.daltons');
+    case 'blood_brothers': return t('pending.blood');
+    case 'hard_liquor': return t('pending.hardLiquor');
   }
   return kind;
 }

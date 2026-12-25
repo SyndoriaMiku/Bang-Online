@@ -151,6 +151,7 @@ function isPlayersTurn(state: GameState, player: PlayerState): boolean {
 }
 
 function isInPlayEffectActive(state: GameState, owner: PlayerState): boolean {
+  if (eventActive(state, 'lasso')) return false;
   const active = activeTurnPlayer(state);
   return !(active && active.userId !== owner.userId && hasCharacter(active, 'belle-star'));
 }
@@ -325,7 +326,7 @@ function distanceBetween(state: GameState, fromSeat: number, toSeat: number): nu
   if (fromIndex < 0 || toIndex < 0) return Number.POSITIVE_INFINITY;
   const n = aliveSeats.length;
   const diff = Math.abs(fromIndex - toIndex);
-  const base = Math.min(diff, n - diff);
+  const base = eventActive(state, 'ambush') ? 1 : Math.min(diff, n - diff);
 
   const shooter = state.players[fromSeat]!;
   const target = state.players[toSeat]!;
@@ -1242,6 +1243,14 @@ function applyElimination(
   reason: string,
 ): void {
   if (!victim.alive) return;
+  if (eventActive(state, 'dead-man') && !state.deadManUsed && !victim.leftTable && victim.hp <= 0) {
+    state.deadManUsed = true;
+    victim.hp = 2;
+    victim.alive = true;
+    drawCards(state, events, victim, 2, 'dead-man');
+    addEvent(events, 'ability_triggered', { playerId: victim.userId, ability: 'dead-man', reason: 'event' });
+    return;
+  }
   victim.alive = false;
   victim.hp = 0;
   const config = MODE_CONFIGS[state.mode];
@@ -2084,6 +2093,41 @@ function canRespondWithFuga(player: PlayerState, card: CardInstance): boolean {
   return card.key === 'fuga' && player.alive;
 }
 
+function handleBloodBrothersChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'blood_brothers_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'blood_brothers') throw new GameError('INVALID_ACTION');
+  if (!pending.targets.includes(action.targetId)) throw new GameError('INVALID_TARGET');
+  const target = playerById(state, action.targetId);
+  if (!target || !target.alive) throw new GameError('INVALID_TARGET');
+  actor.hp = Math.max(0, actor.hp - 1);
+  addEvent(events, 'life_lost', { playerId: actor.userId, amount: 1, reason: 'blood-brothers' });
+  addHeal(state, events, target, 1, 'blood-brothers');
+  addEvent(events, 'ability_triggered', { playerId: actor.userId, ability: 'blood-brothers', targetId: target.userId });
+  state.pending = null;
+}
+
+function handleHardLiquorChoice(
+  state: GameState,
+  events: GameEvent[],
+  actor: PlayerState,
+  action: Extract<GameAction, { type: 'hard_liquor_choice' }>,
+): void {
+  const pending = state.pending;
+  if (!pending || pending.kind !== 'hard_liquor') throw new GameError('INVALID_ACTION');
+  state.pending = null;
+  if (action.choice === 'heal') {
+    addHeal(state, events, actor, 1, 'hard-liquor');
+    state.turnStep = 'play';
+    return;
+  }
+  beginDrawPhaseFlow(state, events, actor);
+}
+
 function handleDaltonsDiscard(
   state: GameState,
   events: GameEvent[],
@@ -2445,6 +2489,12 @@ function handlePendingAction(
     case 'daltons_discard':
       handleDaltonsDiscard(state, events, actor, action as Extract<GameAction, { type: 'daltons_discard' }>);
       return;
+    case 'blood_brothers_choice':
+      handleBloodBrothersChoice(state, events, actor, action as Extract<GameAction, { type: 'blood_brothers_choice' }>);
+      return;
+    case 'hard_liquor_choice':
+      handleHardLiquorChoice(state, events, actor, action as Extract<GameAction, { type: 'hard_liquor_choice' }>);
+      return;
     default:
       throw new GameError('INVALID_ACTION');
   }
@@ -2729,6 +2779,9 @@ function handlePlayCard(
   const def = CARD_DEFINITIONS[card.key];
   if (!def) throw new GameError('CARD_UNPLAYABLE');
   const target = action.targetId ? playerById(state, action.targetId) : undefined;
+  if (eventActive(state, 'the-judge') && (def.color === 'green' || def.equippable || card.key === 'fantasma')) {
+    throw new GameError('CARD_UNPLAYABLE');
+  }
   if (eventActive(state, 'the-reverend') && (card.key === 'beer' || card.key === 'ultimo_giro')) {
     throw new GameError('CARD_UNPLAYABLE');
   }
@@ -3883,6 +3936,10 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       if (eventActive(state, 'high-noon') && player.alive && !player.ghost) {
         applyDamage(state, events, player, 1, null, undefined, 'high-noon');
       }
+      if (eventActive(state, 'blood-brothers') && player.alive && !player.ghost && player.hp > 1) {
+        const targets = alivePlayers(state).filter((other) => other.userId !== player.userId).map((other) => other.userId);
+        if (targets.length > 0 && state.pending === null) state.pending = { kind: 'blood_brothers', playerId: player.userId, targets };
+      }
       state.stack.push({ kind: 'draw_phase', playerId: player.userId, turnId });
       state.stack.push({ kind: 'rattlesnake_check', playerId: player.userId, turnId });
       state.stack.push({ kind: 'jail_check', playerId: player.userId, turnId });
@@ -3993,6 +4050,10 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
           youlId: player.userId,
           queue: givers.slice(1),
         };
+        return;
+      }
+      if (eventActive(state, 'hard-liquor')) {
+        state.pending = { kind: 'hard_liquor', playerId: player.userId };
         return;
       }
       beginDrawPhaseFlow(state, events, player);

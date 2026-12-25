@@ -299,6 +299,17 @@ export interface ShotgunDiscardPending {
   nextBang?: BangRespondPending;
 }
 
+export interface BloodBrothersPending {
+  kind: 'blood_brothers';
+  playerId: string;
+  targets: string[];
+}
+
+export interface HardLiquorPending {
+  kind: 'hard_liquor';
+  playerId: string;
+}
+
 export interface DaltonsDiscardPending {
   kind: 'daltons_discard';
   playerId: string;
@@ -341,7 +352,9 @@ export type PendingState =
   | SavedChoicePending
   | ShotgunDiscardPending
   | FanningTargetPending
-  | DaltonsDiscardPending;
+  | DaltonsDiscardPending
+  | BloodBrothersPending
+  | HardLiquorPending;
 
 export type HenryResumeOp =
   | { type: 'steal_hand'; actorId: string; targetId: string; reason: string; after?: 'jesse_draw' }
@@ -396,6 +409,7 @@ export interface GameState {
   activeEvent: string | null;
   eventControllerSeat: number;
   eventControllerTurns: number;
+  deadManUsed: boolean;
 }
 
 export type GameAction =
@@ -451,6 +465,8 @@ export type GameAction =
   | { type: 'shotgun_discard'; cardId: string }
   | { type: 'fanning_target'; targetId: string }
   | { type: 'daltons_discard'; cardId: string }
+  | { type: 'blood_brothers_choice'; targetId: string }
+  | { type: 'hard_liquor_choice'; choice: 'heal' | 'draw' }
   | {
       type: 'pat_brennan_choice';
       choice: 'deck' | 'inPlay';
