@@ -11,7 +11,7 @@ import {
   type RoomView,
 } from '@bang/game';
 import type { PublicUser, Store } from '../db/store';
-import { getSessionUser, SESSION_COOKIE } from '../auth/session';
+import { getSessionUser, hashToken, SESSION_COOKIE } from '../auth/session';
 import { RoomError, type RoomManager } from '../rooms/manager';
 
 function respond(ack: unknown, result: unknown): void {
@@ -34,12 +34,18 @@ async function handleAck(ack: unknown, fn: () => unknown): Promise<void> {
   }
 }
 
+export interface AccountRealtime {
+  updateSessionIdentity(sessionTokenHash: string, user: PublicUser): void;
+  disconnectSessions(sessionTokenHashes: readonly string[]): void;
+}
+
 export function attachRealtime(
   io: SocketIOServer,
   deps: { store: Store; rooms: RoomManager },
-): void {
+): AccountRealtime {
   const { store, rooms } = deps;
   const userSockets = new Map<string, Set<Socket>>();
+  const sessionSockets = new Map<string, Set<Socket>>();
 
   const emitRoomTo = (userId: string, room: RoomView | null): void => {
     for (const socket of userSockets.get(userId) ?? []) {
@@ -90,6 +96,7 @@ export function attachRealtime(
           return;
         }
         socket.data.user = user;
+        socket.data.sessionTokenHash = hashToken(cookies[SESSION_COOKIE]!);
         next();
       } catch {
         next(new Error('UNAUTHORIZED'));
@@ -105,6 +112,13 @@ export function attachRealtime(
       userSockets.set(user.id, sockets);
     }
     sockets.add(socket);
+    const sessionTokenHash = socket.data.sessionTokenHash as string;
+    let sessionSocketSet = sessionSockets.get(sessionTokenHash);
+    if (!sessionSocketSet) {
+      sessionSocketSet = new Set();
+      sessionSockets.set(sessionTokenHash, sessionSocketSet);
+    }
+    sessionSocketSet.add(socket);
 
     socket.emit('lobby:update', { rooms: rooms.listOpenRooms() });
     const existing = rooms.getRoomForUser(user.id);
@@ -212,6 +226,11 @@ export function attachRealtime(
     });
 
     socket.on('disconnect', () => {
+      const sessionSet = sessionSockets.get(sessionTokenHash);
+      if (sessionSet) {
+        sessionSet.delete(socket);
+        if (sessionSet.size === 0) sessionSockets.delete(sessionTokenHash);
+      }
       const current = userSockets.get(user.id);
       if (current) {
         current.delete(socket);
@@ -225,4 +244,23 @@ export function attachRealtime(
       broadcastLobby();
     });
   });
+
+  return {
+    updateSessionIdentity(tokenHash, nextUser) {
+      for (const socket of sessionSockets.get(tokenHash) ?? []) {
+        const current = socket.data.user as PublicUser | undefined;
+        if (current) {
+          current.username = nextUser.username;
+          current.role = nextUser.role;
+        }
+      }
+    },
+    disconnectSessions(tokenHashes) {
+      for (const tokenHash of tokenHashes) {
+        const sockets = [...(sessionSockets.get(tokenHash) ?? [])];
+        sessionSockets.delete(tokenHash);
+        for (const socket of sockets) socket.disconnect(true);
+      }
+    },
+  };
 }

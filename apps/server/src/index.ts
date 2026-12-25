@@ -10,6 +10,7 @@ import { ensureAdmin } from './admin/bootstrap';
 import { RoomManager } from './rooms/manager';
 import { buildApp } from './app';
 import { attachRealtime } from './realtime/socket';
+import { registerAccountRoutes } from './auth/accountRoutes';
 
 async function main(): Promise<void> {
   const env = loadEnv();
@@ -23,7 +24,8 @@ async function main(): Promise<void> {
   const webDistDir = path.resolve(here, '../../web/dist');
   const app = buildApp({ store, env, webDistDir });
   const io = new SocketIOServer(app.server, { serveClient: false });
-  attachRealtime(io, { store, rooms });
+  const realtime = attachRealtime(io, { store, rooms });
+  registerAccountRoutes(app, { store, realtime });
 
   await app.listen({ port: env.port, host: '0.0.0.0' });
 
