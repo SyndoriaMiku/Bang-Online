@@ -287,6 +287,16 @@ function beerHealAmount(player: PlayerState): number {
   return hasCharacter(player, 'tequila-joe') ? 2 : 1;
 }
 
+function beerHealAllowed(state: GameState): boolean {
+  return state.mode !== 'bang-classic' || alivePlayers(state).length > 2;
+}
+
+export function isJailUnlocked(state: GameState): boolean {
+  if (state.mode === 'bang-classic') return true;
+  const counts = state.seatTurnCounts ?? [];
+  return counts.some((count) => count > 1);
+}
+
 function veraCopyOptions(state: GameState, player: PlayerState): string[] {
   const ownIds = new Set(player.characterIds);
   const options: string[] = [];
@@ -1092,7 +1102,7 @@ function evaluateWinner(state: GameState): GameWinner | null {
 }
 
 function lethalSaveAvailable(state: GameState, player: PlayerState): boolean {
-  const beer = alivePlayers(state).length > 2 && player.hand.some((c) => c.key === 'beer');
+  const beer = beerHealAllowed(state) && player.hand.some((c) => c.key === 'beer');
   const sid = hasCharacter(player, 'sid-ketchum') && player.hand.length >= 2;
   return beer || sid;
 }
@@ -1860,7 +1870,7 @@ function handleLethalRespond(
     if (index < 0) throw new GameError('CARD_NOT_IN_HAND');
     const card = actor.hand[index]!;
     if (card.key !== 'beer') throw new GameError('CARD_UNPLAYABLE');
-    if (alivePlayers(state).length <= 2) throw new GameError('CARD_UNPLAYABLE');
+    if (!beerHealAllowed(state)) throw new GameError('CARD_UNPLAYABLE');
     actor.hand.splice(index, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', {
@@ -3103,6 +3113,7 @@ function handlePlayCard(
       return;
     }
     if (card.key === 'jail') {
+      if (!isJailUnlocked(state)) throw new GameError('CARD_UNPLAYABLE');
       if (!target || !target.alive) throw new GameError('INVALID_TARGET');
       if (modeConfig.hasRoles && target.role === 'sheriff') {
         throw new GameError('CARD_UNPLAYABLE');
@@ -3235,7 +3246,7 @@ function handlePlayCard(
     actor.hand.splice(handIndex, 1);
     state.discard.push(card);
     addEvent(events, 'card_played', { playerId: actor.userId, card, as: 'beer' });
-    if (alivePlayers(state).length > 2 || card.key === 'ultimo_giro') {
+    if (beerHealAllowed(state) || card.key === 'ultimo_giro') {
       addHeal(state, events, actor, beerHealAmount(actor), card.key);
     }
     checkSuzyLafayette(state, events, actor);
@@ -4017,7 +4028,7 @@ function repeatBrownCardEffect(
   const target = pending.targetId ? playerById(state, pending.targetId) : undefined;
   switch (pending.cardKey) {
     case 'beer':
-      if (alivePlayers(state).length > 2) addHeal(state, events, actor, beerHealAmount(actor), 'beer');
+      if (beerHealAllowed(state)) addHeal(state, events, actor, beerHealAmount(actor), 'beer');
       return;
     case 'saloon':
       for (const player of alivePlayers(state)) addHeal(state, events, player, 1, 'saloon');
@@ -4161,6 +4172,7 @@ function lawOfTheWestMustPlay(state: GameState, player: PlayerState): boolean {
   }
   if (card.key === 'ultimo_giro') return alivePlayers(state).length === 2;
   if (card.key === 'jail') {
+    if (!isJailUnlocked(state)) return false;
     return others.some((other) => !(MODE_CONFIGS[state.mode].hasRoles && other.role === 'sheriff') && !other.inPlay.some((item) => item.key === 'jail'));
   }
   if (card.key === 'duel') return others.length > 0;
@@ -4298,6 +4310,8 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       }
       state.currentSeat = seat;
       state.turnId += 1;
+      state.seatTurnCounts = state.seatTurnCounts ?? [];
+      state.seatTurnCounts[seat] = (state.seatTurnCounts[seat] ?? 0) + 1;
       state.turnStep = 'start';
       state.skipTurn = false;
       state.lawDrawCount = 0;

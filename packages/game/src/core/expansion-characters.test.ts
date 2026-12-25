@@ -460,4 +460,25 @@ describe('Wild West Show characters', () => {
     expect(hit.state.players[1]!.hand).toHaveLength(0);
     expect(hit.state.pending).toBeNull();
   });
+  it('Lee Van Kliff repeats Beer for FFA at two alive but not for classic', () => {
+    for (const [mode, expectHeal] of [['ffa', true], ['ffa-turbo', true], ['bang-classic', false]] as const) {
+      const state = createPlayState({
+        mode,
+        playerCount: mode === 'bang-classic' ? 4 : 3,
+        chars: [['lee-van-kliff'], ['plain-1'], ['plain-2'], ...(mode === 'bang-classic' ? [['plain-3']] : [])],
+      });
+      if (mode === 'bang-classic') { state.players[1]!.alive = false; state.players[2]!.alive = false; }
+      else state.players[2]!.alive = false;
+      resetTurn(state);
+      const lee = state.players[0]!;
+      lee.hp = 2;
+      lee.maxHp = 5;
+      lee.hand = [card('beer', '6', 'hearts', 'lk2-beer'), card('bang', '2', 'clubs', 'lk2-bang')];
+      const first = applyAction(state, lee.userId, { type: 'play_card', cardId: 'lk2-beer' });
+      const repeated = applyAction(first.state, lee.userId, { type: 'lee_van_kliff_choice', cardId: 'lk2-bang' });
+      // At two alive, the initial Beer heals only in FFA modes; classic remains at 2 before and after.
+      expect(repeated.state.players[0]!.hp).toBe(expectHeal ? 4 : 2);
+    }
+  });
+
 });

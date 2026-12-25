@@ -65,6 +65,7 @@ export function getGameView(state: GameState, userId: string): GameView {
   return {
     mode: state.mode,
     turnId: state.turnId,
+    jailUnlocked: state.mode === 'bang-classic' || (state.seatTurnCounts ?? []).some((count) => count > 1),
     phase: state.phase,
     version: state.version,
     you,

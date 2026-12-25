@@ -35,6 +35,15 @@ describe('buildPlayAction', () => {
     });
   });
 
+  it('places target-capable green cards from hand without a target', () => {
+    const viewWithGreen: GameView = {
+      ...game,
+      you: { ...game.you, hand: [card('derringer', 'spades', '7', 'green-derringer')] },
+    };
+    const green = viewWithGreen.you.hand[0]!;
+    expect(buildPlayAction(viewWithGreen, green, {})).toEqual({ type: 'play_card', cardId: green.id });
+  });
+
   it('does not require targets for self/effect cards', () => {
     for (const key of ['barrel', 'beer', 'saloon', 'stagecoach', 'wells_fargo', 'general_store', 'gatling', 'indians']) {
       const item = card(key);
