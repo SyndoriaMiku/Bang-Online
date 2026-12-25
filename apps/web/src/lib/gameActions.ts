@@ -19,6 +19,8 @@ export interface PendingSelection {
   source?: string;
   targetMode?: 'hand' | 'inPlay';
   targetId?: string;
+  color?: 'red' | 'black';
+  draw?: boolean;
 }
 
 
@@ -149,6 +151,33 @@ export function buildPendingAction(
 
     case 'daltons_discard': {
       return selection.cardId ? { type: 'daltons_discard', cardId: selection.cardId } : null;
+    }
+
+    case 'ranch_choice': {
+      return { type: 'ranch_choice', cardIds: selection.cardIds ?? [] };
+    }
+
+    case 'peyote_guess': {
+      if (selection.draw) return { type: 'peyote_guess', draw: true };
+      if (selection.color === 'red' || selection.color === 'black') return { type: 'peyote_guess', color: selection.color };
+      return null;
+    }
+
+    case 'russian_roulette': {
+      if (selection.choice === 'take_damage') return { type: 'russian_roulette_choice', choice: 'take_damage' };
+      if (selection.choice === 'play_missed' && selection.cardId) return { type: 'russian_roulette_choice', choice: 'play_missed', cardId: selection.cardId };
+      return null;
+    }
+
+    case 'blood_brothers': {
+      return selection.targetId ? { type: 'blood_brothers_choice', targetId: selection.targetId } : null;
+    }
+
+    case 'hard_liquor': {
+      if (selection.choice === 'beer' || selection.choice === 'pass') {
+        return { type: 'hard_liquor_choice', choice: selection.choice === 'beer' ? 'heal' : 'draw' };
+      }
+      return null;
     }
 
     case 'bandidos_choice': {

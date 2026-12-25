@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { characterPoolForPacks, createDeckForPacks, type CardInstance } from '@bang/game';
-import { cardDescription, cardLabel, SUIT_SYMBOLS } from '../../lib/cardPresentation';
+import { characterPoolForPacks, createDeckForPacks, createEventDeckForPacks, createWwsDeckForPacks, type CardInstance } from '@bang/game';
+import { cardDescription, cardLabel, getEventDescription, getEventName, SUIT_SYMBOLS } from '../../lib/cardPresentation';
 import { useLanguage } from '../../lib/i18n';
 import { CardTile } from './CardTile';
 import { CharacterCard } from './CharacterCard';
@@ -12,6 +12,7 @@ const PACK_LABELS: Record<string, string> = {
   tvos: 'Valley of Shadows',
   wws: 'Wild West Show',
   'high-noon': 'High Noon',
+  'fistful-of-cards': 'A Fistful of Cards',
 };
 
 export interface DeckCardGroup {
@@ -39,6 +40,7 @@ export function RoomDeckPreview({ selectedPacks, wide = false }: {
   const deck = createDeckForPacks(selectedPacks);
   const groups = groupDeckCards(deck);
   const characters = characterPoolForPacks(selectedPacks);
+  const eventKeys = [...createEventDeckForPacks(selectedPacks), ...createWwsDeckForPacks(selectedPacks)];
   const packSummary = selectedPacks.map((pack) => PACK_LABELS[pack] ?? pack).join(' + ');
 
   return <>
@@ -66,6 +68,15 @@ export function RoomDeckPreview({ selectedPacks, wide = false }: {
           {tab === 'deck' ? (
             <div className="deck-preview-body">
               <p className="hint">{t('deckPreview.deckSummary', { packs: packSummary, count: deck.length })}</p>
+              {eventKeys.length > 0 && <div className="deck-preview-events">
+                <p className="hint">{t('deckPreview.eventsSummary', { count: eventKeys.length })}</p>
+                <div className="deck-preview-event-grid">
+                  {eventKeys.map((key) => <article className="deck-preview-event" key={key}>
+                    <strong>{getEventName(key, language)}</strong>
+                    <p className="hint">{getEventDescription(key, language)}</p>
+                  </article>)}
+                </div>
+              </div>}
               <div className="deck-preview-deck-grid">
                 {groups.map((group) => {
                   const first = group.cards[0]!;

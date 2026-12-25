@@ -86,6 +86,9 @@ export interface PlayerState {
   leftTable: boolean;
   abilitiesDisabled: boolean;
   ghostTownGhost: boolean;
+  cardsPlayedThisTurn: number;
+  eventShowdown: boolean;
+  skipNextTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }
@@ -98,6 +101,9 @@ export interface BangRespondPending {
   sourceCardKey?: string;
   damageAmount?: number;
   fanning?: { firstTargetId: string; sourceCardId: string };
+  fistfulRemaining?: number;
+  ricochetCardId?: string;
+  ricochetOwnerId?: string;
   requiresMisses: number;
   missesSoFar: number;
   barrelsUsed: string[];
@@ -299,6 +305,35 @@ export interface ShotgunDiscardPending {
   nextBang?: BangRespondPending;
 }
 
+export interface RanchChoicePending {
+  kind: 'ranch_choice';
+  playerId: string;
+}
+
+export interface PeyoteGuessPending {
+  kind: 'peyote_guess';
+  playerId: string;
+  /** True on the first prompt, when the player may still draw normally instead. */
+  allowDraw?: boolean;
+}
+
+export interface RussianRoulettePending {
+  kind: 'russian_roulette';
+  playerId: string;
+  queue: string[];
+}
+
+export interface BloodBrothersPending {
+  kind: 'blood_brothers';
+  playerId: string;
+  targets: string[];
+}
+
+export interface HardLiquorPending {
+  kind: 'hard_liquor';
+  playerId: string;
+}
+
 export interface DaltonsDiscardPending {
   kind: 'daltons_discard';
   playerId: string;
@@ -341,7 +376,12 @@ export type PendingState =
   | SavedChoicePending
   | ShotgunDiscardPending
   | FanningTargetPending
-  | DaltonsDiscardPending;
+  | DaltonsDiscardPending
+  | BloodBrothersPending
+  | HardLiquorPending
+  | RanchChoicePending
+  | PeyoteGuessPending
+  | RussianRoulettePending;
 
 export type HenryResumeOp =
   | { type: 'steal_hand'; actorId: string; targetId: string; reason: string; after?: 'jesse_draw' }
@@ -356,6 +396,8 @@ export type Frame =
   | { kind: 'jail_check'; playerId: string; turnId: number }
   | { kind: 'rattlesnake_check'; playerId: string; turnId: number }
   | { kind: 'fanning_next'; playerId: string; sourceCardId: string; firstTargetId: string }
+  | { kind: 'fistful_next'; playerId: string; remaining: number }
+  | { kind: 'end_turn_resume'; playerId: string }
   | { kind: 'draw_phase'; playerId: string; turnId: number }
   | { kind: 'draw_phase_resolve'; playerId: string; turnId: number; modifier: DrawModifier }
   | { kind: 'molly_duel_draw'; draws: Record<string, number> }
@@ -396,6 +438,13 @@ export interface GameState {
   activeEvent: string | null;
   eventControllerSeat: number;
   eventControllerTurns: number;
+  deadManUsed: boolean;
+  vendettaSkipNextEnd: boolean;
+  vendettaExtraSeat: number | null;
+  wwsDeck: string[];
+  wwsActiveEvent: string | null;
+  lawDrawCount: number;
+  lawOfTheWestCardId: string | null;
 }
 
 export type GameAction =
@@ -408,6 +457,11 @@ export type GameAction =
       targetMode?: 'hand' | 'inPlay';
       /** Extra card discarded from hand for DC "discard another card" costs. */
       discardCardId?: string;
+      /** Play a hand card as Bang! thanks to LeMat / Showdown. */
+      useLeMat?: boolean;
+      asBang?: boolean;
+      /** Sniper event: discard an extra Bang! so the shot needs 2 Missed!. */
+      sniper?: boolean;
     }
   | { type: 'end_turn' }
   | { type: 'bang_respond'; choice: 'play_missed' | 'use_barrel' | 'pass'; cardId?: string }
@@ -451,6 +505,23 @@ export type GameAction =
   | { type: 'shotgun_discard'; cardId: string }
   | { type: 'fanning_target'; targetId: string }
   | { type: 'daltons_discard'; cardId: string }
+  | { type: 'blood_brothers_choice'; targetId: string }
+  | { type: 'hard_liquor_choice'; choice: 'heal' | 'draw' }
+  | { type: 'ranch_choice'; cardIds: string[] }
+  | { type: 'peyote_guess'; color?: 'red' | 'black'; draw?: boolean }
+  | { type: 'russian_roulette_choice'; choice: 'play_missed' | 'take_damage'; cardId?: string }
+  | { type: 'lady_rose_swap' }
+  | { type: 'ricochet_attack'; cardId: string; targetPlayerId: string; targetCardId: string }
+  | {
+      type: 'dorothy_rage';
+      targetPlayerId: string;
+      cardKey: string;
+      targetId?: string;
+      targetMode?: 'hand' | 'inPlay';
+      targetCardId?: string;
+      discardCardId?: string;
+      asBang?: boolean;
+    }
   | {
       type: 'pat_brennan_choice';
       choice: 'deck' | 'inPlay';
@@ -485,7 +556,8 @@ export type GameErrorCode =
   | 'ALREADY_USED_BARREL'
   | 'CANNOT_SID_HEAL'
   | 'INVALID_CARDS'
-  | 'PENDING_MISMATCH';
+  | 'PENDING_MISMATCH'
+  | 'MUST_PLAY_CARD';
 
 export class GameError extends Error {
   constructor(public readonly code: GameErrorCode) {
@@ -554,6 +626,9 @@ export interface GameView {
   activeEvent?: string | null;
   eventDeckCount?: number;
   eventControllerSeat?: number;
+  wwsActiveEvent?: string | null;
+  wwsDeckCount?: number;
+  mustPlayCardId?: string | null;
 }
 
 export function isPublicVisibility(visibility: EventVisibility): visibility is 'public' {

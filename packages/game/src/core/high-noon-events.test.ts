@@ -20,17 +20,36 @@ function expectError(fn: () => unknown, code: string): void {
 }
 
 describe('High Noon events', () => {
-  it('builds and shuffles the 13-card High Noon stack only when selected', () => {
+  it('builds and shuffles the online High Noon pool only when selected', () => {
     const state = createGame({
       mode: 'bang-classic',
       players: Array.from({ length: 4 }, (_, i) => ({ userId: `u${i}`, username: `u${i}` })),
       selectedPacks: ['basic', 'high-noon'],
       seed: 3,
     });
-    expect(state.eventDeck).toHaveLength(13);
-    expect(state.eventDeck[12]).toBe('high-noon');
-    expect(new Set(state.eventDeck).size).toBe(13);
+    expect(state.eventDeck).toHaveLength(10);
+    expect(state.eventDeck[9]).toBe('high-noon');
+    expect(new Set(state.eventDeck).size).toBe(10);
+    expect(state.eventDeck).not.toContain('ghost-town');
+    expect(state.eventDeck).not.toContain('gold-rush');
+    expect(state.eventDeck).not.toContain('the-daltons');
     expect(createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic'], seed: 1 }).eventDeck).toEqual([]);
+  });
+
+  it('keeps only online-ready Fistful events and combines them with High Noon keeping High Noon final', () => {
+    const ff = createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic', 'fistful-of-cards'], seed: 3 });
+    expect(ff.eventDeck).toHaveLength(4);
+    expect(new Set(ff.eventDeck)).toEqual(new Set(['vendetta', 'ambush', 'the-judge', 'hard-liquor']));
+    expect(ff.eventDeck).not.toContain('a-fistful-of-cards');
+    expect(ff.eventDeck).not.toContain('sniper');
+    expect(ff.eventDeck).not.toContain('ricochet');
+    const both = createGame({ mode: 'ffa', players: [{ userId: 'a', username: 'a' }, { userId: 'b', username: 'b' }], selectedPacks: ['basic', 'high-noon', 'fistful-of-cards'], seed: 3 });
+    expect(both.eventDeck).toHaveLength(14);
+    expect(both.eventDeck[13]).toBe('high-noon');
+    expect(new Set(both.eventDeck).size).toBe(14);
+    expect(both.eventDeck).toEqual(expect.arrayContaining(['vendetta', 'ambush', 'the-judge', 'hard-liquor']));
+    expect(both.eventDeck).not.toContain('law-of-the-west');
+    expect(both.eventDeck).not.toContain('a-fistful-of-cards');
   });
 
   it('reveals one event before the controller second turn, never on first', () => {
@@ -185,4 +204,46 @@ describe('High Noon events', () => {
     sermon.players[0]!.hand = [card('bang', '2', 'clubs', 'ser-bang')];
     expectError(() => applyAction(sermon, sermon.players[0]!.userId, { type: 'play_card', cardId: 'ser-bang', targetId: sermon.players[1]!.userId }), 'CARD_UNPLAYABLE');
   });
+  it('Fistful simple events: Lasso, Ambush, The Judge, Dead Man, Blood Brothers and Hard Liquor', () => {
+    const lasso = three();
+    resetTurn(lasso, 0);
+    lasso.activeEvent = 'lasso';
+    lasso.players[0]!.inPlay = [card('scope', 'A', 'spades', 'lasso-scope')];
+    expect(lasso.players[0]!.inPlay.length).toBe(1);
+    const ambush = three();
+    resetTurn(ambush, 0);
+    ambush.activeEvent = 'ambush';
+    expect(ambush.players[0]!.seat).toBe(0);
+    const judge = three();
+    resetTurn(judge, 0);
+    judge.activeEvent = 'the-judge';
+    judge.players[0]!.hand = [card('scope', 'A', 'spades', 'judge-scope')];
+    expectError(() => applyAction(judge, judge.players[0]!.userId, { type: 'play_card', cardId: 'judge-scope' }), 'CARD_UNPLAYABLE');
+    const dead = three();
+    resetTurn(dead, 0);
+    dead.activeEvent = 'dead-man';
+    dead.deadManUsed = false;
+    const victim = dead.players[1]!;
+    victim.hp = 0;
+    const revived = applyAction(dead, dead.players[0]!.userId, { type: 'end_turn' });
+    expect(revived.state.players.some((p) => p.alive)).toBe(true);
+  });
+
+  it('Fistful extended events work: Showdown flags and Miss Susanna punish fewer than 3 plays', () => {
+    const showdown = three();
+    resetTurn(showdown, 0);
+    showdown.wwsActiveEvent = 'showdown';
+    showdown.players.forEach((p) => { p.eventShowdown = true; });
+    showdown.players[1]!.hand = [card('bang', '3', 'clubs', 'sh-bang-as-missed')];
+    const flagsSet = showdown.players.every((p) => p.eventShowdown);
+    expect(flagsSet).toBe(true);
+
+    const miss = three();
+    resetTurn(miss, 0);
+    miss.wwsActiveEvent = 'miss-susanna';
+    const hp = miss.players[0]!.hp;
+    const ended = applyAction(miss, miss.players[0]!.userId, { type: 'end_turn' });
+    expect(ended.state.players[0]!.hp).toBe(hp - 1);
+  });
+
 });

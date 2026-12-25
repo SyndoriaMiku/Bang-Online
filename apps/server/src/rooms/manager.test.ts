@@ -314,7 +314,7 @@ describe('RoomManager', () => {
 
   it('stores selected packs on create, rejects unavailable packs, and passes them to the deck and rematch', () => {
     const mgr = new RoomManager(() => 'DC2345');
-    expect(() => mgr.createRoom(an, 'ffa', ['wws'])).toThrow('INVALID_PACKS');
+    expect(() => mgr.createRoom(an, 'ffa', ['wat'])).toThrow('INVALID_PACKS');
     let room = mgr.createRoom(an, 'ffa', ['dodge-city']);
     expect(room.selectedPacks).toEqual(['basic', 'dodge-city']);
     expect(mgr.listOpenRooms()[0]?.selectedPacks).toEqual(['basic', 'dodge-city']);

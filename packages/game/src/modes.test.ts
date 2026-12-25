@@ -56,9 +56,11 @@ describe('modes', () => {
 describe('TVoS pack selection', () => {
   it('normalizes only ready packs and includes TVoS', () => {
     expect(normalizeSelectedPacks(['basic', 'tvos', 'dodge-city'])).toEqual(['basic', 'dodge-city', 'tvos']);
-    expect(normalizeSelectedPacks(['basic', 'wws', 'high-noon'])).toEqual(['basic', 'high-noon']);
+    expect(normalizeSelectedPacks(['basic', 'fistful-of-cards'])).toEqual(['basic', 'fistful-of-cards']);
+    expect(normalizeSelectedPacks(['basic', 'wws', 'high-noon'])).toEqual(['basic', 'high-noon', 'wws']);
     expect(isReadyPackSelection(['basic', 'tvos'])).toBe(true);
-    expect(isReadyPackSelection(['basic', 'wws'])).toBe(false);
+    expect(isReadyPackSelection(['basic', 'wws'])).toBe(true);
+    expect(isReadyPackSelection(['basic', 'wat'])).toBe(false);
     expect(draftOptionsForPacks(['basic', 'tvos'])).toBe(2);
   });
 });

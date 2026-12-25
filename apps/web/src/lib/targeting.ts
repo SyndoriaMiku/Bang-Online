@@ -47,6 +47,7 @@ function isBangTargetCard(view: GameView, card: CardInstance): boolean {
 }
 
 export function getBangRange(view: GameView): number {
+  if (view.activeEvent === 'lasso') return 1;
   const equipped = view.you.inPlay.find((item) => WEAPON_KEYS.includes(item.key));
   return equipped ? CARD_DEFINITIONS[equipped.key]?.weaponRange ?? 1 : 1;
 }
@@ -54,18 +55,21 @@ export function getBangRange(view: GameView): number {
 function canPlayBangNow(view: GameView): boolean {
   const limit = view.activeEvent === 'shootout' ? 2 : 1;
   if (view.you.bangUsedThisTurn >= limit) {
-    return (
-      hasAbility(view.you, 'willy-the-kid') ||
-      view.you.inPlay.some((item) => item.key === 'volcanic')
-    );
+    const volcanicActive = view.activeEvent !== 'lasso' && view.you.inPlay.some((item) => item.key === 'volcanic');
+    return hasAbility(view.you, 'willy-the-kid') || volcanicActive;
   }
   return true;
 }
 
-export function getLeMatTargetCandidates(view: GameView): TargetCandidate[] {
-  if (!view.you.inPlay.some((card) => card.key === 'lemat') || !canPlayBangNow(view)) return [];
+export function getBangTargetCandidates(view: GameView): TargetCandidate[] {
+  if (!canPlayBangNow(view)) return [];
   const range = getBangRange(view);
   return view.players.filter((player) => player.alive && player.userId !== view.you.userId && getSeatDistance(view, player) <= range);
+}
+
+export function getLeMatTargetCandidates(view: GameView): TargetCandidate[] {
+  if (view.activeEvent === 'lasso' || !view.you.inPlay.some((card) => card.key === 'lemat')) return [];
+  return getBangTargetCandidates(view);
 }
 
 export function getSeatDistance(view: GameView, target: PublicPlayerView): number {
@@ -74,20 +78,22 @@ export function getSeatDistance(view: GameView, target: PublicPlayerView): numbe
   const toIndex = alive.findIndex((player) => player.userId === target.userId);
   if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return Number.POSITIVE_INFINITY;
 
-  const base = Math.min(Math.abs(fromIndex - toIndex), alive.length - Math.abs(fromIndex - toIndex));
+  const ambush = view.activeEvent === 'ambush';
+  const lasso = view.activeEvent === 'lasso';
+  const base = ambush ? 1 : Math.min(Math.abs(fromIndex - toIndex), alive.length - Math.abs(fromIndex - toIndex));
   const shooter = view.you;
   const active = view.players.find((player) => player.seat === view.currentSeat);
   const belleActive = Boolean(active && hasAbility(active, 'belle-star'));
-  const shooterCardsActive = !belleActive || active!.userId === shooter.userId;
-  const targetCardsActive = !belleActive || active!.userId === target.userId;
+  const shooterCardsActive = !lasso && (!belleActive || active!.userId === shooter.userId);
+  const targetCardsActive = !lasso && (!belleActive || active!.userId === target.userId);
   const scopes = shooterCardsActive
     ? shooter.inPlay.filter((item) => item.key === 'scope' || item.key === 'silver').length
     : 0;
-  const rose = hasAbility(shooter, 'rose-doolan') ? 1 : 0;
+  const rose = !ambush && hasAbility(shooter, 'rose-doolan') ? 1 : 0;
   const mustangs = targetCardsActive
     ? target.inPlay.filter((item) => item.key === 'mustang' || item.key === 'hideout').length
     : 0;
-  const paul = hasAbility(target, 'paul-regret') ? 1 : 0;
+  const paul = !ambush && hasAbility(target, 'paul-regret') ? 1 : 0;
   return Math.max(1, base - scopes - rose + mustangs + paul);
 }
 

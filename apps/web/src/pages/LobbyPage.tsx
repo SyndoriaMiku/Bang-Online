@@ -10,7 +10,7 @@ import { useSocket } from '../lib/socket';
 const EXPANSIONS: { name: string; detail: TranslationKey; ready?: boolean }[] = [
   { name: 'Dodge City', detail: 'lobby.expansion.dodge', ready: true },
   { name: 'Valley of Shadows', detail: 'lobby.expansion.valley', ready: true },
-  { name: 'Wild West Show', detail: 'lobby.expansion.wws' },
+  { name: 'Wild West Show', detail: 'lobby.expansion.wws', ready: true },
   { name: 'High Noon', detail: 'lobby.expansion.noon', ready: true },
 ];
 
@@ -22,10 +22,12 @@ export function LobbyPage() {
   const [dodgeCity, setDodgeCity] = useState(false);
   const [tvos, setTvos] = useState(false);
   const [highNoon, setHighNoon] = useState(false);
+  const [fistful, setFistful] = useState(false);
+  const [wws, setWws] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [errorCode, setErrorCode] = useState('');
   const [busy, setBusy] = useState(false);
-  const selectedPacks: PackId[] = ['basic', ...(dodgeCity ? (['dodge-city'] as PackId[]) : []), ...(tvos ? (['tvos'] as PackId[]) : []), ...(highNoon ? (['high-noon'] as PackId[]) : [])];
+  const selectedPacks: PackId[] = ['basic', ...(dodgeCity ? (['dodge-city'] as PackId[]) : []), ...(tvos ? (['tvos'] as PackId[]) : []), ...(highNoon ? (['high-noon'] as PackId[]) : []), ...(fistful ? (['fistful-of-cards'] as PackId[]) : []), ...(wws ? (['wws'] as PackId[]) : [])];
   const range = basicStartRange(mode, selectedPacks);
 
   async function handleCreate(event: FormEvent) {
@@ -102,6 +104,12 @@ export function LobbyPage() {
             </label>
             <label className="field inline-check">
               <span><input type="checkbox" checked={highNoon} onChange={(event) => setHighNoon(event.target.checked)} /> {t('lobby.addHighNoon')}</span>
+            </label>
+            <label className="field inline-check">
+              <span><input type="checkbox" checked={fistful} onChange={(event) => setFistful(event.target.checked)} /> {t('lobby.addFistful')}</span>
+            </label>
+            <label className="field inline-check">
+              <span><input type="checkbox" checked={wws} onChange={(event) => setWws(event.target.checked)} /> {t('lobby.addWws')}</span>
             </label>
             <p className="mode-availability">{t('lobby.basicAvailable', { min: range.min, max: range.max })}</p>
             <button className="btn btn-primary btn-wide" type="submit" disabled={busy || !connected}>

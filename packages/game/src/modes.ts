@@ -1,7 +1,7 @@
 export type ModeId = 'bang-classic' | 'ffa' | 'ffa-turbo';
 export type PackId = 'basic' | 'dodge-city' | 'tvos' | 'wws' | 'high-noon' | 'fistful-of-cards';
 
-export const READY_PACKS: PackId[] = ['basic', 'dodge-city', 'tvos', 'high-noon'];
+export const READY_PACKS: PackId[] = ['basic', 'dodge-city', 'tvos', 'high-noon', 'fistful-of-cards', 'wws'];
 export const EXPANSIONS_WITH_CHARACTERS: PackId[] = ['dodge-city', 'tvos'];
 
 export function draftOptionsForPacks(selectedPacks?: readonly string[] | null): number {
@@ -18,6 +18,8 @@ export function normalizeSelectedPacks(packs?: readonly string[] | null): PackId
   if (packs?.includes('dodge-city')) selected.push('dodge-city');
   if (packs?.includes('tvos')) selected.push('tvos');
   if (packs?.includes('high-noon')) selected.push('high-noon');
+  if (packs?.includes('fistful-of-cards')) selected.push('fistful-of-cards');
+  if (packs?.includes('wws')) selected.push('wws');
   return selected;
 }
 
