@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import type {
+  AccountChangeResult,
   InviteCode,
   PublicUser,
   RedeemResult,
@@ -20,6 +21,8 @@ function mapUser(row: Record<string, unknown>): User {
     passwordHash: String(row.password_hash),
     role: row.role as UserRole,
     createdAt: toIso(row.created_at as Date | string),
+    usernameChangedAt: row.username_changed_at ? toIso(row.username_changed_at as Date | string) : null,
+    passwordChangedAt: row.password_changed_at ? toIso(row.password_changed_at as Date | string) : null,
   };
 }
 
@@ -109,6 +112,83 @@ export class PgStore implements Store {
 
   async deleteSession(tokenHash: string): Promise<void> {
     await this.pool.query('DELETE FROM sessions WHERE token_hash = $1', [tokenHash]);
+  }
+
+  async changeUsername(input: { userId: string; expectedPasswordHash: string; username: string; now: string; cooldownMs: number }): Promise<AccountChangeResult> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await client.query('SELECT * FROM users WHERE id = $1 FOR UPDATE', [input.userId]);
+      const user = result.rows[0] ? mapUser(result.rows[0]) : null;
+      if (!user) {
+        await client.query('ROLLBACK');
+        return 'not_found';
+      }
+      if (user.passwordHash !== input.expectedPasswordHash) {
+        await client.query('ROLLBACK');
+        return 'password_changed';
+      }
+      if (user.usernameChangedAt && Date.parse(input.now) < Date.parse(user.usernameChangedAt) + input.cooldownMs) {
+        await client.query('ROLLBACK');
+        return 'cooldown';
+      }
+      const updated = await client.query(
+        'UPDATE users SET username = $1, username_changed_at = $2 WHERE id = $3 RETURNING id',
+        [input.username, input.now, input.userId],
+      );
+      if (!updated.rows[0]) {
+        await client.query('ROLLBACK');
+        return 'not_found';
+      }
+      await client.query('COMMIT');
+      return 'updated';
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      if ((error as { code?: string }).code === '23505') return 'username_taken';
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async changePassword(input: { userId: string; expectedPasswordHash: string; passwordHash: string; currentSessionTokenHash: string; now: string; cooldownMs: number }): Promise<{ result: AccountChangeResult; revokedSessionTokenHashes: string[] }> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await client.query('SELECT * FROM users WHERE id = $1 FOR UPDATE', [input.userId]);
+      const user = result.rows[0] ? mapUser(result.rows[0]) : null;
+      if (!user) {
+        await client.query('ROLLBACK');
+        return { result: 'not_found', revokedSessionTokenHashes: [] };
+      }
+      if (user.passwordHash !== input.expectedPasswordHash) {
+        await client.query('ROLLBACK');
+        return { result: 'password_changed', revokedSessionTokenHashes: [] };
+      }
+      if (user.passwordChangedAt && Date.parse(input.now) < Date.parse(user.passwordChangedAt) + input.cooldownMs) {
+        await client.query('ROLLBACK');
+        return { result: 'cooldown', revokedSessionTokenHashes: [] };
+      }
+      const updated = await client.query(
+        'UPDATE users SET password_hash = $1, password_changed_at = $2 WHERE id = $3 RETURNING id',
+        [input.passwordHash, input.now, input.userId],
+      );
+      if (!updated.rows[0]) {
+        await client.query('ROLLBACK');
+        return { result: 'not_found', revokedSessionTokenHashes: [] };
+      }
+      const deleted = await client.query<{ token_hash: string }>(
+        'DELETE FROM sessions WHERE user_id = $1 AND token_hash <> $2 RETURNING token_hash',
+        [input.userId, input.currentSessionTokenHash],
+      );
+      await client.query('COMMIT');
+      return { result: 'updated', revokedSessionTokenHashes: deleted.rows.map((row) => row.token_hash) };
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   async createInvite(input: {

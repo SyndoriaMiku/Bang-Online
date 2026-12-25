@@ -8,6 +8,9 @@ const AUTH_KEYS: Record<string, TranslationKey> = {
   USERNAME_TAKEN: 'error.auth.USERNAME_TAKEN',
   INVALID_CREDENTIALS: 'error.auth.INVALID_CREDENTIALS',
   UNAUTHORIZED: 'error.auth.UNAUTHORIZED',
+  PASSWORD_MISMATCH: 'error.auth.PASSWORD_MISMATCH',
+  ACCOUNT_COOLDOWN: 'error.auth.ACCOUNT_COOLDOWN',
+  ACCOUNT_CHANGED: 'error.auth.ACCOUNT_CHANGED',
 };
 
 const ROOM_KEYS: Record<string, TranslationKey> = {
