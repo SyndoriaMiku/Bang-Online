@@ -13,7 +13,7 @@ export function AdminUiTestScreen({ mode, onModeChange }: { mode: AdminUiTestFix
   const { room, payload, userId } = createAdminUiTestFixture(mode);
 
   return <section className="admin-ui-test">
-    <header className="page-head"><div><h1>{t('admin.uiTestTitle')}</h1><p className="hint">{t('admin.uiTestDescription')}</p></div></header>
+    <header className="page-head"><div><h1>{t('admin.uiTestTitle')}</h1></div></header>
     <div className="admin-ui-test-controls" role="group" aria-label={t('admin.uiTestModes')}>
       <button type="button" className={`btn ${mode === 'table' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={mode === 'table'} onClick={() => onModeChange('table')}>{t('admin.uiTestTable')}</button>
       <button type="button" className={`btn ${mode === 'pending' ? 'btn-primary' : 'btn-secondary'}`} aria-pressed={mode === 'pending'} onClick={() => onModeChange('pending')}>{t('admin.uiTestPending')}</button>
