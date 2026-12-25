@@ -10,6 +10,7 @@ import { LobbyPage } from './pages/LobbyPage';
 
 const RoomPage = lazy(() => import('./pages/RoomPage').then((module) => ({ default: module.RoomPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then((module) => ({ default: module.AdminPage })));
+const AdminUiTestPage = lazy(() => import('./pages/AdminUiTestPage').then((module) => ({ default: module.AdminUiTestPage })));
 
 function AppRoutes() {
   return (
@@ -22,6 +23,7 @@ function AppRoutes() {
           <Route path="/room" element={<RoomPage />} />
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<AdminPage />} />
+            <Route path="/admin/ui-test" element={<AdminUiTestPage />} />
           </Route>
         </Route>
       </Route>

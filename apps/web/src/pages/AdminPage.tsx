@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
 import type { AuthUser } from '@bang/game';
 import { ApiError, api } from '../lib/api';
 import { localizedErrorMessage } from '../lib/errors';
@@ -143,6 +144,7 @@ export function AdminPage() {
         <div>
           <h1>{t('admin.title')}</h1>
           <p className="hint">{t('admin.description')}</p>
+          <Link className="btn btn-secondary btn-small" to="/admin/ui-test">{t('admin.uiTestLink')}</Link>
         </div>
       </header>
 
