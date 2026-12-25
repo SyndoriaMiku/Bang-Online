@@ -4,11 +4,11 @@ import { getSeatViewForPlayer } from './seatView';
 
 const sheriff: PublicPlayerView = {
   userId: 'sheriff', username: 'sheriff', seat: 0, alive: true, hp: 5, maxHp: 5,
-  characterIds: ['bart-cassidy'], role: 'sheriff', handCount: 3, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], hasDrafted: true,
+  characterIds: ['bart-cassidy'], role: 'sheriff', handCount: 3, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], ghost: false, leftTable: false, hasDrafted: true,
 };
 const outlaw: PublicPlayerView = {
   userId: 'outlaw', username: 'outlaw', seat: 1, alive: true, hp: 4, maxHp: 4,
-  characterIds: ['willy-the-kid'], role: null, handCount: 4, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], hasDrafted: true,
+  characterIds: ['willy-the-kid'], role: null, handCount: 4, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], ghost: false, leftTable: false, hasDrafted: true,
 };
 const view: GameView = {
   mode: 'bang-classic', phase: 'playing', version: 3,

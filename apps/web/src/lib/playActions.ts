@@ -8,7 +8,7 @@ export interface PlaySelection {
   discardCardId?: string;
 }
 
-const COST_KEYS = new Set(['brawl', 'rag_time', 'springfield', 'tequila', 'whisky']);
+const COST_KEYS = new Set(['brawl', 'rag_time', 'springfield', 'tequila', 'whisky', 'mira']);
 const TARGET_MODE_KEYS = new Set(['panic', 'cat_balou', 'rag_time', 'conestoga', 'can_can']);
 
 export function buildPlayAction(view: GameView, card: CardInstance, selection: PlaySelection): GameAction | null {

@@ -36,6 +36,8 @@ export function getGameView(state: GameState, userId: string): GameView {
     bangUsedThisTurn: player.bangUsedThisTurn,
     copiedCharacterId: player.copiedCharacterId,
     drawnCharacterIds: [...player.drawnCharacterIds],
+    ghost: player.ghost,
+    leftTable: player.leftTable,
     hasDrafted: player.draftChosen !== null,
   }));
 

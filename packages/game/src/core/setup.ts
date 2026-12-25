@@ -75,6 +75,8 @@ export function createGame(options: GameOptions): GameState {
     flintWestwoodUsedThisTurn: false,
     blackFlowerUsedThisTurn: false,
     derSpotUsedThisTurn: false,
+    ghost: false,
+    leftTable: false,
     draftOptions: characterDeck
       .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),

@@ -82,6 +82,8 @@ export interface PlayerState {
   flintWestwoodUsedThisTurn: boolean;
   blackFlowerUsedThisTurn: boolean;
   derSpotUsedThisTurn: boolean;
+  ghost: boolean;
+  leftTable: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }
@@ -91,6 +93,9 @@ export interface BangRespondPending {
   playerId: string;
   sourcePlayerId: string;
   sourceCardId: string;
+  sourceCardKey?: string;
+  damageAmount?: number;
+  fanning?: { firstTargetId: string; sourceCardId: string };
   requiresMisses: number;
   missesSoFar: number;
   barrelsUsed: string[];
@@ -238,6 +243,68 @@ export interface LeeVanKliffPending {
   targetCardId?: string;
 }
 
+export interface BandidosChoicePending {
+  kind: 'bandidos_choice';
+  playerId: string;
+  actorId: string;
+  queue: string[];
+}
+
+export interface PokerDiscardPending {
+  kind: 'poker_discard';
+  playerId: string;
+  pokerPlayerId: string;
+  queue: string[];
+  actorQueue?: string[];
+  discarded: CardInstance[];
+}
+
+export interface PokerTakePending {
+  kind: 'poker_take';
+  playerId: string;
+  cards: CardInstance[];
+  available: number;
+}
+
+export interface SalvoOfferPending {
+  kind: 'salvo_offer';
+  playerId: string;
+  targetId: string;
+  sourcePlayerId: string | null;
+  sourceCardId?: string;
+  damageAmount: number;
+  remainingDamage: number;
+  reason: string;
+  queue: string[];
+}
+
+export interface SavedChoicePending {
+  kind: 'saved_choice';
+  playerId: string;
+  savedId: string;
+  targetId: string;
+  sourcePlayerId: string | null;
+  sourceCardId?: string;
+  reason: string;
+  remainingDamage: number;
+}
+
+export interface ShotgunDiscardPending {
+  kind: 'shotgun_discard';
+  playerId: string;
+  sourcePlayerId: string;
+  sourceCardId: string;
+  nextBang?: BangRespondPending;
+}
+
+export interface FanningTargetPending {
+  kind: 'fanning_target';
+  playerId: string;
+  sourceCardId: string;
+  firstTargetId: string;
+  targets: string[];
+}
+
 export type PendingState =
   | BangRespondPending
   | DuelPending
@@ -258,7 +325,14 @@ export type PendingState =
   | LemonadeJimPending
   | MickDefenderPending
   | YoulGrinnerGiftPending
-  | LeeVanKliffPending;
+  | LeeVanKliffPending
+  | BandidosChoicePending
+  | PokerDiscardPending
+  | PokerTakePending
+  | SalvoOfferPending
+  | SavedChoicePending
+  | ShotgunDiscardPending
+  | FanningTargetPending;
 
 export type HenryResumeOp =
   | { type: 'steal_hand'; actorId: string; targetId: string; reason: string; after?: 'jesse_draw' }
@@ -271,6 +345,8 @@ export type Frame =
   | { kind: 'start_turn'; seat?: number; fromSeat?: number }
   | { kind: 'dynamite_check'; playerId: string; turnId: number }
   | { kind: 'jail_check'; playerId: string; turnId: number }
+  | { kind: 'rattlesnake_check'; playerId: string; turnId: number }
+  | { kind: 'fanning_next'; playerId: string; sourceCardId: string; firstTargetId: string }
   | { kind: 'draw_phase'; playerId: string; turnId: number }
   | { kind: 'draw_phase_resolve'; playerId: string; turnId: number; modifier: DrawModifier }
   | { kind: 'molly_duel_draw'; draws: Record<string, number> }
@@ -352,6 +428,15 @@ export type GameAction =
   | { type: 'mick_defender_choice'; useMissed: boolean; cardId?: string }
   | { type: 'youl_grinner_gift'; cardId: string }
   | { type: 'lee_van_kliff_choice'; cardId?: string }
+  | { type: 'bandidos_choice'; choice: 'discard' | 'lose_life'; cardIds?: string[] }
+  | { type: 'poker_discard'; cardId: string }
+  | { type: 'poker_take'; cardIds: string[] }
+  | { type: 'fuga_respond'; cardId: string }
+  | { type: 'salvo_play'; cardId: string }
+  | { type: 'salvo_skip' }
+  | { type: 'saved_choice'; choice: 'hand' | 'deck' }
+  | { type: 'shotgun_discard'; cardId: string }
+  | { type: 'fanning_target'; targetId: string }
   | {
       type: 'pat_brennan_choice';
       choice: 'deck' | 'inPlay';
@@ -417,6 +502,8 @@ export interface PublicPlayerView {
   bangUsedThisTurn: number;
   copiedCharacterId: string | null;
   drawnCharacterIds: string[];
+  ghost: boolean;
+  leftTable: boolean;
   hasDrafted: boolean;
 }
 

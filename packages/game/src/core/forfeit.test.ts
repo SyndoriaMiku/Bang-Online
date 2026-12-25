@@ -21,6 +21,7 @@ describe('forfeitPlayer', () => {
     const result = forfeitPlayer(state, 'u1');
     const leaver = result.state.players.find((player) => player.userId === 'u1')!;
     expect(leaver.alive).toBe(false);
+    expect(leaver.leftTable).toBe(true);
     expect(leaver.hp).toBe(0);
     expect(leaver.hand).toHaveLength(0);
     expect(leaver.inPlay).toHaveLength(0);

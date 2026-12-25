@@ -6,7 +6,7 @@ import { card } from './testUtils';
 function player(userId: string, seat: number, overrides: Partial<PublicPlayerView> = {}): PublicPlayerView {
   return {
     userId, username: userId, seat, alive: true, hp: 4, maxHp: 4, characterIds: [], role: null,
-    handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], hasDrafted: true, ...overrides,
+    handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], ghost: false, leftTable: false, hasDrafted: true, ...overrides,
   };
 }
 

@@ -5,7 +5,7 @@ import { buildPlayAction } from './playActions';
 
 const player: PublicPlayerView = {
   userId: 'u1', username: 'an', seat: 0, alive: true, hp: 4, maxHp: 4,
-  characterIds: [], role: null, handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], hasDrafted: true,
+  characterIds: [], role: null, handCount: 2, inPlay: [], bangUsedThisTurn: 0, copiedCharacterId: null, drawnCharacterIds: [], ghost: false, leftTable: false, hasDrafted: true,
 };
 const game: GameView = {
   mode: 'ffa', phase: 'playing', version: 1,
