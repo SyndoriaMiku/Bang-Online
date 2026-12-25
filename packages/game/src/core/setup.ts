@@ -91,6 +91,7 @@ export function createGame(options: GameOptions): GameState {
     ghostTownGhost: false,
     cardsPlayedThisTurn: 0,
     eventShowdown: false,
+    skipNextTurn: false,
     draftOptions: characterDeck
       .slice(seat * draftOptions, (seat + 1) * draftOptions)
       .map((id) => id),

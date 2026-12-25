@@ -1418,6 +1418,9 @@ function resolveBangAttempt(
     if (pending.fanning) {
       state.stack.push({ kind: 'fanning_next', playerId: pending.sourcePlayerId, sourceCardId: pending.sourceCardId, firstTargetId: pending.playerId });
     }
+    if ((pending.fistfulRemaining ?? 0) > 1) {
+      state.stack.push({ kind: 'fistful_next', playerId: pending.playerId, remaining: (pending.fistfulRemaining ?? 1) - 1 });
+    }
     return;
   }
   state.pending = pending;
@@ -1442,6 +1445,9 @@ function handleBangRespond(
     }
     if (pending.fanning) {
       state.stack.push({ kind: 'fanning_next', playerId: pending.sourcePlayerId, sourceCardId: pending.sourceCardId, firstTargetId: pending.playerId });
+    }
+    if ((pending.fistfulRemaining ?? 0) > 1) {
+      state.stack.push({ kind: 'fistful_next', playerId: pending.playerId, remaining: (pending.fistfulRemaining ?? 1) - 1 });
     }
     state.stack.push({
       kind: 'damage',
@@ -2905,6 +2911,9 @@ function handlePlayCard(
   const def = CARD_DEFINITIONS[card.key];
   if (!def) throw new GameError('CARD_UNPLAYABLE');
   if (!fromInPlay) actor.cardsPlayedThisTurn += 1;
+  if (eventActive(state, 'sacagaway')) {
+    addEvent(events, 'hand_revealed', { playerId: actor.userId, cards: [...actor.hand] });
+  }
   const target = action.targetId ? playerById(state, action.targetId) : undefined;
   if (eventActive(state, 'the-judge') && (def.color === 'green' || def.equippable || card.key === 'fantasma')) {
     throw new GameError('CARD_UNPLAYABLE');
@@ -3066,6 +3075,17 @@ function handlePlayCard(
       }
     }
     startBangEffect(state, actor, target, card, aimExtra ? { damageAmount: 2, sourceCardKey: 'mira' } : {});
+    if (!aimExtra && eventActive(state, 'sniper') && state.pending?.kind === 'bang_respond') {
+      const extraIndex = actor.hand.findIndex((c) => c.id !== card.id && isBangLikeCard(actor, c));
+      if (extraIndex >= 0) {
+        const [extra] = actor.hand.splice(extraIndex, 1);
+        if (extra) {
+          state.discard.push(extra);
+          addEvent(events, 'card_played', { playerId: actor.userId, card: extra, as: 'bang', reason: 'sniper' });
+          state.pending.requiresMisses = 2;
+        }
+      }
+    }
     return;
   }
 
@@ -4059,6 +4079,11 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
         player.maxHp = 0;
         addEvent(events, 'ghost_entered', { playerId: player.userId, reason: 'ghost-town' });
       }
+      if (player.skipNextTurn) {
+        player.skipNextTurn = false;
+        state.stack.push({ kind: 'start_turn', fromSeat: seat });
+        return;
+      }
       state.currentSeat = seat;
       state.turnId += 1;
       state.turnStep = 'start';
@@ -4082,6 +4107,11 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
       }
       if (eventActive(state, 'high-noon') && player.alive && !player.ghost) {
         applyDamage(state, events, player, 1, null, undefined, 'high-noon');
+      }
+      if (eventActive(state, 'a-fistful-of-cards') && player.alive && !player.ghost && player.hand.length > 0) {
+        const bangCard: CardInstance = { id: 'event-fistful', key: 'bang', suit: 'clubs', rank: '2' };
+        startBangEffect(state, player, player, bangCard, { sourceCardKey: 'bang' });
+        if (state.pending?.kind === 'bang_respond') state.pending.fistfulRemaining = player.hand.length;
       }
       if (eventActive(state, 'darling-valentine') && player.alive && !player.ghost && player.hand.length > 0) {
         const count = player.hand.length;
@@ -4116,6 +4146,16 @@ function processFrame(state: GameState, events: GameEvent[], frame: Frame): void
         addEvent(events, 'life_lost', { playerId: player.userId, amount: 1, reason: 'rattlesnake' });
         applyDamage(state, events, player, 1, null, undefined, 'rattlesnake');
       }
+      return;
+    }
+
+    case 'fistful_next': {
+      if (state.phase === 'finished') return;
+      const target = playerById(state, frame.playerId);
+      if (!target || !target.alive || target.ghost) return;
+      const bangCard: CardInstance = { id: `event-bang-${frame.remaining}`, key: 'bang', suit: 'clubs', rank: '2' };
+      startBangEffect(state, target, target, bangCard, { sourceCardKey: 'bang' });
+      if (state.pending?.kind === 'bang_respond') state.pending.fistfulRemaining = frame.remaining;
       return;
     }
 
@@ -4453,6 +4493,20 @@ function handleMainAction(
   }
   if (action.type === 'character_ability') {
     handleCharacterAbility(state, events, actor, action);
+    return;
+  }
+  if (action.type === 'lady_rose_swap') {
+    if (!eventActive(state, 'lady-rose-of-texas')) throw new GameError('INVALID_ACTION');
+    const n = state.players.length;
+    const rightSeat = (actor.seat - 1 + n) % n;
+    const other = state.players[rightSeat];
+    if (!other || !other.alive || other.userId === actor.userId) throw new GameError('INVALID_TARGET');
+    const actorSeat = actor.seat;
+    actor.seat = other.seat;
+    other.seat = actorSeat;
+    state.currentSeat = actor.seat;
+    other.skipNextTurn = true;
+    addEvent(events, 'ability_triggered', { playerId: actor.userId, ability: 'lady-rose-of-texas', targetId: other.userId });
     return;
   }
   throw new GameError('INVALID_ACTION');

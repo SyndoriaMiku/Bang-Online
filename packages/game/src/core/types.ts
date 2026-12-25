@@ -88,6 +88,7 @@ export interface PlayerState {
   ghostTownGhost: boolean;
   cardsPlayedThisTurn: number;
   eventShowdown: boolean;
+  skipNextTurn: boolean;
   draftOptions: string[];
   draftChosen: string[] | null;
 }
@@ -100,6 +101,7 @@ export interface BangRespondPending {
   sourceCardKey?: string;
   damageAmount?: number;
   fanning?: { firstTargetId: string; sourceCardId: string };
+  fistfulRemaining?: number;
   requiresMisses: number;
   missesSoFar: number;
   barrelsUsed: string[];
@@ -390,6 +392,7 @@ export type Frame =
   | { kind: 'jail_check'; playerId: string; turnId: number }
   | { kind: 'rattlesnake_check'; playerId: string; turnId: number }
   | { kind: 'fanning_next'; playerId: string; sourceCardId: string; firstTargetId: string }
+  | { kind: 'fistful_next'; playerId: string; remaining: number }
   | { kind: 'draw_phase'; playerId: string; turnId: number }
   | { kind: 'draw_phase_resolve'; playerId: string; turnId: number; modifier: DrawModifier }
   | { kind: 'molly_duel_draw'; draws: Record<string, number> }
@@ -492,6 +495,7 @@ export type GameAction =
   | { type: 'ranch_choice'; cardIds: string[] }
   | { type: 'peyote_guess'; color: 'red' | 'black' }
   | { type: 'russian_roulette_choice'; choice: 'play_missed' | 'take_damage'; cardId?: string }
+  | { type: 'lady_rose_swap' }
   | {
       type: 'pat_brennan_choice';
       choice: 'deck' | 'inPlay';
