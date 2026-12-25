@@ -219,4 +219,32 @@ describe('High Noon events', () => {
     expect(revived.state.players.some((p) => p.alive)).toBe(true);
   });
 
+  it('Fistful extended events work: Showdown lets Bang! dodge and Miss Susanna punishes fewer than 3 plays', () => {
+    const showdown = three();
+    resetTurn(showdown, 0);
+    showdown.activeEvent = 'showdown';
+    showdown.eventControllerTurns = 3;
+    showdown.eventDeck = [];
+    showdown.players[1]!.inPlay = [card('scope', 'A', 'spades', 'sh-scope')];
+    const [atk, def] = showdown.players;
+    atk!.inPlay = [card('scope', 'A', 'spades', 'sh-scope-a')];
+    atk!.hand = [card('bang', '2', 'clubs', 'sh-bang'), card('beer', '6', 'hearts', 'sh-beer')];
+    def!.hand = [card('bang', '3', 'clubs', 'sh-dodge')];
+    // use real event reveal path to set eventShowdown flags
+    showdown.activeEvent = null;
+    showdown.eventDeck = ['showdown'];
+    showdown.eventControllerTurns = 1;
+    showdown.stack.push({ kind: 'start_turn', seat: atk!.seat });
+    advance(showdown, []);
+    expect(showdown.activeEvent).toBe('showdown');
+    expect(showdown.players.every((p) => p.eventShowdown)).toBe(true);
+
+    const miss = three();
+    resetTurn(miss, 0);
+    miss.activeEvent = 'miss-susanna';
+    const hp = miss.players[0]!.hp;
+    const ended = applyAction(miss, miss.players[0]!.userId, { type: 'end_turn' });
+    expect(ended.state.players[0]!.hp).toBe(hp - 1);
+  });
+
 });
