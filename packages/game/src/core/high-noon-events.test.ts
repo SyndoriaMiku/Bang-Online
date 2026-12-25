@@ -234,7 +234,7 @@ describe('High Noon events', () => {
     showdown.activeEvent = null;
     showdown.eventDeck = ['showdown'];
     showdown.eventControllerTurns = 1;
-    showdown.stack.push({ kind: 'start_turn', seat: atk!.seat });
+    showdown.stack.push({ kind: 'start_turn', seat: showdown.players.find((p) => p.seat === showdown.eventControllerSeat)!.seat });
     advance(showdown, []);
     expect(showdown.activeEvent).toBe('showdown');
     expect(showdown.players.every((p) => p.eventShowdown)).toBe(true);

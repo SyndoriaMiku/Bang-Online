@@ -85,7 +85,8 @@ function baseDrawCountForState(state: GameState): number {
 
 function syncEventFlags(state: GameState): void {
   const disabled = eventActive(state, 'hangover');
-  for (const player of state.players) player.abilitiesDisabled = disabled;
+  const showdown = eventActive(state, 'showdown');
+  for (const player of state.players) { player.abilitiesDisabled = disabled; player.eventShowdown = showdown; }
 }
 
 function revealNextEvent(state: GameState, events: GameEvent[]): void {
@@ -292,6 +293,7 @@ function hasValidBangCard(player: PlayerState): boolean {
 }
 
 function isBangLikeCard(player: PlayerState, card: CardInstance): boolean {
+  if (player.eventShowdown) return true;
   return card.key === 'bang' || (isCalamityJanet(player) && card.key === 'missed');
 }
 
@@ -305,6 +307,7 @@ function isBrownCard(card: CardInstance): boolean {
 
 function isMissedLikeCard(player: PlayerState, card: CardInstance): boolean {
   return (
+    (player.eventShowdown && card.key === 'bang') ||
     card.key === 'missed' ||
     card.key === 'dodge' ||
     card.key === 'chay_nguoc' ||
@@ -3006,7 +3009,7 @@ function handlePlayCard(
     return;
   }
 
-  if (card.key === 'bang' || (card.key === 'missed' && isCalamityJanet(actor))) {
+  if (card.key === 'bang' || (card.key === 'missed' && isCalamityJanet(actor)) || (actor.eventShowdown && Boolean(action.targetId) && !['beer','saloon','stagecoach','wells_fargo','general_store','fantasma','missed'].includes(card.key))) {
     if (!target || !target.alive || target.userId === actor.userId) {
       throw new GameError('INVALID_TARGET');
     }
