@@ -33,6 +33,7 @@ function LayoutContent() {
         </NavLink>
         <nav className="topbar-nav" aria-label={t('nav.main')}>
           <NavLink to="/lobby">{t('nav.lobby')}</NavLink>
+          <NavLink to="/account">{t('nav.account')}</NavLink>
           {user?.role === 'admin' && <NavLink to="/admin">{t('nav.admin')}</NavLink>}
         </nav>
         <div className="topbar-user">
@@ -41,7 +42,7 @@ function LayoutContent() {
             <span className="status-dot" aria-hidden="true" />
             {connected ? t('nav.connected') : t('nav.reconnecting')}
           </span>
-          <span className="user-name">{user?.username}</span>
+          <NavLink className="user-name" to="/account">{user?.username}</NavLink>
           <button className="btn btn-quiet btn-small" onClick={handleLogout}>
             {t('nav.logout')}
           </button>
