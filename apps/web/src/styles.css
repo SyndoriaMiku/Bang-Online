@@ -429,6 +429,13 @@ input::placeholder { color: #8c8067; }
   .topbar-user .connection-pill { padding: .3rem; font-size: 0; }
   .topbar-user .status-dot { width: 8px; height: 8px; }
 }
+@media (min-width: 768px) and (max-width: 1150px) {
+  .table-layout { grid-template-columns: 184px minmax(0,1fr); }
+  .table-preview-rail { min-height: 300px; max-height: min(760px,calc(100vh - 130px)); padding: .6rem; }
+  .table-preview-rail>.playing-card { width: min(100%,160px); }
+  .log-drawer { display: none; }
+  .log-drawer.is-open { display: block; position: fixed; z-index: 60; top: 5rem; right: 1rem; width: min(330px,calc(100vw - 2rem)); max-height: min(70vh,560px); overflow-y: auto; border: 1px solid rgba(241,202,114,.35); border-radius: 8px; background: rgba(20,32,27,.98); box-shadow: 0 18px 42px rgba(0,0,0,.45); }
+}
 @media (max-width: 900px) {
   .table-layout { grid-template-columns: 170px minmax(0,1fr); }
   .table-preview-rail { min-height: 260px; max-height: min(760px,calc(100vh - 130px)); padding: .55rem; }
