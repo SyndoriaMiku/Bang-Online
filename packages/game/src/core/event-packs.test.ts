@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GameError, advance, applyAction, createGame, type GameEvent, type GameState } from '../index';
+import { GameError, advance, applyAction, createGame, forfeitPlayer, type GameEvent, type GameState } from '../index';
 import { card, createPlayState, resetTurn } from './testUtils';
 
 function three(): GameState {
@@ -575,6 +575,33 @@ describe('Darling Valentine, Sacagaway and Miss Susanna', () => {
 });
 
 describe('Camposanto (Bone Orchard)', () => {
+  it('does not revive a forfeited player when Bone Orchard advances through their seat', () => {
+    const state = three();
+    wws(state, 'bone-orchard');
+    state.eventDeck = [];
+    state.eventControllerTurns = 3;
+    const forfeited = forfeitPlayer(state, 'u2').state;
+    forfeited.currentSeat = 0;
+    forfeited.stack = [{ kind: 'start_turn', fromSeat: 0 }];
+    advance(forfeited, []);
+    expect(forfeited.players[1]).toMatchObject({ alive: false, hp: 0, leftTable: true });
+    expect(forfeited.currentSeat).toBe(2);
+  });
+
+  it('does not ghost a forfeited player when Ghost Town advances through their seat', () => {
+    const state = three();
+    wws(state, 'ghost-town');
+    state.eventDeck = [];
+    state.eventControllerTurns = 3;
+    const forfeited = forfeitPlayer(state, 'u2').state;
+    forfeited.currentSeat = 0;
+    forfeited.stack = [{ kind: 'start_turn', fromSeat: 0 }];
+    const events: GameEvent[] = [];
+    advance(forfeited, events);
+    expect(forfeited.players[1]).toMatchObject({ alive: false, hp: 0, leftTable: true, ghost: false });
+    expect(eventsByType(events, 'ghost_entered')).toHaveLength(0);
+    expect(forfeited.currentSeat).toBe(2);
+  });
   it('revives a dead player at the start of their turn and includes dead players in turn order while active', () => {
     const state = three();
     wws(state, 'bone-orchard');
@@ -727,6 +754,19 @@ describe('Helena Zontero and Dorothy Rage', () => {
 });
 
 describe('Wild West Show victory condition', () => {
+  it('still rewards the Sheriff with three cards for eliminating an Outlaw', () => {
+    const state = sized(5, undefined, 'bang-classic');
+    wws(state, 'wild-west-show');
+    const sheriff = state.players.find((player) => player.role === 'sheriff')!;
+    const outlaw = state.players.find((player) => player.role === 'outlaw')!;
+    sheriff.hand = [];
+    outlaw.hp = 1;
+    state.deck = Array.from({ length: 5 }, (_, i) => card('missed', '2', 'clubs', `wws-kill-${i}`));
+    state.stack = [{ kind: 'damage', targetId: outlaw.userId, amount: 1, sourcePlayerId: sheriff.userId, reason: 'bang' }];
+    advance(state, []);
+    expect(sheriff.hand).toHaveLength(3);
+    expect(outlaw.alive).toBe(false);
+  });
   it('continues while two players remain even if the Sheriff side would normally have won, and ends when one remains', () => {
     const state = sized(5, undefined, 'bang-classic');
     wws(state, 'wild-west-show');
@@ -826,6 +866,7 @@ describe('Ricochet', () => {
     state.players[1]!.hand = [card('missed', '4', 'spades', 'ric-miss')];
     const attack = applyAction(state, 'u1', { type: 'ricochet_attack', cardId: 'ric-bang', targetPlayerId: 'u2', targetCardId: 'ric-scope' });
     expect(attack.state.players[0]!.bangUsedThisTurn).toBe(0);
+    expect(attack.state.players[1]!.hp).toBe(state.players[1]!.hp);
     expect(attack.state.players[0]!.hand.map((c) => c.id)).toEqual(['ric-normal']);
     expect(attack.state.discard.map((c) => c.id)).toContain('ric-bang');
     expect(attack.state.pending).toMatchObject({ kind: 'bang_respond', playerId: 'u2', requiresMisses: 1, ricochetCardId: 'ric-scope', ricochetOwnerId: 'u2' });
@@ -846,6 +887,7 @@ describe('Ricochet', () => {
     const attack = applyAction(state, 'u1', { type: 'ricochet_attack', cardId: 'ric-bang2', targetPlayerId: 'u3', targetCardId: 'ric-winch' });
     const passed = applyAction(attack.state, 'u3', { type: 'bang_respond', choice: 'pass' });
     expect(passed.state.players[2]!.inPlay).toEqual([]);
+    expect(passed.state.players[2]!.hp).toBe(state.players[2]!.hp);
     expect(passed.state.discard.map((c) => c.id)).toContain('ric-winch');
     expect(passed.state.currentSeat).toBe(0);
     expect(passed.state.turnStep).toBe('play');
