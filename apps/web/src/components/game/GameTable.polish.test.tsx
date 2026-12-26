@@ -21,6 +21,7 @@ describe('polished game table presentation', () => {
   it('keeps a fixed preview rail and single hand back with count for every player', () => {
     const html = renderTable();
     expect(html).toContain('table-preview-rail');
+    expect(html).toContain('seat-horizontal');
     expect(html).not.toContain('preview-panel');
     expect(html).not.toContain('preview-placeholder');
     expect(html).toContain('Lượt của bạn');
