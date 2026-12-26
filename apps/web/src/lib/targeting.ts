@@ -166,7 +166,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
 
   if (card.key === 'cat_balou') {
     return targetable
-      .filter((player) => player.alive && player.handCount > 0 || player.inPlay.length > 0)
+      .filter((player) => player.alive && (player.handCount > 0 || player.inPlay.length > 0))
       .map((player) => ({
         ...player,
         availableModes: [
@@ -190,7 +190,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   if (card.key === 'springfield') return others;
   if (card.key === 'rag_time' || card.key === 'conestoga') {
     return targetable
-      .filter((player) => player.alive && player.handCount > 0 || player.inPlay.length > 0)
+      .filter((player) => player.alive && (player.handCount > 0 || player.inPlay.length > 0))
       .map((player) => ({
         ...player,
         availableModes: [
@@ -201,7 +201,7 @@ export function getPlayTargetCandidates(view: GameView, card: CardInstance): Tar
   }
   if (card.key === 'can_can') {
     return targetable
-      .filter((player) => player.alive && player.handCount > 0 || player.inPlay.length > 0)
+      .filter((player) => player.alive && (player.handCount > 0 || player.inPlay.length > 0))
       .map((player) => ({
         ...player,
         availableModes: [

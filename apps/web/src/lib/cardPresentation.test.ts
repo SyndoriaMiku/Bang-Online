@@ -10,7 +10,7 @@ describe('cardPresentation', () => {
       expect(CARD_LABELS[key]!.length).toBeGreaterThan(1);
     }
     expect(SUIT_SYMBOLS).toEqual({ spades: '♠', hearts: '♥', diamonds: '♦', clubs: '♣' });
-    expect(CARD_LABELS.bang).toBe('Bắn!');
+    expect(CARD_LABELS.bang).toBe('Bang!');
     expect(CARD_LABELS.beer).toBe('Bia');
     expect(CARD_LABELS.missed).toBe('Né!');
   });

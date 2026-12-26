@@ -13,7 +13,7 @@ import {
 
 describe('localized Basic card and character presentation', () => {
   it('keeps Vietnamese defaults', () => {
-    expect(getCardLabel('bang')).toBe('Bắn!');
+    expect(getCardLabel('bang')).toBe('Bang!');
     expect(getCharacterName('sid-ketchum')).toBe('Sid Ketchum');
     expect(getModeLabel('bang-classic', 'vi')).toBe('Bang! gốc');
   });
@@ -49,7 +49,7 @@ describe('localized Basic card and character presentation', () => {
   });
 
   it('keeps the existing exported Vietnamese label map compatible', () => {
-    expect(CARD_LABELS.bang).toBe('Bắn!');
+    expect(CARD_LABELS.bang).toBe('Bang!');
     expect(CARD_LABELS.missed).toBe('Né!');
   });
 });

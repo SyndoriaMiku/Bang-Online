@@ -38,7 +38,7 @@ describe('CardTile rebuilt frame', () => {
     expect(html).toContain('card-content-icons');
     expect(html).toContain('card-formula-svg');
     expect(html).not.toContain('class="card-description"');
-    expect(html).toContain('aria-label="Bắn! 8♠ — Bắn một người chơi trong tầm');
+    expect(html).toContain('aria-label="Bang! 8♠ — Bắn một người chơi trong tầm');
   });
 
   it('shows the localized rule text for text-only cards', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyAction, getGameView } from '../index';
+import { applyAction, filterEventsForUser, getGameView } from '../index';
 import { card, createPlayState, execute, resetTurn } from './testUtils';
 
 describe('base character abilities', () => {
@@ -71,6 +71,34 @@ describe('base character abilities', () => {
     });
     expect(blackSecond.players[0]!.hand).toHaveLength(7);
     expect(blackSecond.deck[0]!.id).toBe('bb3');
+  });
+
+  it('Black Jack reveals the second drawn card publicly to every player', () => {
+    const state = createPlayState({
+      mode: 'ffa',
+      playerCount: 2,
+      chars: [['plain-0'], ['black-jack']],
+    });
+    resetTurn(state, 0);
+    const [p0, p1] = state.players;
+    p0!.hand = [];
+    p1!.hand = [];
+    state.deck = [
+      card('missed', '2', 'clubs', 'bj-first'),
+      card('beer', '6', 'hearts', 'bj-second'),
+      card('missed', '3', 'clubs', 'bj-extra'),
+    ];
+    const result = applyAction(state, p0!.userId, { type: 'end_turn' });
+    const reveal = result.events.find((event) => event.type === 'card_revealed' && event.reason === 'black-jack');
+    expect(reveal?.visibility).toBe('public');
+    expect((reveal?.card as { id?: string } | undefined)?.id).toBe('bj-second');
+    for (const player of result.state.players) {
+      const visible = filterEventsForUser(result.events, player.userId)
+        .filter((event) => event.type === 'card_revealed' && event.reason === 'black-jack');
+      expect(visible).toHaveLength(1);
+      expect((visible[0]?.card as { id?: string } | undefined)?.id).toBe('bj-second');
+    }
+    expect(result.state.players[1]!.hand.map((cardItem) => cardItem.id)).toEqual(['bj-first', 'bj-second', 'bj-extra']);
   });
 
   it('Calamity Janet can play Missed as Bang (counting toward limit) and Bang as Missed', () => {
