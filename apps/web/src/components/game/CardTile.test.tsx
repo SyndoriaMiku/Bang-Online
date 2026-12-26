@@ -66,7 +66,8 @@ describe('CardTile rebuilt frame', () => {
     expect(html).toContain('card-artwork-image');
     expect(html).toContain('card-corner');
     expect(html).not.toContain('card-content');
-    expect(html).toContain('title="Hồi 1 máu');
+    expect(html).not.toContain('title=');
+    expect(html).toContain('aria-label="Bia 6♥ — Hồi 1 máu');
   });
 
   it('falls back to a suit face when artwork is unavailable', () => {

@@ -79,7 +79,7 @@ const CARD_EN: Record<string, string> = {
 };
 
 const CARD_DESCRIPTION: Record<string, [string, string]> = {
-  barrel: ['Khi bị bắn, lật lá trên cùng: chất Cơ hoặc Rô giúp né.', 'When shot, reveal the top card: hearts or diamonds dodge the shot.'],
+  barrel: ['Khi bị bắn, lật lá trên cùng: chất Cơ giúp né.', 'When shot, reveal the top card: only hearts dodge the shot.'],
   dynamite: ['Đầu lượt, lật bài: bích từ 2 đến 9 gây 3 sát thương; nếu không, chuyển sang người kế tiếp.', 'At turn start, reveal a card: 2–9 of spades deals 3 damage; otherwise pass Dynamite clockwise.'],
   scope: ['Giảm khoảng cách đến các mục tiêu đi 1.', 'Reduce your distance to other players by 1.'],
   mustang: ['Tăng khoảng cách của người khác đến bạn đi 1.', 'Increase other players’ distance to you by 1.'],
