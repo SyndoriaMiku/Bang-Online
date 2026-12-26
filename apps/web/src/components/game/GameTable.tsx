@@ -754,27 +754,45 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
       if (window.innerWidth < 768) {
         felt.style.removeProperty('--seat-scale');
         felt.style.minWidth = '';
+        felt.style.minHeight = '';
         return;
       }
       const seat = felt.querySelector<HTMLElement>('.seat-ring>.seat-card') ?? felt.querySelector<HTMLElement>('.self-area>.seat-card');
+      const self = felt.querySelector<HTMLElement>('.self-area>.seat-card');
       const seatWidth = seat?.offsetWidth ?? 0;
-      if (!seatWidth) return;
+      const seatHeight = seat?.offsetHeight ?? 0;
+      const selfHeight = self?.offsetHeight ?? seatHeight;
+      if (!seatWidth || !seatHeight) return;
       const desktop = window.innerWidth >= 1280;
-      let required: number;
-      if (playerCount <= 2) required = seatWidth + 140;
-      else if (playerCount === 3) required = (seatWidth / 2 + 12) / (desktop ? 0.19 : 0.152);
-      else if (playerCount === 4) required = Math.max((seatWidth / 2 + 12) / (desktop ? 0.19 : 0.152), (seatWidth + 14) / (desktop ? 0.31 : 0.348));
+      let requiredWidth: number;
+      if (playerCount <= 2) requiredWidth = seatWidth + 140;
+      else if (playerCount === 3) requiredWidth = (seatWidth / 2 + 12) / (desktop ? 0.19 : 0.152);
+      else if (playerCount === 4) requiredWidth = Math.max((seatWidth / 2 + 12) / (desktop ? 0.19 : 0.152), (seatWidth + 14) / (desktop ? 0.31 : 0.348));
       else {
         const spacing = 80 / (playerCount - 2) / 100;
-        required = Math.max((seatWidth / 2 + 12) / 0.10, (seatWidth + 12) / spacing);
+        requiredWidth = Math.max((seatWidth / 2 + 12) / 0.10, (seatWidth + 12) / spacing);
       }
       const styles = getComputedStyle(felt);
-      const border = (parseFloat(styles.borderLeftWidth) || 0) + (parseFloat(styles.borderRightWidth) || 0);
-      const available = Math.max(0, viewport.clientWidth - border);
-      const raw = required > 0 ? available / required : 1;
-      const scale = Math.min(1, Math.max(0.6, raw));
+      const borderX = (parseFloat(styles.borderLeftWidth) || 0) + (parseFloat(styles.borderRightWidth) || 0);
+      const borderY = (parseFloat(styles.borderTopWidth) || 0) + (parseFloat(styles.borderBottomWidth) || 0);
+      const availableWidth = Math.max(0, viewport.clientWidth - borderX);
+      const availableHeight = Math.max(0, viewport.clientHeight - borderY);
+      const rawWidth = requiredWidth > 0 ? availableWidth / requiredWidth : 1;
+      const eventHeight = felt.querySelector<HTMLElement>('.event-stack-panel')?.offsetHeight ?? 0;
+      const centerHeight = felt.querySelector<HTMLElement>('.table-center')?.offsetHeight ?? 0;
+      const fixed = eventHeight + 38;
+      const denominator = playerCount <= 2
+        ? seatHeight + centerHeight
+        : playerCount === 3
+          ? seatHeight + selfHeight
+          : seatHeight + Math.max(selfHeight, centerHeight);
+      const rawHeight = denominator > 0 ? (availableHeight - fixed) / denominator : 1;
+      const floor = 0.6;
+      const scale = Math.min(1, Math.max(floor, Math.min(rawWidth, rawHeight)));
       felt.style.setProperty('--seat-scale', scale.toFixed(4));
-      felt.style.minWidth = raw < 0.6 ? `${Math.ceil(required * 0.6 + border)}px` : '';
+      felt.style.minWidth = rawWidth < floor ? `${Math.ceil(requiredWidth * floor + borderX)}px` : '';
+      const requiredHeight = fixed + denominator * floor;
+      felt.style.minHeight = rawHeight < floor ? `${Math.ceil(requiredHeight + borderY)}px` : '';
     };
     update();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
@@ -784,6 +802,7 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
       observer?.disconnect();
       window.removeEventListener('resize', update);
       felt.style.minWidth = '';
+      felt.style.minHeight = '';
       felt.style.removeProperty('--seat-scale');
     };
   }, [playerCount]);
