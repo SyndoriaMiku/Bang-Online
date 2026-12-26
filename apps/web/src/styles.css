@@ -265,8 +265,6 @@ input::placeholder { color: #8c8067; }
 .hp-bullet { width: 11px; height: 14px; border: 1px solid #78332a; border-radius: 6px 6px 4px 4px; background: #fff6df; transform: rotate(-8deg); box-shadow: 0 1px 1px rgba(55,32,18,.2); }
 .hp-bullet.filled { background: linear-gradient(90deg,#d27b46,#a53b2e); }
 .hp-row>b { margin-left: .2rem; color: #49341f; font: 750 .7rem 'Cascadia Mono',monospace; }
-.hp-row.is-low .hp-bullet.filled { background: linear-gradient(90deg,#ef7b55,#b92720); }
-.hp-row.is-low>b { color: #9f2c22; }
 .seat-range { position: absolute; top: 50%; right: .27rem; display: grid; min-width: 27px; justify-items: center; padding: .16rem .2rem; border: 1px solid rgba(81,71,51,.28); border-radius: 3px; background: rgba(255,249,233,.82); color: #6e6655; font: 700 .62rem/1 var(--sans); transform: translateY(-50%); }
 .seat-range small { font-size: .44rem; font-weight: 500; }
 .seat-range.is-in-range { border-color: #5b8c5d; color: #315d36; }
@@ -2110,4 +2108,28 @@ body:has(.game-shell) .deck-preview-sign.is-red {
 @media (min-width: 2200px) {
   .app-shell:has(.game-shell) .players-8 .seat-range { width: 36px; height: 36px; }
   .app-shell:has(.game-shell) .players-8 .seat-range>b { font-size: .8rem; }
+}
+
+/* Keep the last hovered hand card raised until another hand card is hovered */
+@media (min-width: 768px) {
+  .app-shell:has(.game-shell) .hand-fan-item.is-peeked {
+    z-index: 9;
+    margin-left: 2px;
+    transform: translateY(-12px) rotate(0deg);
+  }
+  .app-shell:has(.game-shell) .hand-fan-item.is-peeked:first-child { margin-left: 0; }
+}
+
+/* Reserve vertical room for both the fan lift and the card hover motion */
+@media (min-width: 768px) and (max-width: 1279px) {
+  .app-shell:has(.game-shell) .hand-row { padding-top: 30px; }
+}
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .app-shell:has(.game-shell) .hand-row { padding-top: 26px; }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .hand-row { padding-top: 26px; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .hand-row { padding-top: 29px; }
 }
