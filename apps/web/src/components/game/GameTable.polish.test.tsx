@@ -52,11 +52,18 @@ describe('polished game table presentation', () => {
     expect(html).toContain('Tiêu diệt mọi tội phạm');
     expect(html).toContain('log-close');
   });
-  it('hides the in-play section for players with no cards in play', () => {
+  it('renders the hand bar below and outside the felt table', () => {
+    const html = renderTable();
+    expect(html).toContain('class="self-area"');
+    expect(html.indexOf('class="hand-dock"')).toBeGreaterThan(html.indexOf('</main>'));
+  });
+  it('keeps a fixed in-play frame and marks it empty for players with no cards in play', () => {
     const before = renderTable();
     const after = renderTable('table', (fixture) => { fixture.payload.view.players[1]!.inPlay = []; });
     expect((before.match(/seat-gear-panel/g) ?? []).length).toBe(3);
-    expect((after.match(/seat-gear-panel/g) ?? []).length).toBe(2);
+    expect(before).not.toContain('seat-gear-panel is-empty');
+    expect((after.match(/seat-gear-panel/g) ?? []).length).toBe(3);
+    expect((after.match(/seat-gear-panel is-empty/g) ?? []).length).toBe(1);
     expect(after).not.toContain('Chưa có trang bị');
   });
 
