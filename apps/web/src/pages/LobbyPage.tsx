@@ -4,15 +4,8 @@ import { motion } from 'framer-motion';
 import { MODE_CONFIGS, type ModeId, type PackId } from '@bang/game';
 import { basicStartRange, canJoinWithBasicPool, getModeLabel } from '../lib/cardPresentation';
 import { localizedErrorMessage } from '../lib/errors';
-import { useLanguage, type TranslationKey } from '../lib/i18n';
+import { useLanguage } from '../lib/i18n';
 import { useSocket } from '../lib/socket';
-
-const EXPANSIONS: { name: string; detail: TranslationKey; ready?: boolean }[] = [
-  { name: 'Dodge City', detail: 'lobby.expansion.dodge', ready: true },
-  { name: 'Valley of Shadows', detail: 'lobby.expansion.valley', ready: true },
-  { name: 'Wild West Show', detail: 'lobby.expansion.wws', ready: true },
-  { name: 'High Noon', detail: 'lobby.expansion.noon', ready: true },
-];
 
 export function LobbyPage() {
   const navigate = useNavigate();
@@ -145,10 +138,6 @@ export function LobbyPage() {
           })}</div>}
       </section>
 
-      <details className="expansion-details">
-        <summary><span>{t('lobby.expansions')}</span><span className="expansion-summary-note">{t('lobby.expansionNote')}</span></summary>
-        <div className="expansion-list">{EXPANSIONS.map((pack) => <div className="expansion-row" key={pack.name}><div><strong>{pack.name}</strong><small>{t(pack.detail)}</small></div><span>{pack.ready ? t('lobby.ready') : t('lobby.notReady')}</span></div>)}</div>
-      </details>
     </motion.div>
   );
 }
