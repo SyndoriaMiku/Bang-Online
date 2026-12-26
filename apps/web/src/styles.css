@@ -154,16 +154,6 @@ input::placeholder { color: #8c8067; }
 .room-meta { margin-top: .18rem; color: var(--muted); font: .68rem var(--sans); }
 .room-meta b { color: var(--ink-soft); }
 .meta-divider { margin: 0 .32rem; color: #71624d; }
-.expansion-details { border-top: 1px solid rgba(212,172,97,.16); }
-.expansion-details summary { display: flex; align-items: center; gap: .75rem; padding: .7rem .15rem; color: var(--ink-soft); cursor: pointer; font: 650 .76rem var(--sans); list-style-position: inside; }
-.expansion-summary-note { margin-left: auto; color: var(--muted); font: .68rem var(--sans); }
-.expansion-list { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); border-top: 1px solid rgba(212,172,97,.11); }
-.expansion-row { display: flex; flex-direction: column; gap: .35rem; padding: .65rem .7rem; border-right: 1px solid rgba(212,172,97,.11); opacity: .72; }
-.expansion-row:last-child { border-right: 0; }
-.expansion-row>div { display: grid; gap: .15rem; }
-.expansion-row strong { font: 650 .71rem var(--sans); }
-.expansion-row small { color: var(--muted); font: .62rem var(--sans); }
-.expansion-row>span { color: #d0a96e; font: 650 .61rem var(--sans); }
 
 /* Room/draft/game/result */
 .room-banner { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: linear-gradient(105deg,#173c35,#1c3026 70%,#30261b); }
@@ -457,8 +447,6 @@ input::placeholder { color: #8c8067; }
 }
 @media (max-width: 900px) {
   .table-layout { grid-template-columns: 170px minmax(0,1fr); }
-  .expansion-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .expansion-row:nth-child(2) { border-right: 0; }
 }
 @media (min-width: 1280px) {
   .page:has(.game-shell) { width: 100%; }
