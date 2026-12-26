@@ -2111,3 +2111,13 @@ body:has(.game-shell) .deck-preview-sign.is-red {
   .app-shell:has(.game-shell) .players-8 .seat-range { width: 36px; height: 36px; }
   .app-shell:has(.game-shell) .players-8 .seat-range>b { font-size: .8rem; }
 }
+
+/* Keep the last hovered hand card raised until another hand card is hovered */
+@media (min-width: 768px) {
+  .app-shell:has(.game-shell) .hand-fan-item.is-peeked {
+    z-index: 9;
+    margin-left: 2px;
+    transform: translateY(-12px) rotate(0deg);
+  }
+  .app-shell:has(.game-shell) .hand-fan-item.is-peeked:first-child { margin-left: 0; }
+}
