@@ -2071,3 +2071,27 @@ body:has(.game-shell) .deck-preview-sign.is-red {
   .app-shell:has(.game-shell) .pile-button .playing-card,
   .app-shell:has(.game-shell) .pile-button .card-back-face { width: 114px; height: 163px; }
 }
+
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .players-8 .seat-ring>.seat-card {
+    width: clamp(170px, 13vw, 260px);
+    padding: .42rem .48rem;
+  }
+  .app-shell:has(.game-shell) .players-8 .seat-body { gap: .35rem; padding-right: 1.4rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-portrait,
+  .app-shell:has(.game-shell) .players-8 .portrait-fallback { width: 40px; height: 44px; }
+  .app-shell:has(.game-shell) .players-8 .seat-meta>strong { font-size: .64rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-meta>small { font-size: .46rem; }
+  .app-shell:has(.game-shell) .players-8 .hp-bullet { width: 8px; height: 12px; }
+  .app-shell:has(.game-shell) .players-8 .hp-row>b { font-size: .58rem; }
+  .app-shell:has(.game-shell) .players-8 .role-chip,
+  .app-shell:has(.game-shell) .players-8 .turn-chip { font-size: .46rem; padding: .08rem .22rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-range { width: 26px; height: 26px; right: .25rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-range>b { font-size: .6rem; }
+}
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .players-5 .table-center,
+  .app-shell:has(.game-shell) .players-6 .table-center,
+  .app-shell:has(.game-shell) .players-7 .table-center,
+  .app-shell:has(.game-shell) .players-8 .table-center { top: 60%; }
+}

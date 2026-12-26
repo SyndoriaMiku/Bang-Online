@@ -781,7 +781,8 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
       const eventHeight = felt.querySelector<HTMLElement>('.event-stack-panel')?.offsetHeight ?? 0;
       const centerHeight = felt.querySelector<HTMLElement>('.table-center')?.offsetHeight ?? 0;
       const centerTop = playerCount === 2 || playerCount === 4;
-      const centerFrac = centerTop ? 0.55 : 0.43;
+      const compact = playerCount >= 5;
+      const centerFrac = centerTop ? 0.55 : compact ? 0.60 : 0.43;
       const hasTopSeat = playerCount !== 3;
       const topFrac = centerTop ? 0.24 : playerCount === 3 ? 0.31 : 0.26;
       const gap = 8;
