@@ -780,19 +780,37 @@ export function GameTable({ room, payload, userId, connected, error, busy, onGam
       const rawWidth = requiredWidth > 0 ? availableWidth / requiredWidth : 1;
       const eventHeight = felt.querySelector<HTMLElement>('.event-stack-panel')?.offsetHeight ?? 0;
       const centerHeight = felt.querySelector<HTMLElement>('.table-center')?.offsetHeight ?? 0;
-      const fixed = eventHeight + 38;
-      const denominator = playerCount <= 2
-        ? seatHeight + centerHeight
-        : playerCount === 3
-          ? seatHeight + selfHeight
-          : seatHeight + Math.max(selfHeight, centerHeight);
-      const rawHeight = denominator > 0 ? (availableHeight - fixed) / denominator : 1;
+      const centerTop = playerCount === 2 || playerCount === 4;
+      const centerFrac = centerTop ? 0.55 : 0.43;
+      const hasTopSeat = playerCount !== 3;
+      const topFrac = centerTop ? 0.24 : playerCount === 3 ? 0.31 : 0.26;
+      const gap = 8;
+      const bottom = 8;
+      const eventClear = eventHeight + 26;
+      const heightAtFloor = (s: number) => {
+        const terms = [
+          (centerHeight / 2 + gap + bottom + selfHeight * s) / (1 - centerFrac),
+          (centerHeight / 2 + eventClear) / centerFrac,
+        ];
+        if (hasTopSeat) {
+          terms.push((eventClear + (seatHeight * s) / 2) / topFrac);
+          terms.push((((seatHeight * s) / 2) + gap + centerHeight / 2) / (centerFrac - topFrac));
+        }
+        return Math.max(...terms);
+      };
+      const selfBound = ((1 - centerFrac) * availableHeight - centerHeight / 2 - gap - bottom) / Math.max(1, selfHeight);
+      let rawHeight = selfBound;
+      if (hasTopSeat) {
+        const topCenterBound = 2 * (centerFrac * availableHeight - centerHeight / 2 - gap - topFrac * availableHeight) / Math.max(1, seatHeight);
+        const topEventBound = 2 * (topFrac * availableHeight - eventClear) / Math.max(1, seatHeight);
+        rawHeight = Math.min(rawHeight, topCenterBound, topEventBound);
+      }
+      if (availableHeight < heightAtFloor(0)) rawHeight = 0;
       const floor = 0.6;
       const scale = Math.min(1, Math.max(floor, Math.min(rawWidth, rawHeight)));
       felt.style.setProperty('--seat-scale', scale.toFixed(4));
       felt.style.minWidth = rawWidth < floor ? `${Math.ceil(requiredWidth * floor + borderX)}px` : '';
-      const requiredHeight = fixed + denominator * floor;
-      felt.style.minHeight = rawHeight < floor ? `${Math.ceil(requiredHeight + borderY)}px` : '';
+      felt.style.minHeight = rawHeight < floor ? `${Math.ceil(heightAtFloor(floor) + borderY)}px` : '';
     };
     update();
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
