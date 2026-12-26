@@ -463,7 +463,7 @@ input::placeholder { color: #8c8067; }
   .expansion-row:nth-child(2) { border-right: 0; }
 }
 @media (min-width: 1280px) {
-  .page:has(.game-shell) { width: min(1900px,100%); }
+  .page:has(.game-shell) { width: 100%; }
   .felt-table { min-height: min(850px,calc(100vh - 150px)); }
   .hand-dock { width: min(1120px,calc(100% - 4rem)); bottom: 1.15rem; }
   .seat-ring>.seat-card { width: clamp(190px,14vw,250px); min-height: 140px; }
@@ -865,7 +865,7 @@ a.user-name { text-decoration: none; }
 /* Desktop tabletop visual upgrade */
 @media (min-width: 768px) {
   .app-shell:has(.game-shell) { background: radial-gradient(ellipse at 50% 0%,#3b2a1d 0,#271c13 40%,#130e0a 100%); }
-  .page:has(.game-shell) { width: min(1900px,100%); padding-top: .9rem; padding-bottom: 1.4rem; }
+  .page:has(.game-shell) { width: 100%; padding-top: .9rem; padding-bottom: 1.4rem; }
   .game-shell { gap: .7rem; padding: .65rem .75rem .8rem; border: 1px solid rgba(241,202,114,.24); border-radius: 18px; background: repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px), linear-gradient(135deg,rgba(55,38,26,.96),rgba(23,15,10,.98)); box-shadow: 0 20px 52px rgba(0,0,0,.42); }
   .game-topbar { padding: .55rem .75rem; border: 1px solid rgba(241,202,114,.18); border-radius: 10px; background: linear-gradient(180deg,rgba(29,43,34,.94),rgba(14,24,19,.94)); }
   .felt-table { border-color: #5b3a21; background: radial-gradient(ellipse at 50% 45%,#2c6855 0,#1c4b3e 48%,#0f2d25 100%); box-shadow: inset 0 0 0 2px rgba(235,196,124,.15),inset 0 0 86px rgba(0,0,0,.4),0 22px 50px rgba(0,0,0,.45); }
@@ -1453,4 +1453,661 @@ body:has(.game-shell) .deck-preview-sign.is-red {
 .app-shell:has(.game-shell) .hand-fan-item.is-cost-selected .playing-card {
   outline: 3px solid #8c5620;
   outline-offset: 3px;
+}
+
+/* Five-card in-play strips and 16:9 desktop scaling */
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .app-shell:has(.game-shell) .page:has(.game-shell) { padding-inline: clamp(.8rem, 2vw, 1.75rem); }
+  .app-shell:has(.game-shell) .self-area { grid-template-columns: 420px minmax(0,1fr); }
+  .app-shell:has(.game-shell) .self-area .seat-gear { width: 100%; gap: 4px; }
+  .app-shell:has(.game-shell) .self-area .seat-gear .gear-card { flex: 0 0 min(68px, calc((100% - 16px) / 5)); }
+  .app-shell:has(.game-shell) .self-area .seat-gear .gear-card .playing-card { width: 100%; height: auto; aspect-ratio: 7 / 10; }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .page:has(.game-shell) { padding-inline: clamp(.9rem, 2vw, 1.75rem); }
+  .app-shell:has(.game-shell) .self-area { grid-template-columns: 710px minmax(0,1fr); }
+  .app-shell:has(.game-shell) .self-area > .seat-card { grid-template-columns: minmax(0,1fr) 436px; }
+  .app-shell:has(.game-shell) .seat-gear { width: 100%; gap: 4px; }
+  .app-shell:has(.game-shell) .seat-gear .gear-card { flex: 0 0 min(78px, calc((100% - 16px) / 5)); }
+  .app-shell:has(.game-shell) .seat-gear .gear-card .playing-card { width: 100%; height: auto; aspect-ratio: 7 / 10; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .page:has(.game-shell) { padding-inline: clamp(1rem, 1.4vw, 2rem); padding-bottom: 1.4rem; }
+  .app-shell:has(.game-shell) .game-shell { padding: .85rem clamp(.85rem, 1.2vw, 1.25rem) 1rem; gap: .85rem; }
+  .app-shell:has(.game-shell) .game-topbar { padding: .7rem 1rem; }
+  .app-shell:has(.game-shell) .game-title .eyebrow { font-size: .78rem; }
+  .app-shell:has(.game-shell) .game-title strong { font-size: 1.12rem; }
+  .app-shell:has(.game-shell) .game-status { gap: .5rem; }
+  .app-shell:has(.game-shell) .game-status .deck-pill { padding: .38rem .65rem; font-size: .82rem; }
+  .app-shell:has(.game-shell) .game-topbar .btn-small { min-height: 38px; padding: .45rem .75rem; font-size: .82rem; }
+  .app-shell:has(.game-shell) .table-layout { grid-template-columns: clamp(248px, 11.5vw, 300px) minmax(0,1fr); gap: 1rem; padding: .9rem; }
+  .app-shell:has(.game-shell) .table-preview-rail { gap: .85rem; padding: .85rem; }
+  .app-shell:has(.game-shell) .role-panel { padding: .8rem .85rem; gap: .55rem; }
+  .app-shell:has(.game-shell) .role-panel .eyebrow,
+  .app-shell:has(.game-shell) .preview-panel .eyebrow { font-size: .72rem; }
+  .app-shell:has(.game-shell) .role-panel-body { grid-template-columns: 74px minmax(0,1fr); gap: .7rem; }
+  .app-shell:has(.game-shell) .role-panel-art { width: 74px; height: 102px; }
+  .app-shell:has(.game-shell) .role-panel-copy strong { font-size: 1.1rem; }
+  .app-shell:has(.game-shell) .role-panel-copy .hint { font-size: .76rem; line-height: 1.45; }
+  .app-shell:has(.game-shell) .preview-panel { min-height: 320px; }
+  .app-shell:has(.game-shell) .preview-panel>.playing-card,
+  .app-shell:has(.game-shell) .preview-panel>.character-card { width: min(100%, 230px); }
+  .app-shell:has(.game-shell) .felt-table { min-height: min(1230px, calc(100vh - 150px)); border-width: 16px; padding: 1.1rem; }
+  .app-shell:has(.game-shell) .table-center { gap: 3.25rem; }
+  .app-shell:has(.game-shell) .pile-button .playing-card,
+  .app-shell:has(.game-shell) .pile-button .card-back-face { width: 132px; height: 188px; }
+  .app-shell:has(.game-shell) .table-deck { gap: .55rem; font-size: 1.02rem; }
+  .app-shell:has(.game-shell) .event-stack-panel { width: min(780px, 86%); padding: .5rem 1rem; gap: .15rem .8rem; }
+  .app-shell:has(.game-shell) .event-stack-panel .eyebrow { font-size: .66rem; }
+  .app-shell:has(.game-shell) .event-stack-panel strong { font-size: 1rem; }
+  .app-shell:has(.game-shell) .event-stack-panel small { font-size: .74rem; }
+  .app-shell:has(.game-shell) .seat-ring>.seat-card { min-height: 0; padding: .95rem 1.05rem; }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card { width: clamp(480px, 21vw, 540px); }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card { width: clamp(420px, 18vw, 460px); }
+  .app-shell:has(.game-shell) .players-5 .seat-ring>.seat-card { width: clamp(350px, 16vw, 410px); padding: .8rem .85rem; }
+  .app-shell:has(.game-shell) .players-6 .seat-ring>.seat-card { width: clamp(310px, 14.5vw, 370px); padding: .7rem .75rem; }
+  .app-shell:has(.game-shell) .players-7 .seat-ring>.seat-card { width: clamp(280px, 13vw, 330px); padding: .6rem .65rem; }
+  .app-shell:has(.game-shell) .seat-topline { min-height: 28px; gap: .4rem; margin-bottom: .45rem; }
+  .app-shell:has(.game-shell) .seat-number { font-size: .86rem; }
+  .app-shell:has(.game-shell) .role-chip,
+  .app-shell:has(.game-shell) .turn-chip { padding: .22rem .55rem; font-size: .74rem; }
+  .app-shell:has(.game-shell) .seat-body { gap: .85rem; padding-right: 2.5rem; }
+  .app-shell:has(.game-shell) .seat-portrait,
+  .app-shell:has(.game-shell) .portrait-fallback { width: 100px; height: 108px; }
+  .app-shell:has(.game-shell) .seat-meta { gap: .24rem; }
+  .app-shell:has(.game-shell) .seat-meta>strong { font-size: 1.16rem; }
+  .app-shell:has(.game-shell) .seat-meta>small { font-size: .84rem; }
+  .app-shell:has(.game-shell) .hp-row { gap: .3rem; margin-top: .35rem; }
+  .app-shell:has(.game-shell) .hp-bullet { width: 18px; height: 24px; }
+  .app-shell:has(.game-shell) .hp-row>b { font-size: 1.12rem; }
+  .app-shell:has(.game-shell) .seat-hand-fan { right: .6rem; bottom: -.8rem; padding: .24rem .55rem .24rem .18rem; font-size: 1.04rem; }
+  .app-shell:has(.game-shell) .seat-hand-fan-cards { height: 54px; }
+  .app-shell:has(.game-shell) .seat-hand-fan-card,
+  .app-shell:has(.game-shell) .seat-hand-fan-card .playing-card { width: 38px; height: 54px; }
+  .app-shell:has(.game-shell) .seat-range { width: 46px; height: 46px; right: .65rem; }
+  .app-shell:has(.game-shell) .seat-range>b { font-size: 1.04rem; }
+  .app-shell:has(.game-shell) .players-5 .seat-range,
+  .app-shell:has(.game-shell) .players-6 .seat-range,
+  .app-shell:has(.game-shell) .players-7 .seat-range { width: 36px; height: 36px; }
+  .app-shell:has(.game-shell) .players-5 .seat-range>b { font-size: .9rem; }
+  .app-shell:has(.game-shell) .players-6 .seat-range>b,
+  .app-shell:has(.game-shell) .players-7 .seat-range>b { font-size: .8rem; }
+  .app-shell:has(.game-shell) .players-5 .seat-portrait,
+  .app-shell:has(.game-shell) .players-5 .portrait-fallback { width: 82px; height: 88px; }
+  .app-shell:has(.game-shell) .players-6 .seat-portrait,
+  .app-shell:has(.game-shell) .players-6 .portrait-fallback { width: 68px; height: 74px; }
+  .app-shell:has(.game-shell) .players-7 .seat-portrait,
+  .app-shell:has(.game-shell) .players-7 .portrait-fallback { width: 56px; height: 62px; }
+  .app-shell:has(.game-shell) .players-5 .seat-meta>strong { font-size: 1.02rem; }
+  .app-shell:has(.game-shell) .players-6 .seat-meta>strong { font-size: .92rem; }
+  .app-shell:has(.game-shell) .players-7 .seat-meta>strong { font-size: .8rem; }
+  .app-shell:has(.game-shell) .players-5 .seat-meta>small { font-size: .74rem; }
+  .app-shell:has(.game-shell) .players-6 .seat-meta>small { font-size: .66rem; }
+  .app-shell:has(.game-shell) .players-7 .seat-meta>small { font-size: .58rem; }
+  .app-shell:has(.game-shell) .players-5 .hp-bullet { width: 14px; height: 19px; }
+  .app-shell:has(.game-shell) .players-6 .hp-bullet,
+  .app-shell:has(.game-shell) .players-7 .hp-bullet { width: 11px; height: 15px; }
+  .app-shell:has(.game-shell) .players-5 .hp-row>b { font-size: .9rem; }
+  .app-shell:has(.game-shell) .players-6 .hp-row>b,
+  .app-shell:has(.game-shell) .players-7 .hp-row>b { font-size: .78rem; }
+  .app-shell:has(.game-shell) .players-5 .role-chip,
+  .app-shell:has(.game-shell) .players-5 .turn-chip { font-size: .68rem; padding: .18rem .42rem; }
+  .app-shell:has(.game-shell) .players-6 .role-chip,
+  .app-shell:has(.game-shell) .players-6 .turn-chip,
+  .app-shell:has(.game-shell) .players-7 .role-chip,
+  .app-shell:has(.game-shell) .players-7 .turn-chip { font-size: .58rem; padding: .14rem .34rem; }
+  .app-shell:has(.game-shell) .players-5 .seat-body,
+  .app-shell:has(.game-shell) .players-6 .seat-body,
+  .app-shell:has(.game-shell) .players-7 .seat-body { gap: .55rem; padding-right: 2.1rem; }
+  .app-shell:has(.game-shell) .seat-gear { --gear-card-max: 92px; gap: 5px; }
+  .app-shell:has(.game-shell) .seat-gear .gear-card { flex: 0 0 min(var(--gear-card-max, 92px), calc((100% - 20px) / 5)); }
+  .app-shell:has(.game-shell) .seat-gear-head .eyebrow,
+  .app-shell:has(.game-shell) .seat-gear-head small { font-size: .72rem; }
+  .app-shell:has(.game-shell) .hand-dock { width: min(1900px, calc(100% - 5rem)); bottom: 1.5rem; }
+  .app-shell:has(.game-shell) .self-area { grid-template-columns: 820px minmax(0,1fr); gap: 1.1rem; }
+  .app-shell:has(.game-shell) .self-area>.seat-card { grid-template-columns: minmax(0,1fr) 500px; padding: .85rem .95rem; column-gap: .9rem; }
+  .app-shell:has(.game-shell) .self-area>.seat-card .seat-gear-panel { grid-column: 2; grid-row: 2 / span 2; }
+  .app-shell:has(.game-shell) .hand-area { padding: .7rem .9rem .5rem; }
+  .app-shell:has(.game-shell) .hand-header .eyebrow { font-size: .96rem; }
+  .app-shell:has(.game-shell) .hand-header .badge { font-size: .84rem; padding: .3rem .7rem; }
+  .app-shell:has(.game-shell) .hand-row { min-height: 205px; padding: 36px 22px 10px; }
+  .app-shell:has(.game-shell) .hand-fan-item { margin-left: -24px; }
+  .app-shell:has(.game-shell) .hand-fan-item .playing-card { width: clamp(104px, 6vw, 132px); height: clamp(148px, 8.6vw, 188px); }
+  .app-shell:has(.game-shell) .hand-fan-item.is-selected { margin-left: -12px; }
+  .app-shell:has(.game-shell) .turn-controls .btn-small { min-height: 44px; padding: .58rem .95rem; font-size: .9rem; }
+}
+
+/* Preview explanation text (replaces native hover tooltips) */
+.app-shell:has(.game-shell) .preview-description { margin: .1rem 0 0; max-width: 34ch; color: #6f5a40; font: .68rem/1.45 var(--sans); text-align: center; }
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .preview-description { font-size: .8rem; }
+}
+
+/* Desktop horizontal player panels: character tile + in-play row */
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .self-area { grid-template-columns: 530px minmax(0,1fr); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal {
+    --seat-pad: .5rem;
+    --seat-box-w: 128px;
+    --seat-gap: .5rem;
+    --gear-gap: 4px;
+    --gear-gap-total: 16px;
+    --gear-card-max: 68px;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: var(--seat-box-w) minmax(0,1fr);
+    grid-template-rows: auto minmax(0,1fr);
+    align-items: center;
+    column-gap: var(--seat-gap);
+    row-gap: .1rem;
+    width: auto;
+    min-height: 0;
+    padding: var(--seat-pad);
+    overflow: visible;
+    border: 1px solid #a2855c;
+    border-radius: 10px;
+    background:
+      repeating-linear-gradient(90deg, rgba(122,88,45,.055) 0 2px, transparent 2px 10px),
+      linear-gradient(135deg,#e5d0ab 0%,#d8be93 55%,#ccb082 100%);
+    box-shadow: inset 0 1px rgba(255,247,228,.55), inset 0 0 0 2px rgba(255,247,228,.12), 0 8px 20px rgba(43,27,14,.28);
+    text-align: center;
+  }
+  .app-shell:has(.game-shell) .seat-ring>.seat-card.seat-horizontal,
+  .app-shell:has(.game-shell) .self-area>.seat-card { padding: var(--seat-pad); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-right { grid-template-columns: minmax(0,1fr) var(--seat-box-w); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal::before {
+    inset: auto;
+    top: var(--seat-pad);
+    bottom: var(--seat-pad);
+    left: var(--seat-pad);
+    width: var(--seat-box-w);
+    height: auto;
+    z-index: -1;
+    border: 1px solid rgba(124,84,38,.42);
+    border-radius: 8px;
+    background: linear-gradient(160deg,#fffaf0 0%,#f3e6cd 62%,#ead8b6 100%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 4px 10px rgba(49,31,15,.22);
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-right::before { left: auto; right: var(--seat-pad); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-topline,
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-body { grid-column: 1; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-right .seat-topline,
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-right .seat-body { grid-column: 2; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-topline {
+    grid-row: 1;
+    align-self: end;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .16rem;
+    min-height: 0;
+    margin: 0;
+    padding: .22rem .32rem 0;
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-topline .seat-number { font-size: .6rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .role-chip,
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .turn-chip { margin-left: 0; padding: .1rem .3rem; font-size: .5rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-body {
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    align-self: start;
+    gap: .2rem;
+    padding: .08rem .32rem 1.85rem;
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-portrait-frame {
+    flex: none;
+    width: 68%;
+    max-width: 80px;
+    aspect-ratio: 7 / 8;
+    overflow: hidden;
+    border: 2px solid #8f6b36;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(43,27,14,.28);
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-portrait,
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .portrait-fallback { display: block; width: 100%; height: 100%; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .portrait-fallback { display: grid; place-items: center; font-size: 1.25rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-meta { display: grid; justify-items: center; gap: .04rem; width: 100%; min-width: 0; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-meta>strong { display: block; width: 100%; font-size: .78rem; text-align: center; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-meta>small { display: block; width: 100%; font-size: .58rem; text-align: center; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-vitals { display: flex; justify-content: center; margin-top: .04rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .hp-row { justify-content: center; gap: 2px; margin-top: 0; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .hp-bullet { width: 9px; height: 14px; border-radius: 5px 5px 3px 3px; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .hp-row>b { margin-left: .16rem; font-size: .68rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan {
+    position: absolute;
+    left: calc(var(--seat-pad) + var(--seat-box-w) / 2);
+    right: auto;
+    bottom: calc(var(--seat-pad) + 4px);
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: .18rem;
+    padding: .06rem .24rem .06rem .1rem;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    box-shadow: none;
+    color: #3a2a18;
+    font-size: .76rem;
+    transform: translateX(-50%);
+    animation: none;
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-right .seat-hand-fan {
+    left: calc(100% - var(--seat-pad) - var(--seat-box-w) / 2);
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan-cards { height: 27px; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan-card,
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan-card .playing-card { width: 18px; height: 27px; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan.seat-hand-button.is-targetable {
+    border: 1px solid #b7792f;
+    background: #f4dfb4;
+    box-shadow: 0 0 0 2px rgba(183,121,47,.4);
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-gear-panel {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 0 .15rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-right .seat-gear-panel { grid-column: 1; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-gear {
+    width: 100%;
+    gap: var(--gear-gap);
+    padding: 0 0 .18rem;
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-gear .gear-card {
+    flex: 0 0 min(var(--gear-card-max), calc((100% - var(--gear-gap-total)) / 5));
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-gear .gear-card .playing-card {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 7 / 10;
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-range { top: auto; right: auto; bottom: calc(var(--seat-pad) - 8px); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-left .seat-range { left: calc(var(--seat-pad) - 8px); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal.seat-side-right .seat-range { right: calc(var(--seat-pad) - 8px); }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal { width: clamp(360px, 29vw, 700px); padding: var(--seat-pad); }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal { width: clamp(280px, 21.5vw, 580px); padding: var(--seat-pad); }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal:nth-child(1) { left: 19%; }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal:nth-child(2) { left: 81%; }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal:nth-child(1) { left: 19%; }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal:nth-child(2) { left: 50%; }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal:nth-child(3) { left: 81%; }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .self-area { grid-template-columns: 620px minmax(0,1fr); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal { --gear-card-max: 78px; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .self-area { grid-template-columns: 760px minmax(0,1fr); }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal {
+    --seat-box-w: 160px;
+    --seat-gap: .65rem;
+    --gear-gap: 5px;
+    --gear-gap-total: 20px;
+    --gear-card-max: 92px;
+  }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-meta>strong { font-size: .94rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-meta>small { font-size: .7rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .hp-bullet { width: 11px; height: 17px; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .hp-row>b { font-size: .82rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan { font-size: .9rem; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan-cards { height: 32px; }
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan-card,
+  .app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-hand-fan-card .playing-card { width: 22px; height: 32px; }
+}
+
+/* Hand bar outside the table, self panel on the felt, 3x2 in-play grid */
+.app-shell:has(.game-shell) .hand-dock {
+  position: relative;
+  inset: auto;
+  left: auto;
+  bottom: auto;
+  z-index: 4;
+  display: grid;
+  width: 100%;
+  max-width: none;
+  justify-items: stretch;
+  gap: .35rem;
+  margin: 0;
+  padding: .5rem .7rem .55rem;
+  border: 1px solid rgba(91,61,32,.28);
+  border-radius: 10px;
+  background: linear-gradient(160deg, rgba(253,247,235,.98), rgba(244,232,209,.98));
+  box-shadow: 0 6px 18px rgba(56,36,16,.2);
+  color: #33261a;
+  transform: none;
+}
+.app-shell:has(.game-shell) .hand-dock .hand-area {
+  padding: .1rem .15rem .15rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-shell:has(.game-shell) .hand-dock .selection-banner { bottom: calc(100% + .4rem); }
+.app-shell:has(.game-shell) .hand-dock .turn-controls { min-height: 34px; }
+.app-shell:has(.game-shell) .hand-dock .turn-controls .btn-quiet { color: #4d3a26; }
+.app-shell:has(.game-shell) .hand-dock .turn-controls .btn-quiet:hover:not(:disabled) {
+  border-color: rgba(154,99,40,.45);
+  background: rgba(183,121,47,.14);
+}
+@media (min-width: 768px) {
+  .app-shell:has(.game-shell) .self-area {
+    position: absolute;
+    left: .75rem;
+    bottom: .4rem;
+    z-index: 5;
+    display: block;
+    width: 220px;
+    gap: 0;
+  }
+  .app-shell:has(.game-shell) .self-area > .seat-card { width: 100%; }
+}
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .self-area { width: 480px; }
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear-panel { container-type: inline-size; }
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear {
+    --gear-card-max: 68px;
+    --gear-gap: 4px;
+    --gear-row-gap: 6px;
+    --gear-card-w: min(var(--gear-card-max), calc((100cqw - 2 * var(--gear-gap) - 10px) / 3));
+    --gear-card-h: calc(var(--gear-card-w) * 10 / 7);
+    display: grid;
+    grid-template-columns: repeat(3, var(--gear-card-w));
+    grid-auto-rows: var(--gear-card-h);
+    justify-content: center;
+    align-content: start;
+    gap: var(--gear-row-gap) var(--gear-gap);
+    width: 100%;
+    height: auto;
+    max-height: calc(var(--gear-card-h) * 2 + var(--gear-row-gap) + .25rem);
+    padding: 0 .15rem .2rem 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(118,88,48,.45) transparent;
+  }
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear .gear-card {
+    flex: none;
+    width: var(--gear-card-w);
+    height: var(--gear-card-h);
+  }
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear .gear-card .playing-card {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .self-area { width: 560px; }
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear {
+    --gear-card-max: 78px;
+    --gear-gap: 4px;
+    --gear-row-gap: 6px;
+  }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .self-area { width: 700px; }
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear {
+    --gear-card-max: 92px;
+    --gear-gap: 5px;
+    --gear-row-gap: 7px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .self-area { width: 430px; }
+  .app-shell:has(.game-shell) .felt-table { min-height: clamp(540px, calc(100vh - 410px), 660px); }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .self-area { width: clamp(420px, calc(100vw - 1400px), 560px); }
+  .app-shell:has(.game-shell) .felt-table { min-height: clamp(600px, calc(100vh - 460px), 720px); }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .self-area { width: 640px; }
+  .app-shell:has(.game-shell) .felt-table { min-height: clamp(620px, calc(100vh - 660px), 1000px); }
+}
+
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .players-2 .seat-ring>.seat-card.seat-horizontal,
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal,
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal { top: 31%; }
+  .app-shell:has(.game-shell) .players-2 .table-center,
+  .app-shell:has(.game-shell) .players-4 .table-center { top: 74%; }
+}
+
+/* Hand bar inside table-layout, 2x2 fixed in-play frame, player panel scaling */
+.app-shell:has(.game-shell) .table-layout {
+  grid-template-rows: minmax(0,1fr) auto;
+}
+.app-shell:has(.game-shell) .table-preview-rail {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.app-shell:has(.game-shell) .felt-viewport {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.app-shell:has(.game-shell) .felt-viewport > .felt-table {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+.app-shell:has(.game-shell) .table-layout > .hand-dock {
+  grid-column: 2;
+  grid-row: 2;
+}
+@media (max-width: 767px) {
+  .app-shell:has(.game-shell) .felt-viewport {
+    flex-direction: column;
+    flex: 1;
+    overflow: visible;
+  }
+  .app-shell:has(.game-shell) .felt-viewport > .felt-table { flex: 1; }
+}
+@media (max-width: 1279px) {
+  .app-shell:has(.game-shell) .seat-gear-panel.is-empty { display: none; }
+}
+@media (min-width: 768px) {
+  .app-shell:has(.game-shell) .seat-ring>.seat-card {
+    transform: translate(-50%,-50%) scale(var(--seat-scale, 1));
+    transform-origin: center;
+  }
+  .app-shell:has(.game-shell) .self-area>.seat-card {
+    transform: scale(var(--seat-scale, 1));
+    transform-origin: left bottom;
+  }
+}
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .self-area { width: 330px; }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal { width: 320px; }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal { width: 310px; }
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear {
+    --gear-card-w: min(var(--gear-card-max), calc((100cqw - var(--gear-gap) - 12px) / 2));
+    --gear-card-h: calc(var(--gear-card-w) * 10 / 7);
+    grid-template-columns: repeat(2, var(--gear-card-w));
+    grid-auto-rows: var(--gear-card-h);
+    height: calc(var(--gear-card-h) * 2 + var(--gear-row-gap) + .25rem);
+    max-height: none;
+  }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .self-area { width: 360px; }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal { width: 350px; }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal { width: 350px; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .self-area { width: 430px; }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal { width: 420px; }
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal { width: 420px; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .players-2 .seat-ring>.seat-card.seat-horizontal,
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal,
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal { top: 28%; }
+}
+
+/* Compact bottom hand bar and viewport-filling table height */
+@media (min-width: 768px) {
+  .app-shell:has(.game-shell) .game-shell {
+    display: flex;
+    flex-direction: column;
+  }
+  .app-shell:has(.game-shell) .table-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .app-shell:has(.game-shell) .felt-viewport { overflow: auto; }
+  .app-shell:has(.game-shell) .felt-table { min-height: 440px; }
+  .app-shell:has(.game-shell) .hand-dock {
+    gap: .25rem;
+    padding: .35rem .65rem .4rem;
+  }
+  .app-shell:has(.game-shell) .hand-dock .turn-controls { min-height: 28px; }
+  .app-shell:has(.game-shell) .hand-dock .turn-controls .btn-small {
+    min-height: 30px;
+    padding: .32rem .65rem;
+    font-size: .72rem;
+  }
+}
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .app-shell:has(.game-shell) .hand-row { min-height: 0; padding: 17px 14px 4px; }
+  .app-shell:has(.game-shell) .hand-fan-item { margin-left: -11px; }
+  .app-shell:has(.game-shell) .hand-fan-item .playing-card { width: clamp(58px,4vw,72px); height: clamp(84px,5.7vw,102px); }
+  .app-shell:has(.game-shell) .hand-header .eyebrow { font-size: .74rem; }
+  .app-shell:has(.game-shell) .hand-header .badge { font-size: .64rem; padding: .18rem .45rem; }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .hand-row { min-height: 0; padding: 20px 16px 6px; }
+  .app-shell:has(.game-shell) .hand-fan-item { margin-left: -15px; }
+  .app-shell:has(.game-shell) .hand-fan-item .playing-card { width: clamp(78px,4.5vw,86px); height: clamp(112px,6.5vw,124px); }
+  .app-shell:has(.game-shell) .hand-header .eyebrow { font-size: .74rem; }
+  .app-shell:has(.game-shell) .hand-header .badge { font-size: .64rem; padding: .18rem .45rem; }
+  .app-shell:has(.game-shell) .hand-dock .turn-controls .btn-small { min-height: 30px; padding: .32rem .65rem; font-size: .72rem; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .hand-row { min-height: 0; padding: 23px 18px 8px; }
+  .app-shell:has(.game-shell) .hand-fan-item { margin-left: -19px; }
+  .app-shell:has(.game-shell) .hand-fan-item .playing-card { width: clamp(100px,4.6vw,116px); height: clamp(144px,6.6vw,166px); }
+  .app-shell:has(.game-shell) .hand-header .eyebrow { font-size: .84rem; }
+  .app-shell:has(.game-shell) .hand-header .badge { font-size: .72rem; padding: .2rem .5rem; }
+  .app-shell:has(.game-shell) .hand-dock .turn-controls .btn-small { min-height: 34px; padding: .4rem .75rem; font-size: .78rem; }
+}
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .game-shell { min-height: calc(100vh - 100px); }
+}
+
+/* 2x1 in-play frame, centered self panel, smaller draw/discard piles */
+@media (min-width: 768px) {
+  .app-shell:has(.game-shell) .self-area {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .app-shell:has(.game-shell) .self-area>.seat-card { transform-origin: center bottom; }
+}
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .felt-table .seat-card .seat-gear {
+    --gear-card-w: min(var(--gear-card-max), calc((100cqw - var(--gear-gap) - 12px) / 2));
+    --gear-card-h: calc(var(--gear-card-w) * 10 / 7);
+    grid-template-columns: repeat(2, var(--gear-card-w));
+    grid-auto-rows: var(--gear-card-h);
+    height: calc(var(--gear-card-h) + .25rem);
+    max-height: none;
+  }
+  .app-shell:has(.game-shell) .pile-button .playing-card,
+  .app-shell:has(.game-shell) .pile-button .card-back-face { width: 76px; height: 108px; }
+  .app-shell:has(.game-shell) .table-deck { gap: .4rem; font-size: .72rem; }
+  .app-shell:has(.game-shell) .table-center { gap: 2rem; }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .pile-button .playing-card,
+  .app-shell:has(.game-shell) .pile-button .card-back-face { width: 84px; height: 120px; }
+  .app-shell:has(.game-shell) .table-deck { gap: .42rem; font-size: .8rem; }
+  .app-shell:has(.game-shell) .table-center { gap: 2.2rem; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .pile-button .playing-card,
+  .app-shell:has(.game-shell) .pile-button .card-back-face { width: 100px; height: 142px; }
+  .app-shell:has(.game-shell) .table-deck { gap: .48rem; font-size: .92rem; }
+  .app-shell:has(.game-shell) .table-center { gap: 2.6rem; }
+}
+
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .table-center { top: 43%; }
+  .app-shell:has(.game-shell) .players-2 .table-center,
+  .app-shell:has(.game-shell) .players-4 .table-center { top: 55%; }
+  .app-shell:has(.game-shell) .players-2 .seat-ring>.seat-card.seat-horizontal,
+  .app-shell:has(.game-shell) .players-4 .seat-ring>.seat-card.seat-horizontal { top: 24%; }
+  .app-shell:has(.game-shell) .players-3 .seat-ring>.seat-card.seat-horizontal { top: 31%; }
+}
+
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .felt-table { min-height: clamp(540px, calc(100vh - 360px), 720px); }
+  .app-shell:has(.game-shell) .pile-button .playing-card,
+  .app-shell:has(.game-shell) .pile-button .card-back-face { width: 84px; height: 120px; }
+}
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .felt-table { min-height: clamp(580px, calc(100vh - 400px), 800px); }
+  .app-shell:has(.game-shell) .pile-button .playing-card,
+  .app-shell:has(.game-shell) .pile-button .card-back-face { width: 96px; height: 137px; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .felt-table { min-height: clamp(680px, calc(100vh - 470px), 1120px); }
+  .app-shell:has(.game-shell) .pile-button .playing-card,
+  .app-shell:has(.game-shell) .pile-button .card-back-face { width: 114px; height: 163px; }
+}
+
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .players-8 .seat-ring>.seat-card {
+    width: clamp(170px, 13vw, 260px);
+    padding: .42rem .48rem;
+  }
+  .app-shell:has(.game-shell) .players-8 .seat-body { gap: .35rem; padding-right: 1.4rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-portrait,
+  .app-shell:has(.game-shell) .players-8 .portrait-fallback { width: 40px; height: 44px; }
+  .app-shell:has(.game-shell) .players-8 .seat-meta>strong { font-size: .64rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-meta>small { font-size: .46rem; }
+  .app-shell:has(.game-shell) .players-8 .hp-bullet { width: 8px; height: 12px; }
+  .app-shell:has(.game-shell) .players-8 .hp-row>b { font-size: .58rem; }
+  .app-shell:has(.game-shell) .players-8 .role-chip,
+  .app-shell:has(.game-shell) .players-8 .turn-chip { font-size: .46rem; padding: .08rem .22rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-range { width: 26px; height: 26px; right: .25rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-range>b { font-size: .6rem; }
+}
+@media (min-width: 1280px) {
+  .app-shell:has(.game-shell) .players-5 .table-center,
+  .app-shell:has(.game-shell) .players-6 .table-center,
+  .app-shell:has(.game-shell) .players-7 .table-center,
+  .app-shell:has(.game-shell) .players-8 .table-center { top: 60%; }
+}
+
+/* Fix self panel hand marker overlapping HP, compact reticles and hand header */
+.app-shell:has(.game-shell) .seat-card.seat-horizontal .seat-body { padding-bottom: 2.85rem; }
+.app-shell:has(.game-shell) .hand-header { justify-content: flex-end; }
+.app-shell:has(.game-shell) .players-5 .seat-range svg,
+.app-shell:has(.game-shell) .players-6 .seat-range svg,
+.app-shell:has(.game-shell) .players-7 .seat-range svg,
+.app-shell:has(.game-shell) .players-8 .seat-range svg { width: 100%; height: 100%; }
+@media (min-width: 1600px) {
+  .app-shell:has(.game-shell) .players-8 .seat-range { width: 30px; height: 30px; right: .3rem; }
+  .app-shell:has(.game-shell) .players-8 .seat-range>b { font-size: .68rem; }
+}
+@media (min-width: 2200px) {
+  .app-shell:has(.game-shell) .players-8 .seat-range { width: 36px; height: 36px; }
+  .app-shell:has(.game-shell) .players-8 .seat-range>b { font-size: .8rem; }
 }

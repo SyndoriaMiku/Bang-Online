@@ -16,6 +16,8 @@ import {
 } from '@bang/game';
 
 export type AdminUiTestFixtureMode = 'table' | 'pending';
+export const ADMIN_UI_TEST_PLAYER_COUNTS = [3, 7, 8] as const;
+export type AdminUiTestPlayerCount = (typeof ADMIN_UI_TEST_PLAYER_COUNTS)[number];
 
 export interface AdminUiTestFixture {
   room: RoomView;
@@ -29,6 +31,15 @@ const PLAYER_3_ID = 'ui-player-3';
 const ROOM_ID = 'ui-room';
 const FIXTURE_VERSION = 12;
 
+const EXTRA_CHARACTERS = ['bart-cassidy', 'black-jack', 'jesse-jones', 'rose-doolan', 'sid-ketchum'] as const;
+const EXTRA_IN_PLAY: Array<[CardKey, Suit, Rank]> = [
+  ['barrel', 'spades', 'Q'],
+  ['remington', 'clubs', 'K'],
+  ['mustang', 'hearts', '8'],
+  ['schofield', 'spades', 'J'],
+  ['scope', 'spades', 'A'],
+];
+
 function requireCharacter(id: string) {
   const character = ALL_CHARACTERS_BY_ID[id];
   if (!character) throw new Error(`Unknown character fixture id: ${id}`);
@@ -40,7 +51,7 @@ function card(id: string, key: CardKey, suit: Suit, rank: Rank): CardInstance {
   return { id, key, suit, rank };
 }
 
-export function createAdminUiTestFixture(mode: AdminUiTestFixtureMode): AdminUiTestFixture {
+export function createAdminUiTestFixture(mode: AdminUiTestFixtureMode, playerCount: AdminUiTestPlayerCount = 3): AdminUiTestFixture {
   const viewerCharacter = requireCharacter('willy-the-kid');
   const player2Character = requireCharacter('el-gringo');
   const player3Character = requireCharacter('calamity-janet');
@@ -130,6 +141,34 @@ export function createAdminUiTestFixture(mode: AdminUiTestFixtureMode): AdminUiT
     leftTable: false,
     hasDrafted: true,
   };
+  const extraPlayers: PublicPlayerView[] = Array.from({ length: playerCount - 3 }, (_, index) => {
+    const seat = index + 3;
+    const character = requireCharacter(EXTRA_CHARACTERS[index % EXTRA_CHARACTERS.length]!);
+    const first = EXTRA_IN_PLAY[index % EXTRA_IN_PLAY.length]!;
+    const second = EXTRA_IN_PLAY[(index + 1) % EXTRA_IN_PLAY.length]!;
+    return {
+      userId: `ui-player-${seat + 1}`,
+      username: `Player ${seat + 1}`,
+      seat,
+      alive: true,
+      hp: Math.min(character.hp, 2 + (seat % 3)),
+      maxHp: character.hp,
+      characterIds: [character.id],
+      role: null,
+      handCount: 2 + (seat % 4),
+      inPlay: [
+        card(`ui-inplay-${seat}-1`, first[0], first[1], first[2]),
+        card(`ui-inplay-${seat}-2`, second[0], second[1], second[2]),
+      ],
+      bangUsedThisTurn: 0,
+      copiedCharacterId: null,
+      drawnCharacterIds: [],
+      ghost: false,
+      leftTable: false,
+      hasDrafted: true,
+    };
+  });
+  const players = [viewer, player2, player3, ...extraPlayers];
   const you: SelfPlayerView = {
     ...viewer,
     inPlay: viewerInPlay.map((item) => ({ ...item })),
@@ -162,7 +201,7 @@ export function createAdminUiTestFixture(mode: AdminUiTestFixtureMode): AdminUiT
     phase: 'playing',
     version: FIXTURE_VERSION,
     you,
-    players: [viewer, player2, player3],
+    players,
     deckCount: 42,
     discard,
     currentSeat: 0,
@@ -187,11 +226,7 @@ export function createAdminUiTestFixture(mode: AdminUiTestFixtureMode): AdminUiT
     selectedPacks: ['basic', 'high-noon'],
     status: 'playing',
     createdAt: '2026-01-01T00:00:00.000Z',
-    players: [
-      { userId: VIEWER_ID, username: 'Admin', ready: true, connected: true },
-      { userId: PLAYER_2_ID, username: 'Player 2', ready: true, connected: true },
-      { userId: PLAYER_3_ID, username: 'Player 3', ready: true, connected: true },
-    ],
+    players: players.map((player) => ({ userId: player.userId, username: player.username, ready: true, connected: true })),
     match: {
       mode: 'bang-classic',
       phase: 'playing',

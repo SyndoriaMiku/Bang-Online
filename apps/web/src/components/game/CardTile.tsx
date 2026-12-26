@@ -45,8 +45,8 @@ export function CardTile({ card, onClick, selected = false, disabled = false, co
     {!compact && <CardContent layout={layout} description={description} />}
     <span className={`card-corner ${red ? 'suit-red' : ''}`} aria-label={`${card.rank}${suit}`}><b>{card.rank}</b><i>{suit}</i></span>
   </div>;
-  if (!onClick) return <div className={className} role="img" title={description} aria-label={accessibleName}>{content}</div>;
-  return <motion.button type="button" className={`${className} card-button ${selected ? 'is-selected' : ''}`} whileHover={disabled ? undefined : { y: -8, rotate: -1 }} whileTap={disabled ? undefined : { scale: 0.98 }} onClick={onClick} disabled={disabled} aria-pressed={selected} title={description} aria-label={accessibleName}>{content}</motion.button>;
+  if (!onClick) return <div className={className} role="img" aria-label={accessibleName}>{content}</div>;
+  return <motion.button type="button" className={`${className} card-button ${selected ? 'is-selected' : ''}`} whileHover={disabled ? undefined : { y: -8, rotate: -1 }} whileTap={disabled ? undefined : { scale: 0.98 }} onClick={onClick} disabled={disabled} aria-pressed={selected} aria-label={accessibleName}>{content}</motion.button>;
 }
 
 export function CardBack({ count, compact = false }: { count?: number; compact?: boolean }) {

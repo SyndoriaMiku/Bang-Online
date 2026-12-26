@@ -101,6 +101,23 @@ describe('createAdminUiTestFixture', () => {
     expect(Array.isArray(state.barrelsUsed)).toBe(true);
   });
 
+  it('expands to seven and eight seats with unique ids and valid in-play cards', () => {
+    for (const count of [7, 8] as const) {
+      const { room, payload } = createAdminUiTestFixture('table', count);
+      const view = payload.view;
+      expect(room.players).toHaveLength(count);
+      expect(view.players).toHaveLength(count);
+      expect(view.players.map((player) => player.seat)).toEqual(Array.from({ length: count }, (_, index) => index));
+      expect(new Set(view.players.map((player) => player.userId)).size).toBe(count);
+      expect(new Set(view.players.map((player) => player.characterIds[0])).size).toBe(count);
+      for (const player of view.players) {
+        expectValidCards(player.inPlay);
+      }
+      const inPlayCards = view.players.flatMap((player) => player.inPlay);
+      expect(new Set(inPlayCards.map((card) => card.id)).size).toBe(inPlayCards.length);
+    }
+  });
+
   it('is deterministic across calls', () => {
     expect(createAdminUiTestFixture('table')).toEqual(createAdminUiTestFixture('table'));
     expect(createAdminUiTestFixture('pending')).toEqual(createAdminUiTestFixture('pending'));

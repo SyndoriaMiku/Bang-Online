@@ -43,6 +43,14 @@ describe('admin UI test page', () => {
     expect(html).toContain('Player 3');
   });
 
+  it('renders seven and eight seats through the fixture count control', () => {
+    const seven = wrap(<AdminUiTestScreen mode="table" onModeChange={() => undefined} playerCount={7} />);
+    const eight = wrap(<AdminUiTestScreen mode="table" onModeChange={() => undefined} playerCount={8} />);
+    expect(seatCount(seven)).toBe(7);
+    expect(seatCount(eight)).toBe(8);
+    expect(eight).toContain('Player 8');
+  });
+
   it('settles local demo actions as no-ops without altering fixture data', async () => {
     const fixture = createAdminUiTestFixture('table');
     const before = JSON.stringify(fixture);
